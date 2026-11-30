@@ -120,3 +120,50 @@ stopifnot(
   length(disabled_cells) == 1,
   all(is.na(disabled_cells[[1]]$gp$col))
 )
+
+# Residual outline colours are for the cells only: text labels on a residual
+# mosaic default to black, while a colour set on the text layer still wins and
+# the cell outlines keep their residual colours.
+text_base <- ggplot(outline_data, aes(weight = Freq, x = product(Eye, Hair))) +
+  mosaic_settings(expected = "independence") +
+  geom_mosaic()
+
+text_default_build <- ggplot_build(
+  text_base + geom_mosaic_text(display_values = "observed")
+)
+text_default_cells <- text_default_build$data[[1]]
+text_default_labels <- text_default_build$data[[2]]
+
+text_white_labels <- ggplot_build(
+  text_base + geom_mosaic_text(display_values = "observed", colour = "white")
+)$data[[2]]
+
+text_layer_expected_labels <- ggplot_build(
+  ggplot(outline_data, aes(weight = Freq, x = product(Eye, Hair))) +
+    geom_mosaic(expected = "independence") +
+    geom_mosaic_text(display_values = "residual", expected = "independence")
+)$data[[2]]
+
+# An after_stat() colour mapping on the text layer is kept (it is applied
+# before setup_data(), so only the stat's outline colours may be dropped)
+text_mapped_labels <- ggplot_build(
+  text_base +
+    geom_mosaic_text(aes(colour = after_stat(.residual > 0)),
+                     display_values = "observed")
+)$data[[2]]
+
+stopifnot(
+  length(unique(text_mapped_labels$colour)) == 2,
+  !any(text_mapped_labels$colour %in% c("black", "darkblue", "darkred"))
+)
+
+stopifnot(
+  ".residual" %in% names(text_default_labels),
+  any(text_default_labels$.residual > 0),
+  any(text_default_labels$.residual < 0),
+  all(text_default_labels$colour == "black"),
+  all(text_white_labels$colour == "white"),
+  all(text_layer_expected_labels$colour == "black"),
+  all(text_default_cells$colour[text_default_cells$.residual > 0] == "darkblue"),
+  all(text_default_cells$colour[text_default_cells$.residual < 0] == "darkred")
+)

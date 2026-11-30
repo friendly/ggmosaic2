@@ -157,8 +157,19 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
 GeomMosaicText <- ggplot2::ggproto(
   "GeomMosaicText", ggplot2::Geom,
   setup_data = function(data, params) {
-    #cat("setup_data in GeomMosaic\n")
-    #browser()
+    # With `expected`, the mosaic stat colours each cell dark blue/dark red
+    # (by residual sign) for the cell outlines. Those colours are meant for
+    # the cells, not the labels, so drop them here and let text fall back to
+    # its default colour (black). Only drop the column when it is exactly the
+    # stat's outline colours, so an `after_stat()` colour mapping (applied
+    # before setup_data()) is kept. A fixed colour set on the layer (e.g.
+    # `colour = "white"`) is applied after setup_data(), so it still wins.
+    if (all(c(".residual", "colour") %in% names(data))) {
+      outline <- residual_outline_aesthetics(data$.residual)
+      if (identical(as.character(data$colour), outline$colour)) {
+        data$colour <- NULL
+      }
+    }
     data
   },
   required_aes = c("xmin", "xmax", "ymin", "ymax"),

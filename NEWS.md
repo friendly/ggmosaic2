@@ -1,3 +1,10 @@
+## Development version
+
+* `geom_mosaic_text()` labels on residual-shaded mosaics are black again by default. The dark
+  blue/dark red residual outline colours added in 0.5.1 were also being applied to the text,
+  which made labels hard to read on dark cells. Cell outlines are unchanged, and a colour set on
+  the text layer (e.g. `colour = "white"`) or mapped with `after_stat()` still takes effect.
+
 ## Version 0.5.1
 
 * Addressed CRAN review feedback: added `\value` documentation to the `GeomMosaic`,
