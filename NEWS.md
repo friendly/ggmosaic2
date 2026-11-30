@@ -1,9 +1,14 @@
 ## Development version
 
-* `geom_mosaic_text()` labels on residual-shaded mosaics are black again by default. The dark
-  blue/dark red residual outline colours added in 0.5.1 were also being applied to the text,
-  which made labels hard to read on dark cells. Cell outlines are unchanged, and a colour set on
-  the text layer (e.g. `colour = "white"`) or mapped with `after_stat()` still takes effect.
+* `geom_mosaic_text()` gains `auto_contrast` (default `TRUE`): labels are drawn in black or
+  white, whichever is easier to read against their cell (as in `vcdExtra::color_table()`), so
+  labels on dark cells stay readable. Plots that don't set a text colour will now show white
+  labels on dark cells; use `auto_contrast = FALSE` for black text throughout.
+
+* `geom_mosaic_text()` labels on residual-shaded mosaics no longer take the dark blue/dark red
+  residual outline colours added in 0.5.1, which made labels hard to read on dark cells. Cell
+  outlines are unchanged, and a colour set on the text layer (e.g. `colour = "white"`) or mapped
+  with `after_stat()` still takes effect.
 
 ## Version 0.5.1
 
