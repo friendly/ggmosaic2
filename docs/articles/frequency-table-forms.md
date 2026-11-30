@@ -547,8 +547,8 @@ sessionInfo()
 #> [16] Matrix_1.7-6        data.table_1.18.6.1 RColorBrewer_1.1-3 
 #> [19] S7_1.0.0            desc_1.4.3          gt_1.4.0           
 #> [22] lifecycle_1.0.5     compiler_4.6.2      farver_2.1.2       
-#> [25] textshaping_1.0.5   chromote_0.5.1      htmltools_0.5.9    
-#> [28] sass_0.4.10         yaml_2.3.12         plotly_4.12.1      
+#> [25] textshaping_1.1.0   chromote_0.5.1      htmltools_0.5.9    
+#> [28] sass_0.5.0          yaml_2.3.12         plotly_4.12.1      
 #> [31] pillar_1.11.1       pkgdown_2.2.1       later_1.4.8        
 #> [34] jquerylib_0.1.4     tidyr_1.3.2         MASS_7.3-66        
 #> [37] cachem_1.1.0        webshot2_0.1.2      tidyselect_1.2.1   
@@ -562,5 +562,5 @@ sessionInfo()
 #> [61] lmtest_0.9-40       viridisLite_0.4.3   rlang_1.3.0        
 #> [64] Rcpp_1.1.2          glue_1.8.1          xml2_1.6.0         
 #> [67] jsonlite_2.0.0      R6_2.6.1            plyr_1.8.9         
-#> [70] systemfonts_1.3.3   fs_2.1.0
+#> [70] systemfonts_1.3.4   fs_2.1.0
 ```
