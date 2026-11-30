@@ -56,6 +56,7 @@
 <span>  display_values <span class="op">=</span> <span class="st">"label"</span>,</span>
 <span>  format_digits <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  expected <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  auto_contrast <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -185,6 +186,14 @@ An effective model is required when using display_values = "expected" or
 argument to inherit a model from <code><a href="mosaic_settings.html">mosaic_settings</a></code>.
 An explicitly supplied value takes priority, and <code>NULL</code> turns off a
 plot-level model for this layer.</p></dd>
+
+
+<dt id="arg-auto-contrast">auto_contrast<a class="anchor" aria-label="anchor" href="#arg-auto-contrast"></a></dt>
+<dd><p>If <code>TRUE</code> (the default), labels are drawn in
+black or white, whichever is easier to read against their cell. If
+<code>FALSE</code>, labels are black. Setting <code>colour</code> overrides this. The
+cell colour is taken from this layer's <code>fill</code>, so map <code>fill</code> in
+<code><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot()</a></code> rather than only in <code><a href="geom_mosaic.html">geom_mosaic()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

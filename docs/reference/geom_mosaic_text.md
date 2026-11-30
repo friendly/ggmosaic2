@@ -22,6 +22,7 @@ geom_mosaic_text(
   display_values = "label",
   format_digits = 1,
   expected = NULL,
+  auto_contrast = TRUE,
   ...
 )
 ```
@@ -185,6 +186,16 @@ geom_mosaic_text(
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
   An explicitly supplied value takes priority, and `NULL` turns off a
   plot-level model for this layer.
+
+- auto_contrast:
+
+  If `TRUE` (the default), labels are drawn in black or white, whichever
+  is easier to read against their cell. If `FALSE`, labels are black.
+  Setting `colour` overrides this. The cell colour is taken from this
+  layer's `fill`, so map `fill` in
+  [`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html)
+  rather than only in
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md).
 
 - ...:
 
