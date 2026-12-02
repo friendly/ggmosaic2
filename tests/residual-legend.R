@@ -40,6 +40,30 @@ stopifnot(
   )
 )
 
+# Observed extremes that would print the same one-decimal label as a fixed or
+# supplied break are dropped: floating-point residuals when O = E (no "-0.0"
+# beside "0.0"), and a near miss of a limit (no second "+4.0").
+near_scale <- scale_fill_residual(limits = c(-4, 4))
+near_scale$train(c(-1.24e-14, 4.03))
+near_breaks <- ggmosaic2:::residual_legend_breaks(near_scale)
+stopifnot(
+  identical(near_breaks, c(-4, 0, 4)),
+  identical(
+    ggmosaic2:::residual_legend_labels(near_scale, near_breaks),
+    c("-4.0", "0.0", "+4.0")
+  )
+)
+
+# Values that print differently are still labelled.
+distinct_scale <- scale_fill_residual(limits = c(-4, 4))
+distinct_scale$train(c(-5.85, 7.05))
+stopifnot(
+  identical(
+    ggmosaic2:::residual_legend_breaks(distinct_scale),
+    c(-5.85, -4, 0, 4, 7.05)
+  )
+)
+
 custom_oob <- scale_fill_residual(
   limits = c(-3, 5),
   oob = scales::oob_censor

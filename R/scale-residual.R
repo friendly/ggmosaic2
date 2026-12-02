@@ -100,9 +100,11 @@ guide_residual <- function() {
   )
 }
 
-# Values shown by the residual legend. Combining before sorting naturally
-# removes labels when an observed extreme coincides with a supplied limit or
-# with one of the fixed reference values.
+# Values shown by the residual legend. An observed extreme is dropped when it
+# would print the same one-decimal label as a fixed reference value or a
+# supplied limit (which come first, so they are the ones kept). This covers
+# exact coincidences and near ones, e.g. a floating-point minimum of -1e-14
+# when O = E, which would otherwise add a "-0.0" label beside "0.0".
 residual_legend_breaks <- function(scale) {
   observed <- scale$range$range
   observed <- observed[is.finite(observed)]
@@ -116,7 +118,8 @@ residual_legend_breaks <- function(scale) {
     supplied <- supplied[is.finite(supplied)]
   }
 
-  sort(unique(c(-4, 0, 4, supplied, observed)))
+  breaks <- c(-4, 0, 4, supplied, observed)
+  sort(breaks[!duplicated(round(breaks, 1))])
 }
 
 residual_legend_labels <- function(scale, breaks) {

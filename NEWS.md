@@ -10,6 +10,11 @@
   outlines are unchanged, and a colour set on the text layer (e.g. `colour = "white"`) or mapped
   with `after_stat()` still takes effect.
 
+* `scale_fill_residual()`'s legend no longer labels an observed minimum or maximum that would
+  print the same as a reference value or supplied limit. Previously, a mosaic with no
+  association (O = E) showed a stray "-0.0" beside "0.0", and an extreme just past a limit
+  (e.g. 4.03 with `limits = c(-4, 4)`) showed a second "+4.0".
+
 ## Version 0.5.1
 
 * Addressed CRAN review feedback: added `\value` documentation to the `GeomMosaic`,
