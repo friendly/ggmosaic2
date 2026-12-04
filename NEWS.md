@@ -11,7 +11,7 @@
   is the "pressure" display of Friendly (1995): crowded cells hold more observations than the
   model expects. Points get a different shape for each category of the first `product()`
   variable (`jitter_shape = "first"`), coloured by their cell's fill (`jitter_colour = "fill"`);
-  see also `jitter_size`, `jitter_alpha` and `seed`.
+  see also `jitter_size` (default 1.5), `jitter_alpha` (default 1) and `seed`.
 
 * `expected` formulas are now read as by `MASS::loglm()` and `vcd::mosaic()`: terms may name the
   variables (`~ Hair + Eye`) or give their positions (`~ 1 + 2`), counting the `product()`

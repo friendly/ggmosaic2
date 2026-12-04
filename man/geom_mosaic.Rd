@@ -22,7 +22,7 @@ geom_mosaic(
   jitter = FALSE,
   jitter_shape = "first",
   jitter_colour = "fill",
-  jitter_size = 1,
+  jitter_size = 1.5,
   jitter_alpha = 1,
   seed = NA,
   ...
@@ -181,9 +181,12 @@ For other shapes, or a legend, map \code{shape} in
 \item{jitter_colour}{Point colour. \code{"fill"} (the default) uses each
 cell's fill colour, drawn opaque; otherwise a single colour.}
 
-\item{jitter_size, jitter_alpha}{Point size and transparency. These are
-separate from the tiles' \code{size} and \code{alpha}: \code{alpha = 0.15}
-fades the tiles but leaves the points opaque (\code{jitter_alpha = 1}).}
+\item{jitter_size}{Point size, default 1.5 (as in
+\code{ggplot2::geom_point()}). Reduce it for large tables or small cells.}
+
+\item{jitter_alpha}{Point opacity, from 0 (invisible) to 1 (opaque, the
+default). It is separate from the tiles' \code{alpha}: \code{alpha = 0.15}
+fades the tiles but leaves the points opaque.}
 
 \item{seed}{Random seed for the point positions. The default, \code{NA},
 picks one when the layer is created, so the points do not move when the

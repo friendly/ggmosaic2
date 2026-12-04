@@ -97,9 +97,11 @@
 #'   \code{\link{geom_mosaic_jitter}} and use \code{scale_shape_manual()}.
 #' @param jitter_colour Point colour. \code{"fill"} (the default) uses each
 #'   cell's fill colour, drawn opaque; otherwise a single colour.
-#' @param jitter_size,jitter_alpha Point size and transparency. These are
-#'   separate from the tiles' \code{size} and \code{alpha}: \code{alpha = 0.15}
-#'   fades the tiles but leaves the points opaque (\code{jitter_alpha = 1}).
+#' @param jitter_size Point size, default 1.5 (as in
+#'   \code{ggplot2::geom_point()}). Reduce it for large tables or small cells.
+#' @param jitter_alpha Point opacity, from 0 (invisible) to 1 (opaque, the
+#'   default). It is separate from the tiles' \code{alpha}: \code{alpha = 0.15}
+#'   fades the tiles but leaves the points opaque.
 #' @param seed Random seed for the point positions. The default, \code{NA},
 #'   picks one when the layer is created, so the points do not move when the
 #'   plot is redrawn or resized.
@@ -263,7 +265,7 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
                         show.legend = NA, inherit.aes = TRUE, expected = NULL,
                         area = c("observed", "expected"),
                         jitter = FALSE, jitter_shape = "first",
-                        jitter_colour = "fill", jitter_size = 1,
+                        jitter_colour = "fill", jitter_size = 1.5,
                         jitter_alpha = 1, seed = NA, ...)
 {
   divider_missing <- missing(divider)
@@ -352,7 +354,7 @@ GeomMosaic <- ggplot2::ggproto(
 
   draw_panel = function(data, panel_scales, coord, jitter = FALSE,
                         jitter_shape = "first", jitter_colour = "fill",
-                        jitter_size = 1, jitter_alpha = 1, seed = NULL) {
+                        jitter_size = 1.5, jitter_alpha = 1, seed = NULL) {
     data <- subset(data, level == max(data$level))
     cell_fill <- data$fill  # the scaled fill, before colour is derived from it
 
@@ -409,7 +411,7 @@ mosaic_jitter_shape_palette <- c(15:18, 1, 2, 5, 13, 0, 6, 3, 4, 8)
 # cell, uniform within the cell and inset by the point size so points stay
 # inside the outlines. Same scheme as StatMosaicJitter + GeomMosaicJitter.
 mosaic_jitter_points <- function(data, cell_fill, seed = NULL, shape = "first",
-                                 colour = "fill", size = 1, alpha = 1) {
+                                 colour = "fill", size = 1.5, alpha = 1) {
   n <- round(data$.n)
   n[is.na(n)] <- 0
   if (sum(n) == 0) {
