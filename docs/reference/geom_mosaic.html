@@ -9,7 +9,7 @@ in a contingency table and is composed of spines in alternating directions."><me
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1.9100</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,13 @@ in a contingency table and is composed of spines in alternating directions.</p>
 <span>  show.legend <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  inherit.aes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  expected <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"expected"</span><span class="op">)</span>,</span>
+<span>  jitter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  jitter_shape <span class="op">=</span> <span class="st">"first"</span>,</span>
+<span>  jitter_colour <span class="op">=</span> <span class="st">"fill"</span>,</span>
+<span>  jitter_size <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>  jitter_alpha <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -67,6 +74,7 @@ in a contingency table and is composed of spines in alternating directions.</p>
 <span>  inherit.aes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  offset <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  expected <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"expected"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -81,6 +89,7 @@ in a contingency table and is composed of spines in alternating directions.</p>
 <span>  inherit.aes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  offset <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  expected <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"expected"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -173,8 +182,15 @@ the default plot specification, e.g. <code><a href="https://ggplot2.tidyverse.or
 
 <dt id="arg-expected">expected<a class="anchor" aria-label="anchor" href="#arg-expected"></a></dt>
 <dd><p>Optional specification for loglinear model residual shading.
-Can be a formula (e.g., <code>~ Var1 + Var2</code>), a character shortcut
-("independence", "saturated", "conditional"), or NULL (default, no model).
+Can be a formula, a character shortcut, or NULL (default, no model).
+Formulas are read as by <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code> and <code><a href="https://rdrr.io/pkg/vcd/man/mosaic.html" class="external-link">vcd::mosaic()</a></code>:
+terms are the mosaic's variables, by name (<code>~ Hair + Eye</code>) or by
+position (<code>~ 1 + 2</code>), so <code>~ 1</code> means the first variable, not
+an intercept. Positions count the <code><a href="product.html">product()</a></code> variables in order,
+then the <code>conds</code> variables. Shortcuts: <code>"independence"</code> (all
+main effects), <code>"conditional"</code> (independence given <code>conds</code>),
+<code>"saturated"</code>, and <code>"equal"</code> (the same expected frequency in
+every cell, which no <code>loglm()</code> formula can express).
 When omitted, the value can be inherited from <code><a href="mosaic_settings.html">mosaic_settings</a></code>.
 An explicitly supplied layer value takes priority; in particular,
 <code>expected = NULL</code> turns off a plot-level model for that layer.
@@ -185,6 +201,58 @@ outline and negative residuals a dashed dark red outline by default.
 Residuals within numerical tolerance of zero receive a solid black
 outline. Set <code>colour = NA</code> to remove the outlines from both the cells
 and the residual legend.</p></dd>
+
+
+<dt id="arg-area">area<a class="anchor" aria-label="anchor" href="#arg-area"></a></dt>
+<dd><p>Which frequencies determine the cell areas. <code>"observed"</code>
+(the default) gives the usual mosaic. <code>"expected"</code> sizes each cell by
+the frequency fitted by the <code>expected</code> model (which must be given),
+as in <code>vcd::mosaic(type = "expected")</code>: the display of what the
+model predicts, against which observed counts (<code>jitter = TRUE</code>) or
+residual shading can be judged. When omitted, the value can be inherited
+from <code><a href="mosaic_settings.html">mosaic_settings</a></code>.</p></dd>
+
+
+<dt id="arg-jitter">jitter<a class="anchor" aria-label="anchor" href="#arg-jitter"></a></dt>
+<dd><p>If <code>TRUE</code>, draw one point for each observation, scattered
+uniformly within its cell. With <code>area = "expected"</code> this shows the
+observed counts against the space the model allots them: crowded cells have
+more observations than expected (positive residuals), sparse cells fewer
+(Friendly, 1995). Points and tiles come from the same computation, so they
+always agree. For point aesthetics mapped to variables (with legends), use
+<code><a href="geom_mosaic_jitter.html">geom_mosaic_jitter</a></code> as a separate layer instead.</p></dd>
+
+
+<dt id="arg-jitter-shape">jitter_shape<a class="anchor" aria-label="anchor" href="#arg-jitter-shape"></a></dt>
+<dd><p>Point shapes. <code>"first"</code> (the default) gives a
+different shape to each category of the first variable in
+<code><a href="product.html">product()</a></code>: first the filled square, circle, triangle and diamond
+(shapes 15 to 18), which stay visible when small, then open shapes (1, 2,
+5, 13, ...). Otherwise a single shape (number or name) for all points.
+For other shapes, or a legend, map <code>shape</code> in
+<code><a href="geom_mosaic_jitter.html">geom_mosaic_jitter</a></code> and use <code><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_shape_manual()</a></code>.</p></dd>
+
+
+<dt id="arg-jitter-colour">jitter_colour<a class="anchor" aria-label="anchor" href="#arg-jitter-colour"></a></dt>
+<dd><p>Point colour. <code>"fill"</code> (the default) uses each
+cell's fill colour, drawn opaque; otherwise a single colour.</p></dd>
+
+
+<dt id="arg-jitter-size">jitter_size<a class="anchor" aria-label="anchor" href="#arg-jitter-size"></a></dt>
+<dd><p>Point size, default 1.5 (as in
+<code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">ggplot2::geom_point()</a></code>). Reduce it for large tables or small cells.</p></dd>
+
+
+<dt id="arg-jitter-alpha">jitter_alpha<a class="anchor" aria-label="anchor" href="#arg-jitter-alpha"></a></dt>
+<dd><p>Point opacity, from 0 (invisible) to 1 (opaque, the
+default). It is separate from the tiles' <code>alpha</code>: <code>alpha = 0.15</code>
+fades the tiles but leaves the points opaque.</p></dd>
+
+
+<dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
+<dd><p>Random seed for the point positions. The default, <code>NA</code>,
+picks one when the layer is created, so the points do not move when the
+plot is redrawn or resized.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -221,6 +289,36 @@ roles; for example, <code>product(predictions, actual)</code> places <code>actua
 on the primary x axis.</p>
     </div>
     <div class="section level2">
+    <h2 id="aesthetics">Aesthetics<a class="anchor" aria-label="anchor" href="#aesthetics"></a></h2>
+
+
+<p>Besides the mosaic variables (<code>x = product(...)</code>, <code>conds</code>) and <code>weight</code>,
+<code>geom_mosaic()</code> understands these aesthetics for the tiles. Each can be
+set to a fixed value in the layer (e.g. <code>alpha = 0.3</code>) or, for <code>fill</code> and
+<code>alpha</code>, mapped to a variable (see Details).</p><dl><dt><code>fill</code></dt>
+<dd><p>Tile colour. Default <code>"grey55"</code>; with <code>expected</code> and no
+mapping, the Pearson residuals (see <code><a href="scale_fill_residual.html">scale_fill_residual()</a></code>).</p></dd>
+
+<dt><code>alpha</code></dt>
+<dd><p>Tile transparency, default <code>0.8</code>. It applies to the tile
+fill and, when <code>colour</code> is not set, to the outline, which is then drawn
+in the fill colour. It does not apply to residual outlines or to the
+points of <code>jitter = TRUE</code> (use <code>jitter_alpha</code>).</p></dd>
+
+<dt><code>colour</code></dt>
+<dd><p>Tile outline. Default <code>NA</code>, which draws the outline in
+the tile's fill colour (with <code>alpha</code>), so it blends into the tile. With
+<code>expected</code>, the default is dark blue (solid) for positive and dark red
+(dashed) for negative residuals, and setting <code>colour = NA</code> in the layer
+removes these outlines (also from the residual legend).</p></dd>
+
+<dt><code>linetype</code>, <code>linewidth</code></dt>
+<dd><p>Outline type and width; defaults
+<code>"solid"</code> and <code>0.1</code> (<code>0.4</code> for residual outlines).</p></dd>
+
+
+</dl></div>
+    <div class="section level2">
     <h2 id="computed-variables">Computed variables<a class="anchor" aria-label="anchor" href="#computed-variables"></a></h2>
 
 
@@ -245,6 +343,11 @@ on the primary x axis.</p>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Friendly, M. (1995). Conceptual and visual models for categorical data.
+<em>The American Statistician</em>, 49(2), 153–160.</p>
+    </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p>Gavin Klorfine</p>
@@ -406,6 +509,25 @@ on the primary x axis.</p>
 <span class="r-in"><span>  <span class="fu"><a href="scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="geom_mosaic-23.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># } # end of donttest</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Expected-area mosaic with one point per observation (Friendly, 1995,</span></span></span>
+<span class="r-in"><span><span class="co"># Fig. 6): cell areas show the frequencies expected under independence,</span></span></span>
+<span class="r-in"><span><span class="co"># so cells crowded with points have more observations than expected.</span></span></span>
+<span class="r-in"><span><span class="va">hec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">HairEyeColor</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hec</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Hair</span>, <span class="va">Eye</span><span class="op">)</span>, weight <span class="op">=</span> <span class="va">Freq</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">geom_mosaic</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">Hair</span><span class="op">)</span>, expected <span class="op">=</span> <span class="st">"independence"</span>,</span></span>
+<span class="r-in"><span>              area <span class="op">=</span> <span class="st">"expected"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span>, jitter <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1995</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="geom_mosaic-24.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The same with residual shading</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hec</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Hair</span>, <span class="va">Eye</span><span class="op">)</span>, weight <span class="op">=</span> <span class="va">Freq</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">geom_mosaic</span><span class="op">(</span>expected <span class="op">=</span> <span class="st">"independence"</span>, area <span class="op">=</span> <span class="st">"expected"</span>,</span></span>
+<span class="r-in"><span>              jitter <span class="op">=</span> <span class="cn">TRUE</span>, jitter_colour <span class="op">=</span> <span class="st">"black"</span>, seed <span class="op">=</span> <span class="fl">1995</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="geom_mosaic-25.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1.9100</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,8 @@
 
 
 <dl><dt id="arg-shortcut">shortcut<a class="anchor" aria-label="anchor" href="#arg-shortcut"></a></dt>
-<dd><p>Character: "independence", "saturated", or "conditional"</p></dd>
+<dd><p>Character: "independence", "saturated", "conditional", or
+"equal"</p></dd>
 
 
 <dt id="arg-vars">vars<a class="anchor" aria-label="anchor" href="#arg-vars"></a></dt>
@@ -60,7 +61,10 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Formula object</p>
+    <p>Formula object. For "equal" this is <code>~ 1</code> in the GLM sense
+(intercept only: the same expected frequency in every cell), which is
+only used internally; a user formula <code>~ 1</code> means the first
+variable, as in <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -23,6 +23,7 @@ geom_mosaic_text(
   format_digits = 1,
   expected = NULL,
   auto_contrast = TRUE,
+  area = c("observed", "expected"),
   ...
 )
 ```
@@ -179,13 +180,7 @@ geom_mosaic_text(
 
 - expected:
 
-  Optional loglinear model specification (same as in `geom_mosaic`). An
-  effective model is required when using display_values = "expected" or
-  "residual". Supply a formula or character shortcut directly, or omit
-  the argument to inherit a model from
-  [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
-  An explicitly supplied value takes priority, and `NULL` turns off a
-  plot-level model for this layer.
+  Optional loglinear model specification (same as in `geom_mosaic`).
 
 - auto_contrast:
 
@@ -196,6 +191,19 @@ geom_mosaic_text(
   [`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html)
   rather than only in
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md).
+
+- area:
+
+  `"observed"` or `"expected"` cell areas (same as in
+  [`geom_mosaic`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)).
+  Give labels the same `area` as the mosaic layer, or set it once in
+  [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+  An effective model is required when using display_values = "expected"
+  or "residual". Supply a formula or character shortcut directly, or
+  omit the argument to inherit a model from
+  [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+  An explicitly supplied value takes priority, and `NULL` turns off a
+  plot-level model for this layer.
 
 - ...:
 

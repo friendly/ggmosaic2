@@ -536,7 +536,7 @@ sessionInfo()
 #> 
 #> other attached packages:
 #> [1] dplyr_1.2.1          vcdExtra_0.9.9       gnm_1.1-5           
-#> [4] vcd_1.4-14           ggmosaic2_0.5.1.9000 ggplot2_4.0.4       
+#> [4] vcd_1.4-14           ggmosaic2_0.5.1.9100 ggplot2_4.0.5       
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       
@@ -562,5 +562,5 @@ sessionInfo()
 #> [61] lmtest_0.9-40       viridisLite_0.4.3   rlang_1.3.0        
 #> [64] Rcpp_1.1.2          glue_1.8.1          xml2_1.6.0         
 #> [67] jsonlite_2.0.0      R6_2.6.1            plyr_1.8.9         
-#> [70] systemfonts_1.3.4   fs_2.1.0
+#> [70] systemfonts_1.3.5   fs_2.1.0
 ```

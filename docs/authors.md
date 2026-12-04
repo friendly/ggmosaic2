@@ -23,13 +23,13 @@ Source:
 
 Friendly M, Klorfine G, Jeppson H, Hofmann H, Cook D (2026). *ggmosaic2:
 Mosaic Plots in the 'ggplot2' Framework, Extended*. R package version
-0.5.1.9000, <https://friendly.github.io/ggmosaic2/>.
+0.5.1.9100, <https://friendly.github.io/ggmosaic2/>.
 
     @Manual{,
       title = {ggmosaic2: Mosaic Plots in the 'ggplot2' Framework, Extended},
       author = {Michael Friendly and Gavin Klorfine and Haley Jeppson and Heike Hofmann and Di Cook},
       year = {2026},
-      note = {R package version 0.5.1.9000},
+      note = {R package version 0.5.1.9100},
       url = {https://friendly.github.io/ggmosaic2/},
     }
 

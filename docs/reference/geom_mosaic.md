@@ -18,6 +18,13 @@ geom_mosaic(
   show.legend = NA,
   inherit.aes = TRUE,
   expected = NULL,
+  area = c("observed", "expected"),
+  jitter = FALSE,
+  jitter_shape = "first",
+  jitter_colour = "fill",
+  jitter_size = 1.5,
+  jitter_alpha = 1,
+  seed = NA,
   ...
 )
 
@@ -32,6 +39,7 @@ stat_mosaic_text(
   inherit.aes = TRUE,
   offset = 0.01,
   expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 
@@ -46,6 +54,7 @@ stat_mosaic(
   inherit.aes = TRUE,
   offset = 0.01,
   expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 ```
@@ -167,8 +176,18 @@ stat_mosaic(
 - expected:
 
   Optional specification for loglinear model residual shading. Can be a
-  formula (e.g., `~ Var1 + Var2`), a character shortcut ("independence",
-  "saturated", "conditional"), or NULL (default, no model). When
+  formula, a character shortcut, or NULL (default, no model). Formulas
+  are read as by
+  [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html) and
+  [`vcd::mosaic()`](https://rdrr.io/pkg/vcd/man/mosaic.html): terms are
+  the mosaic's variables, by name (`~ Hair + Eye`) or by position
+  (`~ 1 + 2`), so `~ 1` means the first variable, not an intercept.
+  Positions count the
+  [`product()`](https://friendly.github.io/ggmosaic2/reference/product.md)
+  variables in order, then the `conds` variables. Shortcuts:
+  `"independence"` (all main effects), `"conditional"` (independence
+  given `conds`), `"saturated"`, and `"equal"` (the same expected
+  frequency in every cell, which no `loglm()` formula can express). When
   omitted, the value can be inherited from
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
   An explicitly supplied layer value takes priority; in particular,
@@ -181,6 +200,64 @@ stat_mosaic(
   default. Residuals within numerical tolerance of zero receive a solid
   black outline. Set `colour = NA` to remove the outlines from both the
   cells and the residual legend.
+
+- area:
+
+  Which frequencies determine the cell areas. `"observed"` (the default)
+  gives the usual mosaic. `"expected"` sizes each cell by the frequency
+  fitted by the `expected` model (which must be given), as in
+  `vcd::mosaic(type = "expected")`: the display of what the model
+  predicts, against which observed counts (`jitter = TRUE`) or residual
+  shading can be judged. When omitted, the value can be inherited from
+  [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+
+- jitter:
+
+  If `TRUE`, draw one point for each observation, scattered uniformly
+  within its cell. With `area = "expected"` this shows the observed
+  counts against the space the model allots them: crowded cells have
+  more observations than expected (positive residuals), sparse cells
+  fewer (Friendly, 1995). Points and tiles come from the same
+  computation, so they always agree. For point aesthetics mapped to
+  variables (with legends), use
+  [`geom_mosaic_jitter`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md)
+  as a separate layer instead.
+
+- jitter_shape:
+
+  Point shapes. `"first"` (the default) gives a different shape to each
+  category of the first variable in
+  [`product()`](https://friendly.github.io/ggmosaic2/reference/product.md):
+  first the filled square, circle, triangle and diamond (shapes 15 to
+  18), which stay visible when small, then open shapes (1, 2, 5, 13,
+  ...). Otherwise a single shape (number or name) for all points. For
+  other shapes, or a legend, map `shape` in
+  [`geom_mosaic_jitter`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md)
+  and use
+  [`scale_shape_manual()`](https://ggplot2.tidyverse.org/reference/scale_manual.html).
+
+- jitter_colour:
+
+  Point colour. `"fill"` (the default) uses each cell's fill colour,
+  drawn opaque; otherwise a single colour.
+
+- jitter_size:
+
+  Point size, default 1.5 (as in
+  [`ggplot2::geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)).
+  Reduce it for large tables or small cells.
+
+- jitter_alpha:
+
+  Point opacity, from 0 (invisible) to 1 (opaque, the default). It is
+  separate from the tiles' `alpha`: `alpha = 0.15` fades the tiles but
+  leaves the points opaque.
+
+- seed:
+
+  Random seed for the point positions. The default, `NA`, picks one when
+  the layer is created, so the points do not move when the plot is
+  redrawn or resized.
 
 - ...:
 
@@ -225,6 +302,39 @@ default mosaic divider, reversing two variables swaps their horizontal
 and vertical roles; for example, `product(predictions, actual)` places
 `actual` on the primary x axis.
 
+## Aesthetics
+
+Besides the mosaic variables (`x = product(...)`, `conds`) and `weight`,
+`geom_mosaic()` understands these aesthetics for the tiles. Each can be
+set to a fixed value in the layer (e.g. `alpha = 0.3`) or, for `fill`
+and `alpha`, mapped to a variable (see Details).
+
+- `fill`:
+
+  Tile colour. Default `"grey55"`; with `expected` and no mapping, the
+  Pearson residuals (see
+  [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)).
+
+- `alpha`:
+
+  Tile transparency, default `0.8`. It applies to the tile fill and,
+  when `colour` is not set, to the outline, which is then drawn in the
+  fill colour. It does not apply to residual outlines or to the points
+  of `jitter = TRUE` (use `jitter_alpha`).
+
+- `colour`:
+
+  Tile outline. Default `NA`, which draws the outline in the tile's fill
+  colour (with `alpha`), so it blends into the tile. With `expected`,
+  the default is dark blue (solid) for positive and dark red (dashed)
+  for negative residuals, and setting `colour = NA` in the layer removes
+  these outlines (also from the residual legend).
+
+- `linetype`, `linewidth`:
+
+  Outline type and width; defaults `"solid"` and `0.1` (`0.4` for
+  residual outlines).
+
 ## Computed variables
 
 - x:
@@ -252,6 +362,11 @@ and vertical roles; for example, `product(predictions, actual)` places
 - ymax:
 
   location of top right corner
+
+## References
+
+Friendly, M. (1995). Conceptual and visual models for categorical data.
+*The American Statistician*, 49(2), 153–160.
 
 ## Author
 
@@ -414,4 +529,22 @@ ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
   scale_fill_residual()
 
 # } # end of donttest
+
+# Expected-area mosaic with one point per observation (Friendly, 1995,
+# Fig. 6): cell areas show the frequencies expected under independence,
+# so cells crowded with points have more observations than expected.
+hec <- as.data.frame(HairEyeColor)
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(aes(fill = Hair), expected = "independence",
+              area = "expected", alpha = 0.15, jitter = TRUE, seed = 1995) +
+  theme_mosaic() +
+  theme(legend.position = "none")
+
+
+# The same with residual shading
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", area = "expected",
+              jitter = TRUE, jitter_colour = "black", seed = 1995) +
+  scale_fill_residual() +
+  theme_mosaic()
 ```

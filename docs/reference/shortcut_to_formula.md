@@ -12,7 +12,7 @@ shortcut_to_formula(shortcut, vars, conds = NULL)
 
 - shortcut:
 
-  Character: "independence", "saturated", or "conditional"
+  Character: "independence", "saturated", "conditional", or "equal"
 
 - vars:
 
@@ -24,4 +24,7 @@ shortcut_to_formula(shortcut, vars, conds = NULL)
 
 ## Value
 
-Formula object
+Formula object. For "equal" this is `~ 1` in the GLM sense (intercept
+only: the same expected frequency in every cell), which is only used
+internally; a user formula `~ 1` means the first variable, as in
+[`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html).

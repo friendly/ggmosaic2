@@ -17,6 +17,8 @@ geom_mosaic_jitter(
   seed = NA,
   show.legend = NA,
   inherit.aes = TRUE,
+  expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 
@@ -32,6 +34,8 @@ stat_mosaic_jitter(
   offset = 0.01,
   drop_level = FALSE,
   seed = NA,
+  expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 ```
@@ -160,6 +164,22 @@ stat_mosaic_jitter(
   plot specification, e.g.
   [`annotation_borders()`](https://ggplot2.tidyverse.org/reference/annotation_borders.html).
 
+- expected:
+
+  Optional loglinear model (as in
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)).
+  Needed for `area = "expected"`; when omitted, it can be inherited from
+  [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+
+- area:
+
+  `"observed"` or `"expected"` cell areas (as in
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)).
+  The points always count observations; `area` only decides the cells
+  they are placed in, so give it the same value as the mosaic layer, or
+  set both `expected` and `area` once in
+  [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+
 - ...:
 
   other arguments passed on to `layer`. These are often aesthetics, used
@@ -191,10 +211,10 @@ A `ggplot2` layer that can be added to a plot.
 
 ## Details
 
-Variables mapped only to `fill`, `alpha`, or `colour` remain available
-to the mosaic calculation and point aesthetics, but are not shown on
-automatic product axes. Position axes label only variables explicitly
-mapped through `x` or `conds`.
+Variables mapped only to `fill`, `alpha`, `colour`, or `shape` remain
+available to the mosaic calculation and point aesthetics, but are not
+shown on automatic product axes. Position axes label only variables
+explicitly mapped through `x` or `conds`.
 
 ## Computed variables
 
@@ -246,4 +266,14 @@ ggplot(data = titanic, aes(x = product(Class, Sex))) +
               divider = c("vspine", "hspine", "hspine")) +
   geom_mosaic_jitter(
               divider = c("vspine", "hspine", "hspine"))
+
+
+# Points in an expected-area mosaic, coloured and shaped by hair colour
+hec <- as.data.frame(HairEyeColor)
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  mosaic_settings(expected = "independence", area = "expected") +
+  geom_mosaic(alpha = 0.1, colour = "grey50") +
+  geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+  scale_shape_manual(values = 15:18) +
+  theme_mosaic()
 ```

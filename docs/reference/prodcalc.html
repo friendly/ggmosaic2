@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1.9100</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,8 @@
 <span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  offset <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  expected <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  variable_labels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  variable_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"expected"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -92,8 +93,10 @@ split.</p></dd>
 <dt id="arg-expected">expected<a class="anchor" aria-label="anchor" href="#arg-expected"></a></dt>
 <dd><p>Optional. Specification for loglinear model to calculate
 residuals. Can be:</p><ul><li><p>NULL (default): No model fitting</p></li>
-<li><p>Formula: Custom model specification (e.g., <code>~ A + B</code> for independence)</p></li>
-<li><p>Character: Shortcut - "independence", "saturated", or "conditional"</p></li>
+<li><p>Formula: Custom model specification, as for <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>
+(e.g., <code>~ A + B</code> or <code>~ 1 + 2</code> for independence)</p></li>
+<li><p>Character: Shortcut - "independence", "saturated", "conditional",
+or "equal"</p></li>
 </ul><p>When specified, adds <code>.expected</code> and <code>.residual</code> columns to output.</p></dd>
 
 
@@ -101,6 +104,14 @@ residuals. Can be:</p><ul><li><p>NULL (default): No model fitting</p></li>
 <dd><p>Optional named character vector mapping internal
 variable names to the expressions shown to users. Used internally by the
 ggplot2 layer wrappers.</p></dd>
+
+
+<dt id="arg-area">area<a class="anchor" aria-label="anchor" href="#arg-area"></a></dt>
+<dd><p>Which table determines the cell areas: <code>"observed"</code>
+(default) uses the observed frequencies; <code>"expected"</code> uses the
+frequencies fitted by the <code>expected</code> model, which must then be
+supplied. Observed counts (<code>.n</code>) and residuals do not depend on
+<code>area</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -126,6 +137,52 @@ supplied.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  pretty happy 33563 0.1247585 0.6270591 0 1     1 33563</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3    very happy 18823 0.6370591 0.9187623 0 1     1 18823</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4          &lt;NA&gt;  4760 0.9287623 1.0000000 0 1     1  4760</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># cell areas proportional to the frequencies expected under independence</span></span></span>
+<span class="r-in"><span><span class="va">hec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">HairEyeColor</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">prodcalc</span><span class="op">(</span><span class="va">hec</span>, <span class="va">Freq</span> <span class="op">~</span> <span class="va">Hair</span> <span class="op">+</span> <span class="va">Eye</span>, expected <span class="op">=</span> <span class="st">"independence"</span>, area <span class="op">=</span> <span class="st">"expected"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Eye        .wt         l         r         b         t level  Hair  .n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  Brown 220.000000 0.0000000 0.3548986 0.0000000 1.0000000     1  &lt;NA&gt;  NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Blue 215.000000 0.3698986 0.7167314 0.0000000 1.0000000     1  &lt;NA&gt;  NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Hazel  93.000000 0.7317314 0.8817568 0.0000000 1.0000000     1  &lt;NA&gt;  NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  Green  64.000000 0.8967568 1.0000000 0.0000000 1.0000000     1  &lt;NA&gt;  NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  Brown  40.135135 0.0000000 0.3548986 0.0000000 0.1769595     2 Black  68</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  Brown 106.283784 0.0000000 0.3548986 0.1869595 0.6555743     2 Brown 119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  Brown  26.385135 0.0000000 0.3548986 0.6655743 0.7819088     2   Red  26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  Brown  47.195946 0.0000000 0.3548986 0.7919088 1.0000000     2 Blond   7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Blue  39.222973 0.3698986 0.7167314 0.0000000 0.1769595     2 Black  20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10  Blue 103.868243 0.3698986 0.7167314 0.1869595 0.6555743     2 Brown  84</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11  Blue  25.785473 0.3698986 0.7167314 0.6655743 0.7819088     2   Red  17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  Blue  46.123311 0.3698986 0.7167314 0.7919088 1.0000000     2 Blond  94</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Hazel  16.966216 0.7317314 0.8817568 0.0000000 0.1769595     2 Black  15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Hazel  44.929054 0.7317314 0.8817568 0.1869595 0.6555743     2 Brown  54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Hazel  11.153716 0.7317314 0.8817568 0.6655743 0.7819088     2   Red  14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Hazel  19.951014 0.7317314 0.8817568 0.7919088 1.0000000     2 Blond  10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Green  11.675676 0.8967568 1.0000000 0.0000000 0.1769595     2 Black   5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Green  30.918919 0.8967568 1.0000000 0.1869595 0.6555743     2 Brown  29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 Green   7.675676 0.8967568 1.0000000 0.6655743 0.7819088     2   Red  14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20 Green  13.729730 0.8967568 1.0000000 0.7919088 1.0000000     2 Blond  16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     .expected   .residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   40.135135  4.39839852</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  106.283784  1.23345810</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   26.385135 -0.07497794</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   47.195946 -5.85099741</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   39.222973 -3.06937747</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 103.868243 -1.94947682</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11  25.785473 -1.73012546</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  46.123311  7.04959022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13  16.966216 -0.47735203</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14  44.929054  1.35328398</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15  11.153716  0.85225273</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16  19.951014 -2.22784430</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17  11.675676 -1.95368354</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18  30.918919 -0.34509961</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19   7.675676  2.28273672</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20  13.729730  0.61269815</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

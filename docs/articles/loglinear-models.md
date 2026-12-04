@@ -462,12 +462,12 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.2.1          ggmosaic2_0.5.1.9000 ggplot2_4.0.4       
+#> [1] dplyr_1.2.1          ggmosaic2_0.5.1.9100 ggplot2_4.0.5       
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        jsonlite_2.0.0      compiler_4.6.2     
 #>  [4] Rcpp_1.1.2          tidyselect_1.2.1    tidyr_1.3.2        
-#>  [7] jquerylib_0.1.4     productplots_0.1.2  systemfonts_1.3.4  
+#>  [7] jquerylib_0.1.4     productplots_0.1.2  systemfonts_1.3.5  
 #> [10] scales_1.4.0        textshaping_1.1.0   yaml_2.3.12        
 #> [13] fastmap_1.2.0       plyr_1.8.9          R6_2.6.1           
 #> [16] labeling_0.4.3      generics_0.1.4      knitr_1.52         
