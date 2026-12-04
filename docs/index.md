@@ -1,6 +1,6 @@
 # ggmosaic2
 
-*Version 0.5.1.9000, built 2026-11-30*
+*Version 0.5.1.9100, built 2026-12-04*
 
 `ggmosaic2` is a standalone continuation of the `ggmosaic` package,
 which was removed from CRAN around November 2025 and appeared
@@ -36,7 +36,7 @@ Get the released version (0.5.1) from CRAN:
 install.packages("ggmosaic2")
 ```
 
-The current development version (0.5.1.9000) can be installed from
+The current development version (0.5.1.9100) can be installed from
 [R-universe](https://friendly.r-universe.dev/ggmosaic2) or directly from
 the [GitHub repo](https://github.com/friendly/ggmosaic2) via:
 
