@@ -187,8 +187,14 @@ stat_mosaic(
   variables in order, then the `conds` variables. Shortcuts:
   `"independence"` (all main effects), `"conditional"` (independence
   given `conds`), `"saturated"`, and `"equal"` (the same expected
-  frequency in every cell, which no `loglm()` formula can express). When
-  omitted, the value can be inherited from
+  frequency in every cell, which no `loglm()` formula can express).
+  `expected` can also be a table (or array) of expected frequencies,
+  e.g. `fitted(MASS::loglm(...))` or a step of iterative proportional
+  fitting, as in `vcd::mosaic(expected = )`. Its dimensions are matched
+  to the mosaic variables by name (`names(dimnames(x))`); dimensions not
+  in the mosaic are summed over. A data frame with a `Freq` column, as
+  from `as.data.frame(table)`, is accepted too. When omitted, the value
+  can be inherited from
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
   An explicitly supplied layer value takes priority; in particular,
   `expected = NULL` turns off a plot-level model for that layer. When

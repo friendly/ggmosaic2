@@ -6,7 +6,8 @@ articles:
   ggmosaic: ggmosaic.html
   introducing-ggmosaic2: introducing-ggmosaic2.html
   loglinear-models: loglinear-models.html
-last_built: 2026-12-04T17:37Z
+  pressure-model: pressure-model.html
+last_built: 2026-12-04T20:22Z
 urls:
   reference: https://friendly.github.io/ggmosaic2/reference
   article: https://friendly.github.io/ggmosaic2/articles

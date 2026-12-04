@@ -191,6 +191,12 @@ then the <code>conds</code> variables. Shortcuts: <code>"independence"</code> (a
 main effects), <code>"conditional"</code> (independence given <code>conds</code>),
 <code>"saturated"</code>, and <code>"equal"</code> (the same expected frequency in
 every cell, which no <code>loglm()</code> formula can express).
+<code>expected</code> can also be a table (or array) of expected frequencies,
+e.g. <code>fitted(MASS::loglm(...))</code> or a step of iterative proportional
+fitting, as in <code>vcd::mosaic(expected = )</code>. Its dimensions are matched
+to the mosaic variables by name (<code>names(dimnames(x))</code>); dimensions
+not in the mosaic are summed over. A data frame with a <code>Freq</code> column,
+as from <code>as.data.frame(table)</code>, is accepted too.
 When omitted, the value can be inherited from <code><a href="mosaic_settings.html">mosaic_settings</a></code>.
 An explicitly supplied layer value takes priority; in particular,
 <code>expected = NULL</code> turns off a plot-level model for that layer.

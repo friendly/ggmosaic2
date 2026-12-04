@@ -9,6 +9,8 @@
 
 - [ggmosaic and Loglinear
   Models](https://friendly.github.io/ggmosaic2/articles/loglinear-models.md):
+- [Visualizing loglinear models: the pressure
+  model](https://friendly.github.io/ggmosaic2/articles/pressure-model.md):
 - [Three Forms of Frequency Tables for Mosaic
   Displays](https://friendly.github.io/ggmosaic2/articles/frequency-table-forms.md):
 

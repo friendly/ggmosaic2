@@ -121,6 +121,10 @@ with the mosaic panel. Nearby vertical labels are separated, and a thin
 elbow connects each displaced label to its exact tick. The neighboring
 label uses a longer straight tick so nearby text shares a common alignment.
 Automatically generated numeric labels are rounded to one decimal place.
+Numeric <code>breaks</code> (passed through <code>...</code>) replace these labeled values, and
+the legend then spans exactly those breaks, whatever the data; this keeps
+the legend fixed across plots or animation frames, e.g.
+<code>scale_fill_residual(limits = c(-4, 4), breaks = c(-4, -2, 0, 2, 4))</code>.
 The legend can be hidden normally with
 <code>theme(legend.position = "none")</code>.</p>
     </div>

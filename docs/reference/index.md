@@ -47,6 +47,8 @@ Fitting the models behind residual/expected-value shading
 
 - [`fit_loglinear_model()`](https://friendly.github.io/ggmosaic2/reference/fit_loglinear_model.md)
   : Fit Poisson GLM and calculate Pearson residuals
+- [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md)
+  : Iterative proportional fitting, step by step
 - [`build_model_formula()`](https://friendly.github.io/ggmosaic2/reference/build_model_formula.md)
   : Build model formula from user specification
 - [`shortcut_to_formula()`](https://friendly.github.io/ggmosaic2/reference/shortcut_to_formula.md)
