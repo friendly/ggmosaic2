@@ -9,5 +9,6 @@ inst/doc
 issues/implementation-summary.html
 issues/loglinear-models-quick-reference.html
 issues/vignette-outline-extended-topics.html
+dev/*.html
 
 Rplots.pdf
