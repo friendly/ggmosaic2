@@ -135,6 +135,19 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   animation. The GIF (`vignettes/fig/ipf-hec.gif`, 2 MB) is made by `dev/make-ipf-gif.R`; it is
   in `.Rbuildignore`, used directly by pkgdown, and linked from GitHub `master` in other builds
   (keeps the tarball at 2.4 MB).
+- [X] Vignette section "The idea: pressure and energy", following Friendly (1995, sec. 2.2): a
+  ggplot2 redrawing of the paper's Fig. 2 (71 red-haired people at ambient pressure and
+  compressed to height p = 0.12; pressure ↔ observation density, energy −log p ↔ −log
+  likelihood), and a subsection "Fitting = minimum energy, subject to constraints" (movable
+  partitions, df, G²/2 as the extra energy). The equal-probability example now gives
+  G² = 165.6 on 3 df.
+- [X] Citations from the authoritative bib files (`C:\Dropbox\localtexmfibtexib`: `vita.bib`,
+  `graphics.bib`, `statistics.bib`): `Friendly:95`, `Friendly:97` (published 1998, *Visualization
+  of Categorical Data*, pp. 17–35) and `Sall:91b` added to `vignettes/vcd.bib`; the vignette
+  uses pandoc citations with `apa.csl`. DOI added to the `geom_mosaic()` and `ipf_steps()`
+  references.
+- [X] `NEWS.md`: development heading is now `## Version 0.5.1.9100 (development)`, because pkgdown
+  drops NEWS sections without a version number. Update it when the version changes.
 - [X] Prototype animation helpers in `dev/ipf-animate.R`: `ipf_plot()`, `ipf_gif()` (timed in
   seconds: `pause`, `move`, `fps`), `ipf_panels()`, `ipf_trace()`. Animation stops step-by-step
   once a cycle lowers G² by < 1% (`ipf_visible_cycles()`), then glides to the converged fit.
