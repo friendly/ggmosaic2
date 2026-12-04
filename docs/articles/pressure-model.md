@@ -9,7 +9,7 @@ theme_set(theme_mosaic(base_size = 12))
 
 ## The idea: pressure and energy
 
-Friendly (1995, 1997), following Sall (1991), gives categorical data a
+Friendly (1995, 1998), following Sall (1991), gives categorical data a
 physical model. Take the 71 people with red hair in `HairEyeColor` and
 think of them as molecules of an ideal gas in a cylinder of height 1,
 closed by a movable piston. A chamber of height 1 stands for probability
@@ -68,7 +68,7 @@ In ggmosaic2:
 ## One-way table: equal probabilities
 
 Observed: the partitions are free, and settle where the counts put them,
-with equal point density in every chamber (Friendly, 1995, Fig. 3).
+with equal point density in every chamber (Friendly, 1995, fig. 3).
 
 ``` r
 
@@ -411,13 +411,13 @@ vcd::mosaic(margin.table(HairEyeColor, 1:2), expected = ~ Hair + Eye,
 ## References
 
 Friendly, M. (1995). Conceptual and visual models for categorical data.
-*The American Statistician*, 49(2), 153–160.
-<https://friendly.github.io/papers/amstat95.pdf>
+*The American Statistician*, *49*, 153–160.
+http://doi.org/[10.1080/00031305.1995.10476134](https://doi.org/10.1080/00031305.1995.10476134)
 
-Friendly, M. (1997). Conceptual models for visualizing contingency table
-data. Chapter 2 in M. Greenacre and J. Blasius (Eds.), *Visualizing
-Categorical Data*. Academic Press.
-<https://friendly.github.io/papers/koln/kolnpapr.pdf>
+Friendly, M. (1998). Conceptual models for visualizing contingency table
+data. In M. Greenacre & J. Blasius (Eds.), *Visualization of categorical
+data* (pp. 17–35). San Diego, CA: Academic Press.
+http://doi.org/[10.1016/B978-012299045-8/50003-6](https://doi.org/10.1016/B978-012299045-8/50003-6)
 
 Sall, J. (1991). The conceptual model for categorical responses. *ASA
-Statistical Computing and Statistical Graphics Newsletter*, 3, 33–36.
+Statistical Computing and Statistical Graphics Newsletter*, *3*, 33–36.

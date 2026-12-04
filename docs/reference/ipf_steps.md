@@ -91,7 +91,7 @@ convergence.
 
 Friendly, M. (1995). Conceptual and visual models for categorical data.
 *The American Statistician*, 49(2), 153–160.
-[doi:10.1080/00031305.1995.10476130](https://doi.org/10.1080/00031305.1995.10476130)
+[doi:10.1080/00031305.1995.10476134](https://doi.org/10.1080/00031305.1995.10476134)
 
 ## See also
 

@@ -71,13 +71,13 @@ Friendly</h4>
 <div class="section level2">
 <h2 id="the-idea-pressure-and-energy">The idea: pressure and energy<a class="anchor" aria-label="anchor" href="#the-idea-pressure-and-energy"></a>
 </h2>
-<p>Friendly (1995, 1997), following Sall (1991), gives categorical data
-a physical model. Take the 71 people with red hair in
-<code>HairEyeColor</code> and think of them as molecules of an ideal gas
-in a cylinder of height 1, closed by a movable piston. A chamber of
-height 1 stands for probability 1: if everyone had red hair, seeing one
-more red-haired person would tell us nothing, and the gas is at ambient
-pressure, with no force on the piston.</p>
+<p>Friendly <span class="citation">(1995, 1998)</span>, following <span class="citation">Sall (1991)</span>, gives categorical data a physical
+model. Take the 71 people with red hair in <code>HairEyeColor</code> and
+think of them as molecules of an ideal gas in a cylinder of height 1,
+closed by a movable piston. A chamber of height 1 stands for probability
+1: if everyone had red hair, seeing one more red-haired person would
+tell us nothing, and the gas is at ambient pressure, with no force on
+the piston.</p>
 <p>If the probability of red hair is <em>p</em>, the same 71 molecules
 are squeezed into a chamber of height <em>p</em>. By Boyle’s law
 (pressure × volume is constant) the pressure is proportional to
@@ -138,8 +138,7 @@ frequencies,</li>
 <h2 id="one-way-table-equal-probabilities">One-way table: equal probabilities<a class="anchor" aria-label="anchor" href="#one-way-table-equal-probabilities"></a>
 </h2>
 <p>Observed: the partitions are free, and settle where the counts put
-them, with equal point density in every chamber (Friendly, 1995, Fig.
-3).</p>
+them, with equal point density in every chamber <span class="citation">(Friendly, 1995, fig. 3)</span>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hec</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="../reference/product.html">product</a></span><span class="op">(</span><span class="va">Hair</span><span class="op">)</span>, weight <span class="op">=</span> <span class="va">Freq</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">Hair</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.15</span>, jitter <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1995</span>,</span>
@@ -276,9 +275,8 @@ step rescales the fitted table so that one of the model’s margins (here
 Hair × Eye, Hair × Sex, Eye × Sex) matches the observed margin, and the
 cycle repeats until nothing changes.</p>
 <p>In the pressure model, each IPF step <strong>releases one set of
-partitions</strong> and lets that margin come to balance (Friendly,
-1995, eq. 3). G², the energy held in the forced partitions, falls at
-every step.</p>
+partitions</strong> and lets that margin come to balance <span class="citation">(Friendly, 1995, eq. 3)</span>. G², the energy held in
+the forced partitions, falls at every step.</p>
 <p><code><a href="../reference/ipf_steps.html">ipf_steps()</a></code> runs IPF one margin at a time and keeps the
 fitted table after each step:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
@@ -422,17 +420,27 @@ expected-area cells (stacking Hair from the top):</p>
 <span>            type <span class="op">=</span> <span class="st">"expected"</span>, shade <span class="op">=</span> <span class="cn">TRUE</span>, legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="pressure-model_files/figure-html/vcd-1.png" class="r-plt" alt="" width="480" style="display: block; margin: auto;"></p>
 </div>
-<div class="section level2">
-<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+<div class="section level2 unnumbered">
+<h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Friendly, M. (1995). Conceptual and visual models for categorical
-data. <em>The American Statistician</em>, 49(2), 153–160. <a href="https://friendly.github.io/papers/amstat95.pdf" class="external-link uri">https://friendly.github.io/papers/amstat95.pdf</a></p>
-<p>Friendly, M. (1997). Conceptual models for visualizing contingency
-table data. Chapter 2 in M. Greenacre and J. Blasius (Eds.),
-<em>Visualizing Categorical Data</em>. Academic Press. <a href="https://friendly.github.io/papers/koln/kolnpapr.pdf" class="external-link uri">https://friendly.github.io/papers/koln/kolnpapr.pdf</a></p>
-<p>Sall, J. (1991). The conceptual model for categorical responses.
-<em>ASA Statistical Computing and Statistical Graphics Newsletter</em>,
-3, 33–36.</p>
+<div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0" line-spacing="2">
+<div id="ref-Friendly:95" class="csl-entry">
+Friendly, M. (1995). Conceptual and visual models for categorical data.
+<em>The American Statistician</em>, <em>49</em>, 153–160.
+http://doi.org/<a href="https://doi.org/10.1080/00031305.1995.10476134" class="external-link">10.1080/00031305.1995.10476134</a>
+</div>
+<div id="ref-Friendly:97" class="csl-entry">
+Friendly, M. (1998). Conceptual models for visualizing contingency table
+data. In M. Greenacre &amp; J. Blasius (Eds.), <em>Visualization of
+categorical data</em> (pp. 17–35). San Diego, CA: Academic Press.
+http://doi.org/<a href="https://doi.org/10.1016/B978-012299045-8/50003-6" class="external-link">10.1016/B978-012299045-8/50003-6</a>
+</div>
+<div id="ref-Sall:91b" class="csl-entry">
+Sall, J. (1991). The conceptual model for categorical responses. <em>ASA
+Statistical Computing and Statistical Graphics Newsletter</em>,
+<em>3</em>, 33–36.
+</div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
