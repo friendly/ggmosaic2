@@ -13,6 +13,14 @@
   variable (`jitter_shape = "first"`), coloured by their cell's fill (`jitter_colour = "fill"`);
   see also `jitter_size` (default 1.5), `jitter_alpha` (default 1) and `seed`.
 
+* New `ipf_steps()` fits a loglinear model by iterative proportional fitting, as `loglin()` does,
+  but keeps the fitted table after every step, so each step can be drawn with
+  `geom_mosaic(expected = <table>, area = "expected")`.
+
+* New vignette, "Visualizing loglinear models: the pressure model", on expected-area mosaics with
+  jittered observations (Friendly, 1995), including an animation of iterative proportional
+  fitting.
+
 * `expected` can also be a table of expected frequencies, e.g. `fitted(MASS::loglm(...))` or a
   step of iterative proportional fitting, as in `vcd::mosaic(expected = )`. Its dimensions are
   matched to the mosaic variables by name; others are summed over.

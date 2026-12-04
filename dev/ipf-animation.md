@@ -8,8 +8,12 @@ falls at every step.
 
 ## Status (prototype, branch `ipf-animation`)
 
-- `dev/ipf.R`
-  - `ipf_steps(table, formula)` runs IPF in R and keeps the fitted table
+- `ipf_steps()` is now exported from the package (`R/ipf.R`, tested in
+  `tests/ipf.R`); `dev/ipf.R` only aliases its internal helpers. The
+  vignette `vignettes/pressure-model.Rmd` shows selected steps and the GIF,
+  which `dev/make-ipf-gif.R` pre-renders into `vignettes/fig/ipf-hec.gif`.
+  The plotting helpers below may move into the package later.
+- `ipf_steps(table, formula)` runs IPF in R and keeps the fitted table
     after every single-margin step, with G² and X².
     - Margins and their order follow `MASS::loglm()` (generating class,
       lowest order first); variables by name or position.

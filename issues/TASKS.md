@@ -106,6 +106,53 @@ Verified against current `R/` source, not just the docs' own claims.
   
   GK: Created `issues/solved/` subfolder. I think using formal issues is a good idea.
 
+## Expected-area mosaics, the pressure model, and IPF animation (2026-12-04)
+
+Motivated by Friendly (1995), "Conceptual and visual models for categorical data"
+(`https://friendly.github.io/papers/amstat95.pdf`) and the notes in `dev/pressure-model.md`.
+Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
+
+- [X] Expected-area mosaics: `area = c("observed", "expected")` on all six mosaic layer
+  constructors and in `mosaic_settings()`; counts and residuals stay observed.
+- [X] `geom_mosaic(jitter = TRUE)`: one point per observation in each cell, from the same
+  computation as the tiles. Options `jitter_shape` (default: shape by first `product()`
+  variable, mainly filled symbols 15–18, 1, 2, 5, 13, ...), `jitter_colour`, `jitter_size`
+  (default 1.5), `jitter_alpha` (default 1), `seed`.
+- [X] `expected` formulas read as by `MASS::loglm()`/`vcd::mosaic()`: by name or position
+  (`~ 1` is the first variable, not an intercept); new `"equal"` shortcut for equal
+  probabilities.
+- [X] `expected` can be a table of expected frequencies (e.g. `fitted(loglm(...))` or an IPF
+  step), matched by dimension name; other dimensions summed over.
+- [X] `scale_fill_residual(breaks = )` fixes the legend labels (needed for animation frames).
+- [X] Fixes: residual outline colours no longer trip the colour scale; a residual fill scale is
+  added automatically when `expected` is set and no fill scale is given.
+- [X] Documented the `alpha` (tiles only), `colour`, `linetype`, `linewidth` aesthetics of
+  `geom_mosaic()`.
+- [X] New exported `ipf_steps()` (`R/ipf.R`): IPF keeping every single-margin step; matches
+  `loglin()`/`loglm()`. Tests in `tests/ipf.R`, `tests/expected-area.R`.
+- [X] New vignette `vignettes/pressure-model.Rmd`, "Visualizing loglinear models: the pressure
+  model" (replaces the draft `dev/expected-area-gallery.Rmd`), with selected IPF steps and the
+  animation. The GIF (`vignettes/fig/ipf-hec.gif`, 2 MB) is made by `dev/make-ipf-gif.R`; it is
+  in `.Rbuildignore`, used directly by pkgdown, and linked from GitHub `master` in other builds
+  (keeps the tarball at 2.4 MB).
+- [X] Prototype animation helpers in `dev/ipf-animate.R`: `ipf_plot()`, `ipf_gif()` (timed in
+  seconds: `pause`, `move`, `fps`), `ipf_panels()`, `ipf_trace()`. Animation stops step-by-step
+  once a cycle lowers G² by < 1% (`ipf_visible_cycles()`), then glides to the converged fit.
+
+### Next
+
+- [ ] Decide which `ipf_*()` helpers to move into the package (`ipf_plot()`, `ipf_panels()`,
+  `ipf_trace()`, `ipf_gif()`; gifski/ragg would go in Suggests).
+- [ ] gganimate version: see `dev/ipf-animation.md` — (1) precompute layer data and animate plain
+  geoms, (2) let `geom_mosaic()` take the IPF step from a data column (one mosaic per step),
+  (3) the same mechanism giving `facet_wrap(~ step)` small multiples. Not started.
+- [ ] Vignette polish: overlapping Sex labels in narrow columns (Hazel/Green); maybe MP4 via
+  `av` instead of GIF; review the text.
+- [ ] `jitter_scale` (one point per *k* observations, as in `vcdExtra::labeling_points(scale = )`)
+  for large tables; zero cells / tiny expected counts not handled specially yet.
+- [ ] Symbol order follows factor levels (HairEyeColor: Black, Brown, Red, Blond); the paper
+  started with Blond.
+
 ## Outstanding issues inherited from the original `ggmosaic`
 
 Source: the open issues on the

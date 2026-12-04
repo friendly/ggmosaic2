@@ -61,6 +61,7 @@ Suggests:
     rmarkdown,
     shiny (>= 1.1.0),
     patchwork,
+    vcd,
     vcdExtra
 VignetteBuilder: 
     knitr

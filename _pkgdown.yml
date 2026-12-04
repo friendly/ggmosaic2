@@ -21,6 +21,7 @@ articles:
   - title: Loglinear models & residual shading
     contents:
       - loglinear-models
+      - pressure-model
       - frequency-table-forms
 
   - title: Legacy
@@ -57,6 +58,7 @@ reference:
     desc: Fitting the models behind residual/expected-value shading
     contents:
       - fit_loglinear_model
+      - ipf_steps
       - build_model_formula
       - shortcut_to_formula
 
