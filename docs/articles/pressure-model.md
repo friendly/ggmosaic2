@@ -7,26 +7,58 @@ hec <- as.data.frame(HairEyeColor)
 theme_set(theme_mosaic(base_size = 12))
 ```
 
-## The idea
+## The idea: pressure and energy
 
-Friendly (1995) describes a frequency table as a physical system: each
-cell is a chamber, each observation a gas molecule. When the partitions
-between chambers are free to move, they settle where the pressure is
-equal everywhere, which is where every cell’s area is proportional to
-its observed count: the **observed mosaic**, the fit of the saturated
-model.
+Friendly (1995, 1997), following Sall (1991), gives categorical data a
+physical model. Take the 71 people with red hair in `HairEyeColor` and
+think of them as molecules of an ideal gas in a cylinder of height 1,
+closed by a movable piston. A chamber of height 1 stands for probability
+1: if everyone had red hair, seeing one more red-haired person would
+tell us nothing, and the gas is at ambient pressure, with no force on
+the piston.
 
-A hypothesis (a loglinear model) **forces the partitions** to the
-positions it predicts: cell areas proportional to the **expected**
-frequencies. Now some chambers are crowded (more observations than the
-model allows: high pressure, positive residuals) and some are sparse
-(low pressure, negative residuals). The likelihood-ratio G² measures the
-energy needed to hold the partitions in place.
+If the probability of red hair is *p*, the same 71 molecules are
+squeezed into a chamber of height *p*. By Boyle’s law (pressure × volume
+is constant) the pressure is proportional to 1/*p*, and we **see
+pressure as observation density**: the number of points per unit area.
+
+Compressing the gas takes work. Pushing the piston from height 1 down to
+*p* takes energy ∫ₚ¹ (1/*h*) d*h* = −log *p* for each observation, so
+the energy stored in a chamber of *n* observations at height *p* is −*n*
+log *p*: **energy is negative log-likelihood**.
+
+![](pressure-model_files/figure-html/pressure-energy-1.png)
+
+### Fitting = minimum energy, subject to constraints
+
+Now stack the chambers for all four hair colours in one cylinder of
+height 1, with **movable partitions** between them. The top and bottom
+are fixed, which makes the probabilities sum to 1. The observations push
+on the partitions, which move until the forces balance: the pressure,
+seen as point density, is the same in every chamber. That happens when
+each chamber has height *pᵢ* = *nᵢ*/*n*, the maximum-likelihood
+estimate, and then the total energy −Σ *nᵢ* log *pᵢ* is as small as it
+can be. The likelihood equations are exactly the conditions for the
+forces to balance, and the number of movable partitions is the degrees
+of freedom.
+
+In general, **fitting a model means moving to the state of minimum
+energy allowed by the model’s constraints**. A loglinear model is a set
+of constraints on where the partitions may go: cell areas must be
+proportional to the frequencies it can fit. Where the constraints hold
+partitions away from balance, some chambers are crowded (more
+observations than the model allows: high pressure, positive residuals)
+and others are sparse (low pressure, negative residuals). The extra
+energy needed to hold the partitions there, compared with letting them
+settle freely (the saturated model, where areas equal the observed
+counts), is half the likelihood-ratio statistic: G² = 2 Σ *nᵢ*
+log(*nᵢ*/*mᵢ*), where the *mᵢ* are the fitted frequencies.
 
 In ggmosaic2:
 
-- `area = "expected"` draws the forced partitions,
-- `jitter = TRUE` puts one point per observation in each chamber,
+- `area = "expected"` draws the partitions where the model holds them,
+- `jitter = TRUE` puts one point per observation in each chamber, so the
+  pressure shows as point density,
 - `expected =` names the model: a `loglm()`-style formula, by variable
   name or position (`~ Hair + Eye` or `~ 1 + 2`), a shortcut
   (`"independence"`, `"conditional"`, `"saturated"`, `"equal"`), or a
@@ -35,21 +67,24 @@ In ggmosaic2:
 
 ## One-way table: equal probabilities
 
-Observed: the partitions are where the counts put them.
+Observed: the partitions are free, and settle where the counts put them,
+with equal point density in every chamber (Friendly, 1995, Fig. 3).
 
 ``` r
 
 ggplot(hec, aes(x = product(Hair), weight = Freq)) +
   geom_mosaic(aes(fill = Hair), alpha = 0.15, jitter = TRUE, seed = 1995,
               divider = "vspine") +
-  labs(title = "Observed: partitions in balance") +
+  labs(title = "Observed: partitions in balance, minimum energy") +
   theme(legend.position = "none", axis.text.x = element_blank())
 ```
 
 ![](pressure-model_files/figure-html/oneway-observed-1.png)
 
-H₀: π₁ = π₂ = π₃ = π₄ (`expected = "equal"`) forces the four chambers to
-equal size. Brown is crowded, Red and Blond are sparse.
+H₀: π₁ = π₂ = π₃ = π₄ (`expected = "equal"`) is the constraint that
+holds the four chambers at equal size. Brown is crowded, Red and Blond
+are sparse, and holding them there takes extra energy: G² = 165.6 on 3
+df.
 
 As in [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html) and
 [`vcd::mosaic()`](https://rdrr.io/pkg/vcd/man/mosaic.html), a formula
@@ -373,8 +408,16 @@ vcd::mosaic(margin.table(HairEyeColor, 1:2), expected = ~ Hair + Eye,
 
 ![](pressure-model_files/figure-html/vcd-1.png)
 
-## Reference
+## References
 
 Friendly, M. (1995). Conceptual and visual models for categorical data.
 *The American Statistician*, 49(2), 153–160.
 <https://friendly.github.io/papers/amstat95.pdf>
+
+Friendly, M. (1997). Conceptual models for visualizing contingency table
+data. Chapter 2 in M. Greenacre and J. Blasius (Eds.), *Visualizing
+Categorical Data*. Academic Press.
+<https://friendly.github.io/papers/koln/kolnpapr.pdf>
+
+Sall, J. (1991). The conceptual model for categorical responses. *ASA
+Statistical Computing and Statistical Graphics Newsletter*, 3, 33–36.

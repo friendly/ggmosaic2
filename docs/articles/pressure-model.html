@@ -69,28 +69,60 @@ Friendly</h4>
 <span><span class="va">hec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">HairEyeColor</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="the-idea">The idea<a class="anchor" aria-label="anchor" href="#the-idea"></a>
+<h2 id="the-idea-pressure-and-energy">The idea: pressure and energy<a class="anchor" aria-label="anchor" href="#the-idea-pressure-and-energy"></a>
 </h2>
-<p>Friendly (1995) describes a frequency table as a physical system:
-each cell is a chamber, each observation a gas molecule. When the
-partitions between chambers are free to move, they settle where the
-pressure is equal everywhere, which is where every cell’s area is
-proportional to its observed count: the <strong>observed
-mosaic</strong>, the fit of the saturated model.</p>
-<p>A hypothesis (a loglinear model) <strong>forces the
-partitions</strong> to the positions it predicts: cell areas
-proportional to the <strong>expected</strong> frequencies. Now some
-chambers are crowded (more observations than the model allows: high
-pressure, positive residuals) and some are sparse (low pressure,
-negative residuals). The likelihood-ratio G² measures the energy needed
-to hold the partitions in place.</p>
+<p>Friendly (1995, 1997), following Sall (1991), gives categorical data
+a physical model. Take the 71 people with red hair in
+<code>HairEyeColor</code> and think of them as molecules of an ideal gas
+in a cylinder of height 1, closed by a movable piston. A chamber of
+height 1 stands for probability 1: if everyone had red hair, seeing one
+more red-haired person would tell us nothing, and the gas is at ambient
+pressure, with no force on the piston.</p>
+<p>If the probability of red hair is <em>p</em>, the same 71 molecules
+are squeezed into a chamber of height <em>p</em>. By Boyle’s law
+(pressure × volume is constant) the pressure is proportional to
+1/<em>p</em>, and we <strong>see pressure as observation
+density</strong>: the number of points per unit area.</p>
+<p>Compressing the gas takes work. Pushing the piston from height 1 down
+to <em>p</em> takes energy ∫ₚ¹ (1/<em>h</em>) d<em>h</em> = −log
+<em>p</em> for each observation, so the energy stored in a chamber of
+<em>n</em> observations at height <em>p</em> is −<em>n</em> log
+<em>p</em>: <strong>energy is negative log-likelihood</strong>.</p>
+<p><img src="pressure-model_files/figure-html/pressure-energy-1.png" class="r-plt" alt="" width="624" style="display: block; margin: auto;"></p>
+<div class="section level3">
+<h3 id="fitting-minimum-energy-subject-to-constraints">Fitting = minimum energy, subject to constraints<a class="anchor" aria-label="anchor" href="#fitting-minimum-energy-subject-to-constraints"></a>
+</h3>
+<p>Now stack the chambers for all four hair colours in one cylinder of
+height 1, with <strong>movable partitions</strong> between them. The top
+and bottom are fixed, which makes the probabilities sum to 1. The
+observations push on the partitions, which move until the forces
+balance: the pressure, seen as point density, is the same in every
+chamber. That happens when each chamber has height <em>pᵢ</em> =
+<em>nᵢ</em>/<em>n</em>, the maximum-likelihood estimate, and then the
+total energy −Σ <em>nᵢ</em> log <em>pᵢ</em> is as small as it can be.
+The likelihood equations are exactly the conditions for the forces to
+balance, and the number of movable partitions is the degrees of
+freedom.</p>
+<p>In general, <strong>fitting a model means moving to the state of
+minimum energy allowed by the model’s constraints</strong>. A loglinear
+model is a set of constraints on where the partitions may go: cell areas
+must be proportional to the frequencies it can fit. Where the
+constraints hold partitions away from balance, some chambers are crowded
+(more observations than the model allows: high pressure, positive
+residuals) and others are sparse (low pressure, negative residuals). The
+extra energy needed to hold the partitions there, compared with letting
+them settle freely (the saturated model, where areas equal the observed
+counts), is half the likelihood-ratio statistic: G² = 2 Σ <em>nᵢ</em>
+log(<em>nᵢ</em>/<em>mᵢ</em>), where the <em>mᵢ</em> are the fitted
+frequencies.</p>
 <p>In ggmosaic2:</p>
 <ul>
 <li>
-<code>area = "expected"</code> draws the forced partitions,</li>
+<code>area = "expected"</code> draws the partitions where the model
+holds them,</li>
 <li>
 <code>jitter = TRUE</code> puts one point per observation in each
-chamber,</li>
+chamber, so the pressure shows as point density,</li>
 <li>
 <code>expected =</code> names the model: a
 <code>loglm()</code>-style formula, by variable name or position
@@ -101,20 +133,24 @@ frequencies,</li>
 <li>residual shading and outlines show the pressure directly.</li>
 </ul>
 </div>
+</div>
 <div class="section level2">
 <h2 id="one-way-table-equal-probabilities">One-way table: equal probabilities<a class="anchor" aria-label="anchor" href="#one-way-table-equal-probabilities"></a>
 </h2>
-<p>Observed: the partitions are where the counts put them.</p>
+<p>Observed: the partitions are free, and settle where the counts put
+them, with equal point density in every chamber (Friendly, 1995, Fig.
+3).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hec</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="../reference/product.html">product</a></span><span class="op">(</span><span class="va">Hair</span><span class="op">)</span>, weight <span class="op">=</span> <span class="va">Freq</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">Hair</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.15</span>, jitter <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1995</span>,</span>
 <span>              divider <span class="op">=</span> <span class="st">"vspine"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Observed: partitions in balance"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Observed: partitions in balance, minimum energy"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span>, axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="pressure-model_files/figure-html/oneway-observed-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
-<p>H₀: π₁ = π₂ = π₃ = π₄ (<code>expected = "equal"</code>) forces the
-four chambers to equal size. Brown is crowded, Red and Blond are
-sparse.</p>
+<p>H₀: π₁ = π₂ = π₃ = π₄ (<code>expected = "equal"</code>) is the
+constraint that holds the four chambers at equal size. Brown is crowded,
+Red and Blond are sparse, and holding them there takes extra energy: G²
+= 165.6 on 3 df.</p>
 <p>As in <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code> and <code><a href="https://rdrr.io/pkg/vcd/man/mosaic.html" class="external-link">vcd::mosaic()</a></code>, a
 formula <code>~ 1</code> means the first variable, Hair, which for a
 one-way table is the saturated model. Equal probabilities have no
@@ -387,10 +423,16 @@ expected-area cells (stacking Hair from the top):</p>
 <p><img src="pressure-model_files/figure-html/vcd-1.png" class="r-plt" alt="" width="480" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Friendly, M. (1995). Conceptual and visual models for categorical
 data. <em>The American Statistician</em>, 49(2), 153–160. <a href="https://friendly.github.io/papers/amstat95.pdf" class="external-link uri">https://friendly.github.io/papers/amstat95.pdf</a></p>
+<p>Friendly, M. (1997). Conceptual models for visualizing contingency
+table data. Chapter 2 in M. Greenacre and J. Blasius (Eds.),
+<em>Visualizing Categorical Data</em>. Academic Press. <a href="https://friendly.github.io/papers/koln/kolnpapr.pdf" class="external-link uri">https://friendly.github.io/papers/koln/kolnpapr.pdf</a></p>
+<p>Sall, J. (1991). The conceptual model for categorical responses.
+<em>ASA Statistical Computing and Statistical Graphics Newsletter</em>,
+3, 33–36.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
