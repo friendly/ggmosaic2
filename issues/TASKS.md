@@ -141,7 +141,7 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   likelihood), and a subsection "Fitting = minimum energy, subject to constraints" (movable
   partitions, df, G²/2 as the extra energy). The equal-probability example now gives
   G² = 165.6 on 3 df.
-- [X] Citations from the authoritative bib files (`C:\Dropbox\localtexmfibtexib`: `vita.bib`,
+- [X] Citations from the authoritative bib files (`C:\Dropbox\localtexmf\bibtex\bib`: `vita.bib`,
   `graphics.bib`, `statistics.bib`): `Friendly:95`, `Friendly:97` (published 1998, *Visualization
   of Categorical Data*, pp. 17–35) and `Sall:91b` added to `vignettes/vcd.bib`; the vignette
   uses pandoc citations with `apa.csl`. DOI added to the `geom_mosaic()` and `ipf_steps()`
