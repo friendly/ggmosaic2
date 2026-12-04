@@ -146,8 +146,72 @@ build_model_formula <- function(expected, vars, conds = NULL,
   }
 
   # Otherwise, invalid input
-  stop("'expected' must be a formula, character shortcut ('independence', ",
-       "'saturated', 'conditional'), or NULL", call. = FALSE)
+  stop("'expected' must be a formula, a character shortcut ('independence', ",
+       "'saturated', 'conditional', 'equal'), a table of expected ",
+       "frequencies, or NULL", call. = FALSE)
+}
+
+
+# Is `expected` a table of expected frequencies (rather than a model)?
+# Tables and arrays with named dimensions, and data frames with a `Freq`
+# column, such as as.data.frame(table).
+is_expected_table <- function(expected) {
+  is.array(expected) || is.table(expected) ||
+    (is.data.frame(expected) && "Freq" %in% names(expected))
+}
+
+# Expected frequencies supplied as a table: look them up for each cell of the
+# finest cross-classification (`finest`, with the observed counts in `.n`)
+# and add `.expected` and `.residual`, like fit_loglinear_model().
+# Dimensions of the table are matched to the mosaic variables by name; any
+# dimension not in the mosaic is summed over.
+expected_from_table <- function(finest, vars, expected, variable_labels = NULL) {
+  if (is.data.frame(expected)) {
+    factors <- setdiff(names(expected), "Freq")
+    expected <- stats::xtabs(
+      stats::reformulate(sprintf("`%s`", factors), response = "Freq"),
+      data = expected
+    )
+  }
+  expected <- as.table(expected)
+  dims <- names(dimnames(expected))
+  if (is.null(dims) || any(!nzchar(dims))) {
+    stop("A table given as `expected` needs named dimensions ",
+         "(e.g. names(dimnames(x)) <- c(\"Hair\", \"Eye\")).", call. = FALSE)
+  }
+
+  labels <- if (is.null(variable_labels)) {
+    stats::setNames(gsub("^(x__|x__fill__|x__alpha__|conds[0-9]+__)", "", vars), vars)
+  } else {
+    variable_labels[vars]
+  }
+  labels[is.na(labels)] <- vars[is.na(labels)]
+  missing_dims <- setdiff(labels, dims)
+  if (length(missing_dims)) {
+    stop("The `expected` table has no dimension for ",
+         paste(sprintf("'%s'", missing_dims), collapse = ", "),
+         ". Its dimensions are: ", paste(dims, collapse = ", "), ".",
+         call. = FALSE)
+  }
+
+  # sum over dimensions that are not in the mosaic, in mosaic variable order
+  expected <- margin.table(expected, match(labels, dims))
+
+  index <- vapply(vars, function(v) as.character(finest[[v]]),
+                  character(nrow(finest)))
+  index <- matrix(index, nrow = nrow(finest))
+  value <- expected[index]
+  if (anyNA(value)) {
+    bad <- unique(apply(index[is.na(value), , drop = FALSE], 1, paste,
+                        collapse = ", "))
+    stop("The `expected` table has no value for cell(s): ",
+         paste(utils::head(bad, 5), collapse = "; "), call. = FALSE)
+  }
+
+  finest$.expected <- as.vector(value)
+  expected_safe <- pmax(finest$.expected, .Machine$double.eps)
+  finest$.residual <- (finest$.n - expected_safe) / sqrt(expected_safe)
+  finest
 }
 
 

@@ -370,3 +370,8 @@ stopifnot(
     format(bottom_numeric_labels$y)[minimum]
   )
 )
+
+# Explicit numeric breaks are used as given, independent of the data range
+fixed_scale <- scale_fill_residual(limits = c(-4, 4), breaks = c(4, -4, 0, -2, 2))
+fixed_scale$train(c(-6.3, 11.2))
+stopifnot(identical(ggmosaic2:::residual_legend_breaks(fixed_scale), c(-4, -2, 0, 2, 4)))

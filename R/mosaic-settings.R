@@ -134,11 +134,13 @@ validate_mosaic_setting_expected <- function(expected) {
   }
   valid <- is.null(expected) ||
     inherits(expected, "formula") ||
-    valid_shortcut
+    valid_shortcut ||
+    is_expected_table(expected)
 
   if (!valid) {
     stop(
-      "`expected` must be NULL, a formula, or one of ",
+      "`expected` must be NULL, a formula, a table of expected frequencies, ",
+      "or one of ",
       paste(sprintf('"%s"', shortcuts), collapse = ", "),
       ".",
       call. = FALSE

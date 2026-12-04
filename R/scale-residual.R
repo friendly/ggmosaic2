@@ -27,6 +27,10 @@
 #'   elbow connects each displaced label to its exact tick. The neighboring
 #'   label uses a longer straight tick so nearby text shares a common alignment.
 #'   Automatically generated numeric labels are rounded to one decimal place.
+#'   Numeric `breaks` (passed through `...`) replace these labeled values, and
+#'   the legend then spans exactly those breaks, whatever the data; this keeps
+#'   the legend fixed across plots or animation frames, e.g.
+#'   `scale_fill_residual(limits = c(-4, 4), breaks = c(-4, -2, 0, 2, 4))`.
 #'   The legend can be hidden normally with
 #'   `theme(legend.position = "none")`.
 #' @return A `ggplot2` fill scale that can be added to a plot.
@@ -106,6 +110,13 @@ guide_residual <- function() {
 # exact coincidences and near ones, e.g. a floating-point minimum of -1e-14
 # when O = E, which would otherwise add a "-0.0" label beside "0.0".
 residual_legend_breaks <- function(scale) {
+  # Breaks supplied to scale_fill_residual(breaks = ) are used as given, so
+  # the legend stays fixed when the data change (e.g. animation frames).
+  if (is.numeric(scale$breaks)) {
+    breaks <- scale$breaks[is.finite(scale$breaks)]
+    return(sort(unique(breaks)))
+  }
+
   observed <- scale$range$range
   observed <- observed[is.finite(observed)]
   if (length(observed) > 0) {

@@ -143,6 +143,12 @@ then the \code{conds} variables. Shortcuts: \code{"independence"} (all
 main effects), \code{"conditional"} (independence given \code{conds}),
 \code{"saturated"}, and \code{"equal"} (the same expected frequency in
 every cell, which no \code{loglm()} formula can express).
+\code{expected} can also be a table (or array) of expected frequencies,
+e.g. \code{fitted(MASS::loglm(...))} or a step of iterative proportional
+fitting, as in \code{vcd::mosaic(expected = )}. Its dimensions are matched
+to the mosaic variables by name (\code{names(dimnames(x))}); dimensions
+not in the mosaic are summed over. A data frame with a \code{Freq} column,
+as from \code{as.data.frame(table)}, is accepted too.
 When omitted, the value can be inherited from \code{\link{mosaic_settings}}.
 An explicitly supplied layer value takes priority; in particular,
 \code{expected = NULL} turns off a plot-level model for that layer.

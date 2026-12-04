@@ -13,6 +13,14 @@
   variable (`jitter_shape = "first"`), coloured by their cell's fill (`jitter_colour = "fill"`);
   see also `jitter_size` (default 1.5), `jitter_alpha` (default 1) and `seed`.
 
+* `expected` can also be a table of expected frequencies, e.g. `fitted(MASS::loglm(...))` or a
+  step of iterative proportional fitting, as in `vcd::mosaic(expected = )`. Its dimensions are
+  matched to the mosaic variables by name; others are summed over.
+
+* `scale_fill_residual(breaks = )`: numeric breaks now set the legend's labelled values exactly,
+  instead of being replaced by -4, 0, 4 and the observed extremes. This keeps the legend fixed
+  across plots, e.g. animation frames.
+
 * `expected` formulas are now read as by `MASS::loglm()` and `vcd::mosaic()`: terms may name the
   variables (`~ Hair + Eye`) or give their positions (`~ 1 + 2`), counting the `product()`
   variables in order, then `conds`. So `~ 1` means the first variable, as in `loglm()`, not an

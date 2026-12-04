@@ -229,3 +229,37 @@ bad <- function(model) {
 }
 stopifnot(bad(~ 2), bad(~ 0), bad(~ -1))
 stopifnot(identical(mosaic_settings(expected = "equal")$values$expected, "equal"))
+
+# ---- expected = a table of expected frequencies ----------------------------
+geometry_of <- function(model) {
+  d <- ggplot_build(hair_eye_plot + geom_mosaic(expected = model,
+                                                area = "expected"))$data[[1]]
+  d <- d[order(d$.mosaic_x2, d$.mosaic_x1),
+         c("xmin", "xmax", "ymin", "ymax", ".n", ".expected", ".residual")]
+  rownames(d) <- NULL
+  d
+}
+he_table <- margin.table(HairEyeColor, 1:2)
+indep_fit <- fitted(MASS::loglm(~ Hair + Eye, he_table, fitted = TRUE))
+stopifnot(
+  # a fitted table gives the same plot as the model itself
+  isTRUE(all.equal(geometry_of(indep_fit), geometry_of("independence"))),
+  # data frame form
+  isTRUE(all.equal(geometry_of(as.data.frame(as.table(indep_fit))),
+                   geometry_of("independence"))),
+  # extra dimensions are summed over: a 3-way fit of Hair*Eye + Sex gives the
+  # observed Hair x Eye table, i.e. the saturated 2-way model
+  isTRUE(all.equal(
+    geometry_of(fitted(MASS::loglm(~ Hair * Eye + Sex, HairEyeColor, fitted = TRUE))),
+    geometry_of("saturated")
+  )),
+  # mosaic_settings() accepts a table too
+  identical(dim(mosaic_settings(expected = indep_fit)$values$expected), dim(indep_fit))
+)
+# a table without the mosaic's variables is an error (reported as a warning
+# by ggplot2's layer error handling, leaving the layer empty)
+no_dim <- tryCatch(
+  ggplot_build(hair_eye_plot + geom_mosaic(expected = margin.table(HairEyeColor, 1))),
+  warning = function(w) conditionMessage(w)
+)
+stopifnot(is.character(no_dim), grepl("no dimension for 'Eye'", no_dim))

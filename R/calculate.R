@@ -73,7 +73,11 @@ prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max =
   # Fit the model once, on the finest table, before the geometry is built so
   # that `area = "expected"` can use the fitted counts for the cell areas.
   fitted <- NULL
-  if (!is.null(expected)) {
+  if (is_expected_table(expected)) {
+    # expected frequencies supplied directly (e.g. one step of IPF)
+    fitted <- expected_from_table(finest, all_vars, expected,
+                                  variable_labels = variable_labels)
+  } else if (!is.null(expected)) {
     model_formula <- build_model_formula(expected, vars$marg, vars$cond,
                                          variable_labels = variable_labels)
     fitted <- fit_loglinear_model(finest, all_vars, model_formula)
