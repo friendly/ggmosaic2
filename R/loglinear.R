@@ -1,17 +1,25 @@
 #' Translate shortcut strings to formulas
 #'
-#' @param shortcut Character: "independence", "saturated", or "conditional"
+#' @param shortcut Character: "independence", "saturated", "conditional", or
+#'   "equal"
 #' @param vars Character vector of margin variable names
 #' @param conds Character vector of conditioning variable names (optional)
-#' @return Formula object
+#' @return Formula object. For "equal" this is \code{~ 1} in the GLM sense
+#'   (intercept only: the same expected frequency in every cell), which is
+#'   only used internally; a user formula \code{~ 1} means the first
+#'   variable, as in \code{MASS::loglm()}.
 #' @keywords internal
 shortcut_to_formula <- function(shortcut, vars, conds = NULL) {
-  shortcut <- match.arg(tolower(shortcut),
-                        c("independence", "saturated", "conditional"))
+  shortcut <- match.arg(tolower(shortcut), mosaic_model_shortcuts)
 
   all_vars <- c(vars, conds)
 
-  if (shortcut == "independence") {
+  if (shortcut == "equal") {
+    # Equal probabilities: every cell has expected frequency N / (number of
+    # cells), e.g. H0: pi_1 = ... = pi_k (loglin(margin = list()))
+    formula_str <- "~ 1"
+
+  } else if (shortcut == "independence") {
     # Main effects only: ~ A + B + C
     formula_str <- paste("~", paste(all_vars, collapse = " + "))
 
@@ -59,13 +67,26 @@ build_model_formula <- function(expected, vars, conds = NULL,
 
   # If expected is already a formula, map it to use prefixed variable names
   if (is.formula(expected)) {
-    # Extract the formula terms (variable names from user's formula)
-    formula_terms <- attr(terms(expected), "term.labels")
-
     # Create a mapping from original names to prefixed names
     # vars and conds contain prefixed names like "x__Class", "x__Sex"
     # We need to strip prefixes to match against user's formula terms
     all_prefixed_vars <- c(vars, conds)
+
+    # As in MASS::loglm() and loglin(), numbers in the formula are variable
+    # positions: ~ 1 + 2 is ~ A + B. Replace them by the internal names
+    # before terms(), which would otherwise read `1` as an intercept.
+    expected <- number_model_variables(
+      expected,
+      mosaic_variable_order(all_prefixed_vars, variable_labels)
+    )
+
+    # Extract the formula terms (variable names from user's formula)
+    formula_terms <- attr(terms(expected), "term.labels")
+    if (length(formula_terms) == 0) {
+      stop("The `expected` formula has no terms. For the model with equal ",
+           "probabilities in all cells, use `expected = \"equal\"`.",
+           call. = FALSE)
+    }
 
     if (is.null(variable_labels)) {
       # Backwards-compatible path for direct prodcalc() calls and old-style
@@ -81,8 +102,12 @@ build_model_formula <- function(expected, vars, conds = NULL,
       original_names[missing_labels] <- all_prefixed_vars[missing_labels]
     }
 
-    # Create mapping: original_name -> prefixed_name
-    name_map <- setNames(all_prefixed_vars, original_names)
+    # Create mapping: original_name -> prefixed_name. Internal names map to
+    # themselves (they come from numbered terms, see above).
+    name_map <- c(
+      setNames(all_prefixed_vars, original_names),
+      setNames(all_prefixed_vars, all_prefixed_vars)
+    )
 
     # Map each term in the user's formula
     # Terms can be simple (e.g., "Class") or interactions (e.g., "Class:Sex")
@@ -150,10 +175,11 @@ fit_loglinear_model <- function(data, vars, model_formula) {
   # Fit Poisson GLM
   tryCatch({
     # Build GLM formula with .n as response
-    glm_formula <- reformulate(
-      attr(terms(model_formula), "term.labels"),
-      response = ".n"
-    )
+    model_terms <- attr(terms(model_formula), "term.labels")
+    if (length(model_terms) == 0) {
+      model_terms <- "1"  # equal-probability model, ~ 1
+    }
+    glm_formula <- reformulate(model_terms, response = ".n")
 
     # Fit the model
     model <- glm(glm_formula, data = mod_data, family = poisson())
@@ -191,4 +217,58 @@ fit_loglinear_model <- function(data, vars, model_formula) {
     data$.residual <- 0
     data
   })
+}
+
+
+# Character shortcuts accepted by `expected` (layers and mosaic_settings())
+mosaic_model_shortcuts <- c("independence", "saturated", "conditional", "equal")
+
+# The mosaic variables in the order that numbers in an `expected` formula
+# refer to: the product() variables in order (`.mosaic_x1`, `.mosaic_x2`,
+# ...), then the `conds` variables, then any other variables (e.g. one mapped
+# only to fill), which also split the cells. Without labels (direct prodcalc()
+# calls), the order is margins then conditioning variables.
+mosaic_variable_order <- function(all_vars, variable_labels = NULL) {
+  if (is.null(variable_labels)) {
+    return(all_vars)
+  }
+  position <- function(prefix) {
+    hit <- regmatches(all_vars, regexec(paste0("^[.]mosaic_", prefix, "([0-9]+)$"), all_vars))
+    vapply(hit, function(h) if (length(h)) as.numeric(h[2]) else NA_real_, numeric(1))
+  }
+  x <- position("x")
+  cond <- position("cond")
+  group <- ifelse(!is.na(x), 1, ifelse(!is.na(cond), 2, 3))
+  index <- ifelse(!is.na(x), x, ifelse(!is.na(cond), cond, seq_along(all_vars)))
+  all_vars[order(group, index)]
+}
+
+# Replace numbers in the right-hand side of a model formula by the names of
+# the variables at those positions, as MASS::loglm() reads them: ~ 1*2 + 3
+# becomes ~ A*B + C. Exponents (`(1 + 2 + 3)^2`) are left as they are.
+number_model_variables <- function(formula, variables) {
+  replace <- function(e) {
+    if (is.numeric(e) && length(e) == 1L) {
+      if (e != round(e) || e < 1 || e > length(variables)) {
+        stop("`expected` refers to variable ", e, ", but the mosaic has ",
+             length(variables), " variable", if (length(variables) != 1) "s",
+             ". For equal probabilities in all cells, use ",
+             "`expected = \"equal\"`.", call. = FALSE)
+      }
+      return(as.name(variables[[e]]))
+    }
+    if (is.call(e)) {
+      if (identical(e[[1]], as.name("^"))) {
+        e[[2]] <- replace(e[[2]])
+      } else if (length(e) > 1) {
+        for (i in 2:length(e)) {
+          e[[i]] <- replace(e[[i]])
+        }
+      }
+    }
+    e
+  }
+  rhs <- length(formula)
+  formula[[rhs]] <- replace(formula[[rhs]])
+  formula
 }

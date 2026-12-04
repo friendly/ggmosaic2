@@ -13,6 +13,14 @@
   variable (`jitter_shape = "first"`), coloured by their cell's fill (`jitter_colour = "fill"`);
   see also `jitter_size`, `jitter_alpha` and `seed`.
 
+* `expected` formulas are now read as by `MASS::loglm()` and `vcd::mosaic()`: terms may name the
+  variables (`~ Hair + Eye`) or give their positions (`~ 1 + 2`), counting the `product()`
+  variables in order, then `conds`. So `~ 1` means the first variable, as in `loglm()`, not an
+  intercept. Formulas with no terms are an error.
+
+* New `expected = "equal"` shortcut: the same expected frequency in every cell (equal
+  probabilities, e.g. H0: pi_1 = ... = pi_k), which no `loglm()` formula can express.
+
 * `geom_mosaic_jitter()` and `stat_mosaic_jitter()` gain `expected`, now inherit `expected` from
   `mosaic_settings()` like the other mosaic layers, and accept `shape` mapped to a variable.
 

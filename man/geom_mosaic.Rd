@@ -134,8 +134,15 @@ that define both data and aesthetics and shouldn't inherit behaviour from
 the default plot specification, e.g. \code{\link[ggplot2:annotation_borders]{annotation_borders()}}.}
 
 \item{expected}{Optional specification for loglinear model residual shading.
-Can be a formula (e.g., \code{~ Var1 + Var2}), a character shortcut
-("independence", "saturated", "conditional"), or NULL (default, no model).
+Can be a formula, a character shortcut, or NULL (default, no model).
+Formulas are read as by \code{MASS::loglm()} and \code{vcd::mosaic()}:
+terms are the mosaic's variables, by name (\code{~ Hair + Eye}) or by
+position (\code{~ 1 + 2}), so \code{~ 1} means the first variable, not
+an intercept. Positions count the \code{product()} variables in order,
+then the \code{conds} variables. Shortcuts: \code{"independence"} (all
+main effects), \code{"conditional"} (independence given \code{conds}),
+\code{"saturated"}, and \code{"equal"} (the same expected frequency in
+every cell, which no \code{loglm()} formula can express).
 When omitted, the value can be inherited from \code{\link{mosaic_settings}}.
 An explicitly supplied layer value takes priority; in particular,
 \code{expected = NULL} turns off a plot-level model for that layer.
@@ -165,14 +172,18 @@ always agree. For point aesthetics mapped to variables (with legends), use
 
 \item{jitter_shape}{Point shapes. \code{"first"} (the default) gives a
 different shape to each category of the first variable in
-\code{product()}: open square, filled circle, cross, open circle, and so
-on, as in Friendly (1995). Otherwise a single shape (number or name) for
-all points.}
+\code{product()}: first the filled square, circle, triangle and diamond
+(shapes 15 to 18), which stay visible when small, then open shapes (1, 2,
+5, 13, ...). Otherwise a single shape (number or name) for all points.
+For other shapes, or a legend, map \code{shape} in
+\code{\link{geom_mosaic_jitter}} and use \code{scale_shape_manual()}.}
 
 \item{jitter_colour}{Point colour. \code{"fill"} (the default) uses each
 cell's fill colour, drawn opaque; otherwise a single colour.}
 
-\item{jitter_size, jitter_alpha}{Point size and transparency.}
+\item{jitter_size, jitter_alpha}{Point size and transparency. These are
+separate from the tiles' \code{size} and \code{alpha}: \code{alpha = 0.15}
+fades the tiles but leaves the points opaque (\code{jitter_alpha = 1}).}
 
 \item{seed}{Random seed for the point positions. The default, \code{NA},
 picks one when the layer is created, so the points do not move when the
@@ -212,6 +223,29 @@ mosaic divider, reversing two variables swaps their horizontal and vertical
 roles; for example, \code{product(predictions, actual)} places \code{actual}
 on the primary x axis.
 }
+\section{Aesthetics}{
+
+Besides the mosaic variables (\code{x = product(...)}, \code{conds}) and \code{weight},
+\code{geom_mosaic()} understands these aesthetics for the tiles. Each can be
+set to a fixed value in the layer (e.g. \code{alpha = 0.3}) or, for \code{fill} and
+\code{alpha}, mapped to a variable (see Details).
+\describe{
+\item{\code{fill}}{Tile colour. Default \code{"grey55"}; with \code{expected} and no
+mapping, the Pearson residuals (see \code{\link[=scale_fill_residual]{scale_fill_residual()}}).}
+\item{\code{alpha}}{Tile transparency, default \code{0.8}. It applies to the tile
+fill and, when \code{colour} is not set, to the outline, which is then drawn
+in the fill colour. It does not apply to residual outlines or to the
+points of \code{jitter = TRUE} (use \code{jitter_alpha}).}
+\item{\code{colour}}{Tile outline. Default \code{NA}, which draws the outline in
+the tile's fill colour (with \code{alpha}), so it blends into the tile. With
+\code{expected}, the default is dark blue (solid) for positive and dark red
+(dashed) for negative residuals, and setting \code{colour = NA} in the layer
+removes these outlines (also from the residual legend).}
+\item{\code{linetype}, \code{linewidth}}{Outline type and width; defaults
+\code{"solid"} and \code{0.1} (\code{0.4} for residual outlines).}
+}
+}
+
 \section{Computed variables}{
 
 \describe{

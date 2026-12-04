@@ -7,14 +7,18 @@
 shortcut_to_formula(shortcut, vars, conds = NULL)
 }
 \arguments{
-\item{shortcut}{Character: "independence", "saturated", or "conditional"}
+\item{shortcut}{Character: "independence", "saturated", "conditional", or
+"equal"}
 
 \item{vars}{Character vector of margin variable names}
 
 \item{conds}{Character vector of conditioning variable names (optional)}
 }
 \value{
-Formula object
+Formula object. For "equal" this is \code{~ 1} in the GLM sense
+(intercept only: the same expected frequency in every cell), which is
+only used internally; a user formula \code{~ 1} means the first
+variable, as in \code{MASS::loglm()}.
 }
 \description{
 Translate shortcut strings to formulas

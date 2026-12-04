@@ -207,8 +207,7 @@ Differences from the plan above:
 - No `jitter_mapping`: an aesthetic mapped at draw time is never trained by a
   scale (no legend). `geom_mosaic(jitter = TRUE)` instead takes
   `jitter_shape = "first"` (a shape per category of the first `product()`
-  variable, in the Friendly 1995 order: open square, filled circle, cross,
-  open circle, ...) and `jitter_colour = "fill"` (the cell's fill). Mapped
+  variable: filled shapes 15-18 first, then open 1, 2, 5, 13, ...) and `jitter_colour = "fill"` (the cell's fill). Mapped
   point aesthetics, with legends, use the two-layer form, where
   `geom_mosaic_jitter()` now accepts `expected`, `area` and `aes(shape = )`.
 - `area` is also a `mosaic_settings()` setting, and jitter layers now inherit

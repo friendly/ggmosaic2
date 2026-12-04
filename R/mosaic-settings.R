@@ -8,9 +8,10 @@
 #' @param offset A single non-negative number giving the gap at the deepest
 #'   split. Gaps increase by a factor of 1.5 toward the outermost split.
 #' @param expected The log-linear model used to calculate expected frequencies
-#'   and Pearson residuals. Supply a formula or one of `"independence"`,
-#'   `"saturated"`, or `"conditional"`. The conditional model requires one or
-#'   more variables mapped to `conds`. Supply `NULL` to turn off model fitting,
+#'   and Pearson residuals. Supply a formula (read as by `MASS::loglm()`:
+#'   variables by name or by position, see [geom_mosaic()]) or one of
+#'   `"independence"`, `"saturated"`, `"conditional"`, or `"equal"`. The
+#'   conditional model requires one or more variables mapped to `conds`. Supply `NULL` to turn off model fitting,
 #'   including a model set by an earlier call to `mosaic_settings()`.
 #' @param area Which frequencies determine the cell areas: `"observed"` or
 #'   `"expected"` (the frequencies fitted by the `expected` model, which must
@@ -123,7 +124,7 @@ validate_mosaic_setting_offset <- function(offset) {
 }
 
 validate_mosaic_setting_expected <- function(expected) {
-  shortcuts <- c("independence", "saturated", "conditional")
+  shortcuts <- mosaic_model_shortcuts
   valid_shortcut <- FALSE
   if (is.character(expected) && length(expected) == 1L && !is.na(expected)) {
     valid_shortcut <- !is.null(tryCatch(

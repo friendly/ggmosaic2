@@ -19,6 +19,27 @@
 #' roles; for example, `product(predictions, actual)` places `actual`
 #' on the primary x axis.
 #'
+#' @section Aesthetics:
+#' Besides the mosaic variables (`x = product(...)`, `conds`) and `weight`,
+#' `geom_mosaic()` understands these aesthetics for the tiles. Each can be
+#' set to a fixed value in the layer (e.g. `alpha = 0.3`) or, for `fill` and
+#' `alpha`, mapped to a variable (see Details).
+#' \describe{
+#'   \item{`fill`}{Tile colour. Default `"grey55"`; with `expected` and no
+#'     mapping, the Pearson residuals (see [scale_fill_residual()]).}
+#'   \item{`alpha`}{Tile transparency, default `0.8`. It applies to the tile
+#'     fill and, when `colour` is not set, to the outline, which is then drawn
+#'     in the fill colour. It does not apply to residual outlines or to the
+#'     points of `jitter = TRUE` (use `jitter_alpha`).}
+#'   \item{`colour`}{Tile outline. Default `NA`, which draws the outline in
+#'     the tile's fill colour (with `alpha`), so it blends into the tile. With
+#'     `expected`, the default is dark blue (solid) for positive and dark red
+#'     (dashed) for negative residuals, and setting `colour = NA` in the layer
+#'     removes these outlines (also from the residual legend).}
+#'   \item{`linetype`, `linewidth`}{Outline type and width; defaults
+#'     `"solid"` and `0.1` (`0.4` for residual outlines).}
+#' }
+#'
 #'
 #' @inheritParams ggplot2::layer
 #' @param divider Divider function. The default divider function is mosaic() which will use spines in alternating directions. The four options for partitioning:
@@ -34,8 +55,15 @@
 #'   inherited from [mosaic_settings()].
 #' @param na.rm If \code{FALSE} (the default), removes missing values with a warning. If \code{TRUE} silently removes missing values.
 #' @param expected Optional specification for loglinear model residual shading.
-#'   Can be a formula (e.g., \code{~ Var1 + Var2}), a character shortcut
-#'   ("independence", "saturated", "conditional"), or NULL (default, no model).
+#'   Can be a formula, a character shortcut, or NULL (default, no model).
+#'   Formulas are read as by \code{MASS::loglm()} and \code{vcd::mosaic()}:
+#'   terms are the mosaic's variables, by name (\code{~ Hair + Eye}) or by
+#'   position (\code{~ 1 + 2}), so \code{~ 1} means the first variable, not
+#'   an intercept. Positions count the \code{product()} variables in order,
+#'   then the \code{conds} variables. Shortcuts: \code{"independence"} (all
+#'   main effects), \code{"conditional"} (independence given \code{conds}),
+#'   \code{"saturated"}, and \code{"equal"} (the same expected frequency in
+#'   every cell, which no \code{loglm()} formula can express).
 #'   When omitted, the value can be inherited from \code{\link{mosaic_settings}}.
 #'   An explicitly supplied layer value takes priority; in particular,
 #'   \code{expected = NULL} turns off a plot-level model for that layer.
@@ -62,12 +90,16 @@
 #'   \code{\link{geom_mosaic_jitter}} as a separate layer instead.
 #' @param jitter_shape Point shapes. \code{"first"} (the default) gives a
 #'   different shape to each category of the first variable in
-#'   \code{product()}: open square, filled circle, cross, open circle, and so
-#'   on, as in Friendly (1995). Otherwise a single shape (number or name) for
-#'   all points.
+#'   \code{product()}: first the filled square, circle, triangle and diamond
+#'   (shapes 15 to 18), which stay visible when small, then open shapes (1, 2,
+#'   5, 13, ...). Otherwise a single shape (number or name) for all points.
+#'   For other shapes, or a legend, map \code{shape} in
+#'   \code{\link{geom_mosaic_jitter}} and use \code{scale_shape_manual()}.
 #' @param jitter_colour Point colour. \code{"fill"} (the default) uses each
 #'   cell's fill colour, drawn opaque; otherwise a single colour.
-#' @param jitter_size,jitter_alpha Point size and transparency.
+#' @param jitter_size,jitter_alpha Point size and transparency. These are
+#'   separate from the tiles' \code{size} and \code{alpha}: \code{alpha = 0.15}
+#'   fades the tiles but leaves the points opaque (\code{jitter_alpha = 1}).
 #' @param seed Random seed for the point positions. The default, \code{NA},
 #'   picks one when the layer is created, so the points do not move when the
 #'   plot is redrawn or resized.
@@ -368,9 +400,10 @@ GeomMosaic <- ggplot2::ggproto(
 
 
 # Shapes for the categories of the first product() variable in
-# geom_mosaic(jitter = TRUE), in the order used by Friendly (1995):
-# open square, filled circle, cross, open circle, then further distinct shapes.
-mosaic_jitter_shape_palette <- c(0, 16, 4, 1, 2, 17, 3, 5, 15, 8, 6, 18)
+# geom_mosaic(jitter = TRUE): filled shapes first (square, circle, triangle,
+# diamond), which remain legible at small sizes and in dense cells, then open
+# circle, triangle, diamond, circle-plus, and further distinct shapes.
+mosaic_jitter_shape_palette <- c(15:18, 1, 2, 5, 13, 0, 6, 3, 4, 8)
 
 # Points for geom_mosaic(jitter = TRUE): one per observation (`.n`) in each
 # cell, uniform within the cell and inset by the point size so points stay

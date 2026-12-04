@@ -1,0 +1,237 @@
+---
+title: "Expected-area mosaics and the pressure model (draft gallery)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  message = FALSE, warning = FALSE,
+  fig.width = 6, fig.height = 5, dpi = 96, fig.align = "center"
+)
+library(ggmosaic2)
+hec <- as.data.frame(HairEyeColor)
+theme_set(theme_mosaic(base_size = 12))
+```
+
+*Draft for a future vignette. Everything here uses the `expected-area-jitter`
+branch (ggmosaic2 0.5.1.9100). The final section sketches where the IPF
+animation would go.*
+
+## The idea
+
+Friendly (1995) describes a frequency table as a physical system: each cell is
+a chamber, each observation a gas molecule. When the partitions between
+chambers are free to move, they settle where the pressure is equal everywhere,
+which is where every cell's area is proportional to its observed count: the
+**observed mosaic**, the maximum-likelihood fit of the saturated model.
+
+A hypothesis (a loglinear model) **forces the partitions** to the positions it
+predicts: cell areas proportional to the **expected** frequencies. Now some
+chambers are crowded (more observations than the model allows, high pressure,
+positive residuals) and some are sparse (low pressure, negative residuals).
+The likelihood-ratio G² measures the energy needed to hold the partitions in
+place.
+
+In ggmosaic2:
+
+- `area = "expected"` draws the forced partitions,
+- `jitter = TRUE` puts one point per observation in each chamber,
+- `expected =` names the model: a `loglm()`-style formula, by variable name
+  or position (`~ Hair + Eye` or `~ 1 + 2`), or a shortcut
+  (`"independence"`, `"conditional"`, `"saturated"`, `"equal"`),
+- residual shading and outlines show the pressure directly.
+
+## 1. One-way table: equal probabilities (paper Figs. 2 and 4)
+
+Observed: the partitions are where the counts put them.
+
+```{r oneway-observed}
+ggplot(hec, aes(x = product(Hair), weight = Freq)) +
+  geom_mosaic(aes(fill = Hair), alpha = 0.15, jitter = TRUE, seed = 1995,
+              divider = "vspine") +
+  labs(title = "Observed: partitions in balance") +
+  theme(legend.position = "none", axis.text.x = element_blank())
+```
+
+H₀: π₁ = π₂ = π₃ = π₄ (`expected = "equal"`) forces the four chambers to
+equal size. Brown is crowded, Red and Blond are sparse.
+
+(As in `MASS::loglm()` and `vcd::mosaic()`, a formula `~ 1` would mean the
+first variable, Hair, i.e. the saturated model for a one-way table; equal
+probabilities have no `loglm()` formula, hence the `"equal"` shortcut.)
+
+```{r oneway-equal}
+ggplot(hec, aes(x = product(Hair), weight = Freq)) +
+  geom_mosaic(expected = "equal", area = "expected", jitter = TRUE,
+              jitter_colour = "black", seed = 1995, divider = "vspine") +
+  scale_fill_residual() +
+  labs(title = "H0: equal probabilities (expected = \"equal\")") +
+  theme(axis.text.x = element_blank())
+```
+
+## 2. Two-way table: independence (paper Figs. 5 and 6)
+
+`product(Hair, Eye)`: Eye is the first (outer) split, columns; Hair the second,
+rows. Note that with `jitter_shape = "first"` the symbols follow the **first
+variable in `product()`**, Hair.
+
+```{r twoway-observed}
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(aes(fill = Hair), alpha = 0.15, jitter = TRUE, seed = 1995) +
+  labs(title = "Observed (Fig. 5)") +
+  theme(legend.position = "none")
+```
+
+Under independence the Hair partitions must line up across all Eye columns.
+
+```{r twoway-expected}
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(aes(fill = Hair), expected = "independence", area = "expected",
+              alpha = 0.15, jitter = TRUE, seed = 1995) +
+  labs(title = "Independence: expected areas (Fig. 6)") +
+  theme(legend.position = "none")
+```
+
+### The same, with residual shading
+
+```{r twoway-residuals}
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", area = "expected",
+              jitter = TRUE, jitter_colour = "black", seed = 1995) +
+  scale_fill_residual() +
+  labs(title = "Pressure = Pearson residual")
+```
+
+## 3. Point options
+
+The tiles and the points have separate transparency: `alpha` (default 0.8)
+fades only the tiles (and their outlines, unless they are residual outlines),
+while the points use `jitter_alpha` (default 1, opaque). That is why
+`alpha = 0.15` above gives pale tiles with solid points.
+
+```{r point-options, fig.width = 9, fig.height = 8}
+base <- ggplot(hec, aes(x = product(Hair, Eye), weight = Freq))
+opts <- list(
+  "jitter_shape = \"first\" (default)" =
+    geom_mosaic(expected = "independence", area = "expected", alpha = 0.1,
+                jitter = TRUE, jitter_colour = "black", seed = 1),
+  "jitter_shape = 1 (one shape)" =
+    geom_mosaic(expected = "independence", area = "expected", alpha = 0.1,
+                jitter = TRUE, jitter_shape = 1, jitter_colour = "black", seed = 1),
+  "jitter_colour = \"fill\" (default), aes(fill = Hair)" =
+    geom_mosaic(aes(fill = Hair), expected = "independence", area = "expected",
+                alpha = 0.1, jitter = TRUE, seed = 1),
+  "jitter_size = 2, jitter_alpha = 0.4" =
+    geom_mosaic(aes(fill = Hair), expected = "independence", area = "expected",
+                alpha = 0.1, jitter = TRUE, jitter_size = 2,
+                jitter_alpha = 0.4, seed = 1)
+)
+plots <- lapply(names(opts), function(nm)
+  base + opts[[nm]] + labs(title = nm) +
+    theme_mosaic(base_size = 9) + theme(legend.position = "none"))
+grid::grid.newpage()
+grid::pushViewport(grid::viewport(layout = grid::grid.layout(2, 2)))
+for (i in seq_along(plots)) {
+  print(plots[[i]], vp = grid::viewport(layout.pos.row = (i - 1) %/% 2 + 1,
+                                        layout.pos.col = (i - 1) %% 2 + 1))
+}
+```
+
+`seed` fixes the point positions; without it a seed is chosen when the layer is
+created, so the points stay put when the plot is redrawn or resized, but differ
+between two calls of `geom_mosaic()`.
+
+## 4. Three-way tables: which model?
+
+`product(Sex, Hair, Eye)`: Eye columns, Hair rows, and Sex as the innermost
+split, so the symbols (first `product()` variable) now distinguish Male and
+Female. The areas show what each model predicts; compare how crowded the
+cells are.
+
+```{r threeway, fig.width = 9, fig.height = 4.5}
+models <- list(
+  "Mutual: ~ Hair + Eye + Sex" = "independence",
+  "Joint: ~ Hair*Eye + Sex  (= ~ 2*3 + 1)" = ~ Hair * Eye + Sex,
+  "Saturated: areas = observed" = "saturated"
+)
+plots <- lapply(names(models), function(nm)
+  ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
+    geom_mosaic(expected = models[[nm]], area = "expected",
+                jitter = TRUE, jitter_colour = "black", jitter_size = 0.8,
+                seed = 1995) +
+    scale_fill_residual(limits = c(-4, 4)) +
+    labs(title = nm) +
+    theme_mosaic(base_size = 8) + theme(legend.position = "none"))
+grid::grid.newpage()
+grid::pushViewport(grid::viewport(layout = grid::grid.layout(1, 3)))
+for (i in seq_along(plots)) {
+  print(plots[[i]], vp = grid::viewport(layout.pos.row = 1, layout.pos.col = i))
+}
+```
+
+Joint independence fits Hair × Eye exactly, so within each Hair × Eye block
+only the Sex split is forced; the remaining pressure differences are small.
+Under the saturated model the areas are the observed ones and every chamber is
+in balance.
+
+## 5. The two-layer form: mapped point aesthetics, legends, labels
+
+Set the model and the area once with `mosaic_settings()`; every mosaic layer
+then uses the same cells. Point colour and shape can then be mapped, with a
+legend.
+
+```{r two-layer}
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  mosaic_settings(expected = "independence", area = "expected") +
+  geom_mosaic(alpha = 0.15) +
+  geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+  scale_shape_manual(values = 15:18) +
+  labs(title = "geom_mosaic() + geom_mosaic_jitter()")
+```
+
+Observed counts printed in the expected-area cells:
+
+```{r labels}
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  mosaic_settings(expected = "independence", area = "expected") +
+  geom_mosaic() +
+  geom_mosaic_text(display_values = "observed") +
+  scale_fill_residual() +
+  labs(title = "Observed counts in expected-area cells")
+```
+
+## 6. Checks against vcd
+
+```{r vcd, fig.width = 5, fig.height = 5}
+vcd::mosaic(margin.table(HairEyeColor, 1:2), expected = ~ Hair + Eye,
+            type = "expected", shade = TRUE, legend = FALSE,
+            main = "vcd::mosaic(type = \"expected\")")
+```
+
+Same cell areas as section 2 (vcd stacks Hair from the top).
+
+## 7. Next: the IPF animation
+
+For models without closed-form expected frequencies (e.g. no-three-way
+interaction, `~ Hair*Eye + Hair*Sex + Eye*Sex`), `loglin()` fits by iterative
+proportional fitting: each step rescales the fitted table to match one
+sufficient margin. In the pressure model, each step releases one set of
+partitions and lets that margin come to balance (paper, eq. 3).
+
+Planned: run IPF one margin at a time, keep the fitted table after each step,
+and draw each as an expected-area mosaic with the observed points, so the
+frames show the partitions moving until all margins balance and G² stops
+decreasing.
+
+## Open questions for the vignette
+
+- Symbol order follows the factor levels of the first `product()` variable
+  (HairEyeColor: Black, Brown, Red, Blond). The paper started with Blond.
+- Zero cells and very small expected counts are not handled specially yet.
+- With very many observations, `jitter_size` and `jitter_alpha` need tuning;
+  a `jitter_scale` (one point per *k* observations, like
+  `vcdExtra::labeling_points(scale = )`) may be worth adding.

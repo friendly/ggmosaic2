@@ -138,3 +138,94 @@ stopifnot(
 )
 user_scale <- ggplot_build(no_scale + scale_fill_gradient(low = "white", high = "black"))
 stopifnot(identical(user_scale$plot$scales$get_scales("fill")$guide, "colourbar"))
+
+# ---- equal-probability model, expected = "equal" (Friendly 1995, Fig. 4) --
+w <- character()
+eq <- withCallingHandlers(
+  ggplot_build(ggplot(hec, aes(x = product(Hair), weight = Freq)) +
+                 geom_mosaic(expected = "equal", area = "expected", offset = 0)),
+  warning = function(cnd) {
+    w <<- c(w, conditionMessage(cnd))
+    invokeRestart("muffleWarning")
+  }
+)$data[[1]]
+stopifnot(
+  length(w) == 0,
+  isTRUE(all.equal(eq$.expected, rep(N / nlevels(hec$Hair), nlevels(hec$Hair)))),
+  isTRUE(all.equal((eq$xmax - eq$xmin) * (eq$ymax - eq$ymin),
+                   rep(1 / nlevels(hec$Hair), nlevels(hec$Hair))))
+)
+
+# ---- formulas are read as by MASS::loglm(): names or variable positions ---
+# Fitted values per cell from a ggmosaic2 layer, in table order
+layer_fit <- function(plot, model) {
+  ggplot_build(plot + geom_mosaic(expected = model))$data[[1]]
+}
+hair_plot <- ggplot(hec, aes(x = product(Hair), weight = Freq))
+hair_eye_plot <- ggplot(hec, aes(x = product(Hair, Eye), weight = Freq))
+hair_eye_sex_plot <- ggplot(hec, aes(x = product(Hair, Eye), conds = product(Sex),
+                                     weight = Freq))
+fit_key <- function(d, vars) {
+  d <- d[do.call(order, unname(as.list(d[vars]))), ]
+  round(d$.expected, 6)
+}
+loglm_key <- function(model, margins) {
+  tab <- margin.table(HairEyeColor, margins)
+  f <- as.vector(fitted(MASS::loglm(model, tab, fitted = TRUE)))
+  # loglm's fitted array varies the first margin fastest
+  grid <- expand.grid(dimnames(tab))
+  round(f[do.call(order, rev(unname(as.list(grid))))], 6)
+}
+
+one_way_1 <- layer_fit(hair_plot, ~ 1)
+one_way_hair <- layer_fit(hair_plot, ~ Hair)
+stopifnot(
+  # ~ 1 is the first variable, the same (saturated) model as ~ Hair
+  identical(fit_key(one_way_1, ".mosaic_x1"), fit_key(one_way_hair, ".mosaic_x1")),
+  isTRUE(all.equal(fit_key(one_way_1, ".mosaic_x1"),
+                   as.vector(margin.table(HairEyeColor, 1)), check.attributes = FALSE))
+)
+
+two_way <- list(~ 1 + 2, ~ Hair + Eye, ~ 1, ~ Hair, ~ 2, ~ Eye)
+two_way_fits <- lapply(two_way, function(m)
+  fit_key(layer_fit(hair_eye_plot, m), c(".mosaic_x2", ".mosaic_x1")))
+stopifnot(
+  identical(two_way_fits[[1]], two_way_fits[[2]]),
+  identical(two_way_fits[[3]], two_way_fits[[4]]),
+  identical(two_way_fits[[5]], two_way_fits[[6]]),
+  isTRUE(all.equal(two_way_fits[[1]], loglm_key(~ 1 + 2, 1:2))),
+  isTRUE(all.equal(two_way_fits[[3]], loglm_key(~ 1, 1:2))),
+  isTRUE(all.equal(two_way_fits[[5]], loglm_key(~ 2, 1:2)))
+)
+
+# Three variables, with Sex as a conditioning variable: positions are the
+# product() variables, then conds, so 3 is Sex. `^` exponents stay numbers.
+three_way <- list(~ 1*2 + 3, ~ Hair*Eye + Sex, ~ (1 + 2 + 3)^2,
+                  ~ (Hair + Eye + Sex)^2)
+three_way_fits <- lapply(three_way, function(m)
+  fit_key(layer_fit(hair_eye_sex_plot, m),
+          c(".mosaic_cond1", ".mosaic_x2", ".mosaic_x1")))
+stopifnot(
+  identical(three_way_fits[[1]], three_way_fits[[2]]),
+  identical(three_way_fits[[3]], three_way_fits[[4]]),
+  isTRUE(all.equal(three_way_fits[[1]], loglm_key(~ 1*2 + 3, 1:3),
+                   tolerance = 1e-6)),
+  isTRUE(all.equal(three_way_fits[[3]], loglm_key(~ (1 + 2 + 3)^2, 1:3),
+                   tolerance = 1e-4))
+)
+
+# Out-of-range positions and empty formulas point to expected = "equal"
+bad <- function(model) {
+  w <- character()
+  withCallingHandlers(
+    ggplot_build(ggplot(hec, aes(x = product(Hair), weight = Freq)) +
+                   geom_mosaic(expected = model)),
+    warning = function(cnd) {
+      w <<- c(w, conditionMessage(cnd))
+      invokeRestart("muffleWarning")
+    }
+  )
+  any(grepl("expected = \"equal\"", w, fixed = TRUE))
+}
+stopifnot(bad(~ 2), bad(~ 0), bad(~ -1))
+stopifnot(identical(mosaic_settings(expected = "equal")$values$expected, "equal"))

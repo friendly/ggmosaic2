@@ -41,8 +41,10 @@ split.}
 residuals. Can be:
 \itemize{
 \item NULL (default): No model fitting
-\item Formula: Custom model specification (e.g., \code{~ A + B} for independence)
-\item Character: Shortcut - "independence", "saturated", or "conditional"
+\item Formula: Custom model specification, as for \code{MASS::loglm()}
+(e.g., \code{~ A + B} or \code{~ 1 + 2} for independence)
+\item Character: Shortcut - "independence", "saturated", "conditional",
+or "equal"
 }
 When specified, adds \code{.expected} and \code{.residual} columns to output.}
 

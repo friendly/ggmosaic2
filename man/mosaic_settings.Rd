@@ -14,9 +14,10 @@ functions, or a list of divider functions.}
 split. Gaps increase by a factor of 1.5 toward the outermost split.}
 
 \item{expected}{The log-linear model used to calculate expected frequencies
-and Pearson residuals. Supply a formula or one of \code{"independence"},
-\code{"saturated"}, or \code{"conditional"}. The conditional model requires one or
-more variables mapped to \code{conds}. Supply \code{NULL} to turn off model fitting,
+and Pearson residuals. Supply a formula (read as by \code{MASS::loglm()}:
+variables by name or by position, see \code{\link[=geom_mosaic]{geom_mosaic()}}) or one of
+\code{"independence"}, \code{"saturated"}, \code{"conditional"}, or \code{"equal"}. The
+conditional model requires one or more variables mapped to \code{conds}. Supply \code{NULL} to turn off model fitting,
 including a model set by an earlier call to \code{mosaic_settings()}.}
 
 \item{area}{Which frequencies determine the cell areas: \code{"observed"} or

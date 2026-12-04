@@ -195,7 +195,7 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
   mosaic_settings(expected = "independence", area = "expected") +
   geom_mosaic(alpha = 0.1, colour = "grey50") +
   geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
-  scale_shape_manual(values = c(0, 16, 4, 1)) +
+  scale_shape_manual(values = 15:18) +
   theme_mosaic()
 }
 \author{
