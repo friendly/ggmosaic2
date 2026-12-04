@@ -17,6 +17,8 @@ geom_mosaic_jitter(
   seed = NA,
   show.legend = NA,
   inherit.aes = TRUE,
+  expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 
@@ -32,6 +34,8 @@ stat_mosaic_jitter(
   offset = 0.01,
   drop_level = FALSE,
   seed = NA,
+  expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 }
@@ -115,6 +119,16 @@ rather than combining with them. This is most useful for helper functions
 that define both data and aesthetics and shouldn't inherit behaviour from
 the default plot specification, e.g. \code{\link[ggplot2:annotation_borders]{annotation_borders()}}.}
 
+\item{expected}{Optional loglinear model (as in \code{\link[=geom_mosaic]{geom_mosaic()}}). Needed
+for \code{area = "expected"}; when omitted, it can be inherited from
+\code{\link[=mosaic_settings]{mosaic_settings()}}.}
+
+\item{area}{\code{"observed"} or \code{"expected"} cell areas (as in
+\code{\link[=geom_mosaic]{geom_mosaic()}}). The points always count observations; \code{area} only
+decides the cells they are placed in, so give it the same value as the
+mosaic layer, or set both \code{expected} and \code{area} once in
+\code{\link[=mosaic_settings]{mosaic_settings()}}.}
+
 \item{...}{other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}. They may also be parameters to the paired geom/stat.}
 
 \item{geom}{The geometric object to use to display the data for this layer.
@@ -137,7 +151,7 @@ A \code{ggplot2} layer that can be added to a plot.
 A mosaic plat with jittered dots
 }
 \details{
-Variables mapped only to \code{fill}, \code{alpha}, or \code{colour} remain
+Variables mapped only to \code{fill}, \code{alpha}, \code{colour}, or \code{shape} remain
 available to the mosaic calculation and point aesthetics, but are not shown
 on automatic product axes. Position axes label only variables explicitly
 mapped through \code{x} or \code{conds}.
@@ -174,6 +188,15 @@ ggplot(data = titanic, aes(x = product(Class, Sex))) +
               divider = c("vspine", "hspine", "hspine")) +
   geom_mosaic_jitter(
               divider = c("vspine", "hspine", "hspine"))
+
+# Points in an expected-area mosaic, coloured and shaped by hair colour
+hec <- as.data.frame(HairEyeColor)
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  mosaic_settings(expected = "independence", area = "expected") +
+  geom_mosaic(alpha = 0.1, colour = "grey50") +
+  geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+  scale_shape_manual(values = c(0, 16, 4, 1)) +
+  theme_mosaic()
 }
 \author{
 Gavin Klorfine

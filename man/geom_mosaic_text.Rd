@@ -22,6 +22,7 @@ geom_mosaic_text(
   format_digits = 1,
   expected = NULL,
   auto_contrast = TRUE,
+  area = c("observed", "expected"),
   ...
 )
 }
@@ -120,18 +121,22 @@ Options: "label" (default, factor labels), "observed" (observed counts),
 \item{format_digits}{Number of decimal places for formatting numeric values (default: 1).
 Only used when display_values is not "label".}
 
-\item{expected}{Optional loglinear model specification (same as in \code{geom_mosaic}).
-An effective model is required when using display_values = "expected" or
-"residual". Supply a formula or character shortcut directly, or omit the
-argument to inherit a model from \code{\link{mosaic_settings}}.
-An explicitly supplied value takes priority, and \code{NULL} turns off a
-plot-level model for this layer.}
+\item{expected}{Optional loglinear model specification (same as in \code{geom_mosaic}).}
 
 \item{auto_contrast}{If \code{TRUE} (the default), labels are drawn in
 black or white, whichever is easier to read against their cell. If
 \code{FALSE}, labels are black. Setting \code{colour} overrides this. The
 cell colour is taken from this layer's \code{fill}, so map \code{fill} in
 \code{ggplot()} rather than only in \code{geom_mosaic()}.}
+
+\item{area}{\code{"observed"} or \code{"expected"} cell areas (same as in
+\code{\link{geom_mosaic}}). Give labels the same \code{area} as the
+mosaic layer, or set it once in \code{\link{mosaic_settings}}.
+An effective model is required when using display_values = "expected" or
+"residual". Supply a formula or character shortcut directly, or omit the
+argument to inherit a model from \code{\link{mosaic_settings}}.
+An explicitly supplied value takes priority, and \code{NULL} turns off a
+plot-level model for this layer.}
 
 \item{...}{other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}.
 Text aesthetics that can be controlled include: \code{size} (default: 2.7), \code{colour}/\code{color}, \code{fontface} ('plain', 'bold', 'italic', 'bold.italic'),

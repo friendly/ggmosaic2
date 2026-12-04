@@ -222,6 +222,28 @@ LayerMosaic <- ggplot2::ggproto(
     ggplot2::ggproto_parent(
       .ggplot2_layer_parent, self
     )$compute_statistic(data, layout)
+  },
+
+  # With `expected` and no fill mapping, StatMosaic puts the Pearson residuals
+  # in `fill`. That aesthetic was never mapped, so ggplot2 has created no fill
+  # scale for it, and the raw numbers would reach the grid colour code. Supply
+  # the residual scale in that case; any fill scale the user added wins.
+  # (ggplot_build() works on a clone of the plot, so this does not modify
+  # the user's plot object.)
+  map_statistic = function(self, data, plot) {
+    data <- ggplot2::ggproto_parent(
+      .ggplot2_layer_parent, self
+    )$map_statistic(data, plot)
+
+    if (all(c("fill", ".residual") %in% names(data)) &&
+        is.numeric(data$fill) &&
+        isTRUE(all.equal(data$fill, data$.residual, check.attributes = FALSE))) {
+      if (is.null(plot$scales$get_scales("fill"))) {
+        plot$scales$add(scale_fill_residual())
+      }
+    }
+
+    data
   }
 )
 

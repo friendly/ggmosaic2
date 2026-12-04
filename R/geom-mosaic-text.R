@@ -34,6 +34,9 @@
 #' @param format_digits Number of decimal places for formatting numeric values (default: 1).
 #'   Only used when display_values is not "label".
 #' @param expected Optional loglinear model specification (same as in \code{geom_mosaic}).
+#' @param area \code{"observed"} or \code{"expected"} cell areas (same as in
+#'   \code{\link{geom_mosaic}}). Give labels the same \code{area} as the
+#'   mosaic layer, or set it once in \code{\link{mosaic_settings}}.
 #'   An effective model is required when using display_values = "expected" or
 #'   "residual". Supply a formula or character shortcut directly, or omit the
 #'   argument to inherit a model from \code{\link{mosaic_settings}}.
@@ -110,11 +113,13 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
                              repel_params = NULL, check_overlap = FALSE,
                              display_values = "label", format_digits = 1,
                              expected = NULL, auto_contrast = TRUE,
+                             area = c("observed", "expected"),
                              ...)
 {
   divider_missing <- missing(divider)
   offset_missing <- missing(offset)
   expected_missing <- missing(expected)
+  area <- mosaic_area_param(area, missing(area))
 
   if (!is.logical(auto_contrast) || length(auto_contrast) != 1 || is.na(auto_contrast)) {
     stop("`auto_contrast` must be TRUE or FALSE.", call. = FALSE)
@@ -141,12 +146,14 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
       format_digits = format_digits,
       expected = if (expected_missing) .mosaic_inherit_setting else expected,
       auto_contrast = auto_contrast,
+      area = area,
       ...
     ),
     setting_defaults = list(
       divider = mosaic(),
       offset = 0.01,
-      expected = NULL
+      expected = NULL,
+      area = "observed"
     )
   )
 }
@@ -240,19 +247,9 @@ mosaic_text_auto_colour <- function(data) {
 GeomMosaicText <- ggplot2::ggproto(
   "GeomMosaicText", ggplot2::Geom,
   setup_data = function(data, params) {
-    # With `expected`, the mosaic stat colours each cell dark blue/dark red
-    # (by residual sign) for the cell outlines. Those colours are meant for
-    # the cells, not the labels, so drop them here and let text fall back to
-    # its default colour (see mosaic_text_auto_colour()). Only drop the column
-    # when it is exactly the stat's outline colours, so an `after_stat()` colour mapping (applied
-    # before setup_data()) is kept. A fixed colour set on the layer (e.g.
-    # `colour = "white"`) is applied after setup_data(), so it still wins.
-    if (all(c(".residual", "colour") %in% names(data))) {
-      outline <- residual_outline_aesthetics(data$.residual)
-      if (identical(as.character(data$colour), outline$colour)) {
-        data$colour <- NULL
-      }
-    }
+    # (With `expected`, the mosaic stat's residual outline colours are in
+    # `.outline_colour`, not `colour`, so labels keep their own default
+    # colour; see mosaic_text_auto_colour().)
     # Flags for the default text colour (mosaic_text_auto_colour()). Repelled
     # labels may sit outside their cell, so they keep plain black. An alpha
     # column here means alpha is mapped, and so shared with the mosaic tiles.

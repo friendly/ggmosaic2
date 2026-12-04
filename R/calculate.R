@@ -23,6 +23,11 @@
 #' @param variable_labels Optional named character vector mapping internal
 #'   variable names to the expressions shown to users. Used internally by the
 #'   ggplot2 layer wrappers.
+#' @param area Which table determines the cell areas: \code{"observed"}
+#'   (default) uses the observed frequencies; \code{"expected"} uses the
+#'   frequencies fitted by the \code{expected} model, which must then be
+#'   supplied. Observed counts (\code{.n}) and residuals do not depend on
+#'   \code{area}.
 #' @return A data frame giving rectangle boundaries (\code{l}, \code{r},
 #'   \code{b}, \code{t}) and computed frequencies for each partition/cell,
 #'   plus \code{.expected}/\code{.residual} columns when \code{expected} is
@@ -33,12 +38,25 @@
 #' data(happy)
 #' prodcalc(happy, ~ happy, "hbar", offset = 0.005)
 #' prodcalc(happy, ~ happy, "hspine", offset = 0.01)
+#'
+#' # cell areas proportional to the frequencies expected under independence
+#' hec <- as.data.frame(HairEyeColor)
+#' prodcalc(hec, Freq ~ Hair + Eye, expected = "independence", area = "expected")
 prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max = TRUE,
                      na.rm = FALSE, offset = 0.01, expected = NULL,
-                     variable_labels = NULL) {
+                     variable_labels = NULL,
+                     area = c("observed", "expected")) {
+
+  area <- match.arg(area)
+  if (area == "expected" && is.null(expected)) {
+    stop("`area = \"expected\"` requires a model: supply `expected` ",
+         "(a formula or \"independence\", \"conditional\", \"saturated\").",
+         call. = FALSE)
+  }
 
   vars <- parse_product_formula(stats::as.formula(formula))
-#browser()
+  all_vars <- c(vars$marg, vars$cond)
+
   if (length(vars$wt) == 1) {
     data$.wt <- data[[vars$wt]]
   } else {
@@ -46,10 +64,27 @@ prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max =
   }
   margin <- getFromNamespace("margin", "productplots")
 
-  wt <- margin(data, vars$marg, vars$cond)
-  wt2 <- margin(data, c(vars$marg, vars$cond)) # getting margins
-  #browser()
-  #wt$.n <- wt2$.wt
+  # Finest cross-classification: one observed count per full combination
+  finest <- margin(data, all_vars)
+  finest <- dplyr::rename(finest, .n = ".wt")
+
+  # Fit the model once, on the finest table, before the geometry is built so
+  # that `area = "expected"` can use the fitted counts for the cell areas.
+  fitted <- NULL
+  if (!is.null(expected)) {
+    model_formula <- build_model_formula(expected, vars$marg, vars$cond,
+                                         variable_labels = variable_labels)
+    fitted <- fit_loglinear_model(finest, all_vars, model_formula)
+  }
+
+  # margin() aggregates whatever `.wt` it is given, so every nested split of
+  # the fitted table has self-consistent margins, whatever the model.
+  data_for_wt <- if (area == "expected") {
+    dplyr::rename(dplyr::select(fitted, -".n", -".residual"), .wt = ".expected")
+  } else {
+    data
+  }
+  wt <- margin(data_for_wt, vars$marg, vars$cond)
 
   if (na.rm) {
     wt <- wt[stats::complete.cases(wt), ]
@@ -70,20 +105,16 @@ prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max =
   max_wt <- if (scale_max) NULL else 1
 
   df <- divide(wt, divider = rev(divider), cascade = cascade, max_wt = max_wt, offset = offset)
-#  browser()
-  wt2 <- dplyr::rename(wt2, .n=".wt")
-  result <- dplyr::left_join(df, wt2, by = setdiff(names(wt2), ".n"))
 
-  # Fit loglinear model if expected is specified
-  if (!is.null(expected)) {
-    all_vars <- c(vars$marg, vars$cond)
+  # Observed counts, whatever `area` is (point counts, residuals)
+  result <- dplyr::left_join(df, finest, by = setdiff(names(finest), ".n"))
 
-    # Build model formula from user specification
-    model_formula <- build_model_formula(expected, vars$marg, vars$cond,
-                                         variable_labels = variable_labels)
-
-    # Fit model and calculate residuals
-    result <- fit_loglinear_model(result, all_vars, model_formula)
+  if (!is.null(fitted)) {
+    result <- dplyr::left_join(
+      result,
+      dplyr::select(fitted, dplyr::all_of(c(all_vars, ".expected", ".residual"))),
+      by = all_vars
+    )
   }
 
   result

@@ -13,7 +13,8 @@ prodcalc(
   na.rm = FALSE,
   offset = 0.01,
   expected = NULL,
-  variable_labels = NULL
+  variable_labels = NULL,
+  area = c("observed", "expected")
 )
 }
 \arguments{
@@ -48,6 +49,12 @@ When specified, adds \code{.expected} and \code{.residual} columns to output.}
 \item{variable_labels}{Optional named character vector mapping internal
 variable names to the expressions shown to users. Used internally by the
 ggplot2 layer wrappers.}
+
+\item{area}{Which table determines the cell areas: \code{"observed"}
+(default) uses the observed frequencies; \code{"expected"} uses the
+frequencies fitted by the \code{expected} model, which must then be
+supplied. Observed counts (\code{.n}) and residuals do not depend on
+\code{area}.}
 }
 \value{
 A data frame giving rectangle boundaries (\code{l}, \code{r},
@@ -62,5 +69,9 @@ Calculate frequencies.
 data(happy)
 prodcalc(happy, ~ happy, "hbar", offset = 0.005)
 prodcalc(happy, ~ happy, "hspine", offset = 0.01)
+
+# cell areas proportional to the frequencies expected under independence
+hec <- as.data.frame(HairEyeColor)
+prodcalc(hec, Freq ~ Hair + Eye, expected = "independence", area = "expected")
 }
 \keyword{internal}

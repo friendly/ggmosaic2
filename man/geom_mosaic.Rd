@@ -18,6 +18,13 @@ geom_mosaic(
   show.legend = NA,
   inherit.aes = TRUE,
   expected = NULL,
+  area = c("observed", "expected"),
+  jitter = FALSE,
+  jitter_shape = "first",
+  jitter_colour = "fill",
+  jitter_size = 1,
+  jitter_alpha = 1,
+  seed = NA,
   ...
 )
 
@@ -32,6 +39,7 @@ stat_mosaic_text(
   inherit.aes = TRUE,
   offset = 0.01,
   expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 
@@ -46,6 +54,7 @@ stat_mosaic(
   inherit.aes = TRUE,
   offset = 0.01,
   expected = NULL,
+  area = c("observed", "expected"),
   ...
 )
 }
@@ -137,6 +146,37 @@ outline and negative residuals a dashed dark red outline by default.
 Residuals within numerical tolerance of zero receive a solid black
 outline. Set \code{colour = NA} to remove the outlines from both the cells
 and the residual legend.}
+
+\item{area}{Which frequencies determine the cell areas. \code{"observed"}
+(the default) gives the usual mosaic. \code{"expected"} sizes each cell by
+the frequency fitted by the \code{expected} model (which must be given),
+as in \code{vcd::mosaic(type = "expected")}: the display of what the
+model predicts, against which observed counts (\code{jitter = TRUE}) or
+residual shading can be judged. When omitted, the value can be inherited
+from \code{\link{mosaic_settings}}.}
+
+\item{jitter}{If \code{TRUE}, draw one point for each observation, scattered
+uniformly within its cell. With \code{area = "expected"} this shows the
+observed counts against the space the model allots them: crowded cells have
+more observations than expected (positive residuals), sparse cells fewer
+(Friendly, 1995). Points and tiles come from the same computation, so they
+always agree. For point aesthetics mapped to variables (with legends), use
+\code{\link{geom_mosaic_jitter}} as a separate layer instead.}
+
+\item{jitter_shape}{Point shapes. \code{"first"} (the default) gives a
+different shape to each category of the first variable in
+\code{product()}: open square, filled circle, cross, open circle, and so
+on, as in Friendly (1995). Otherwise a single shape (number or name) for
+all points.}
+
+\item{jitter_colour}{Point colour. \code{"fill"} (the default) uses each
+cell's fill colour, drawn opaque; otherwise a single colour.}
+
+\item{jitter_size, jitter_alpha}{Point size and transparency.}
+
+\item{seed}{Random seed for the point positions. The default, \code{NA},
+picks one when the layer is created, so the points do not move when the
+plot is redrawn or resized.}
 
 \item{...}{other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}. They may also be parameters to the paired geom/stat.}
 
@@ -320,6 +360,27 @@ ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
   geom_mosaic(expected = ~ Class + Sex) +
   scale_fill_residual()
 } # end of donttest
+
+# Expected-area mosaic with one point per observation (Friendly, 1995,
+# Fig. 6): cell areas show the frequencies expected under independence,
+# so cells crowded with points have more observations than expected.
+hec <- as.data.frame(HairEyeColor)
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(aes(fill = Hair), expected = "independence",
+              area = "expected", alpha = 0.15, jitter = TRUE, seed = 1995) +
+  theme_mosaic() +
+  theme(legend.position = "none")
+
+# The same with residual shading
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", area = "expected",
+              jitter = TRUE, jitter_colour = "black", seed = 1995) +
+  scale_fill_residual() +
+  theme_mosaic()
+}
+\references{
+Friendly, M. (1995). Conceptual and visual models for categorical data.
+\emph{The American Statistician}, 49(2), 153--160.
 }
 \author{
 Gavin Klorfine

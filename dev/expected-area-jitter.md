@@ -198,3 +198,32 @@ table regardless of `area`, so shading and point-count logic are untouched.
    `jitter_size`, `jitter_alpha`, `seed` on both `geom_mosaic()` and
    `geom_mosaic_jitter()`).
 
+
+## Status (2026-12-04): ported to R/
+
+Implemented in the package (see NEWS.md); the dev/ copies were removed.
+Differences from the plan above:
+
+- No `jitter_mapping`: an aesthetic mapped at draw time is never trained by a
+  scale (no legend). `geom_mosaic(jitter = TRUE)` instead takes
+  `jitter_shape = "first"` (a shape per category of the first `product()`
+  variable, in the Friendly 1995 order: open square, filled circle, cross,
+  open circle, ...) and `jitter_colour = "fill"` (the cell's fill). Mapped
+  point aesthetics, with legends, use the two-layer form, where
+  `geom_mosaic_jitter()` now accepts `expected`, `area` and `aes(shape = )`.
+- `area` is also a `mosaic_settings()` setting, and jitter layers now inherit
+  `expected`, so `mosaic_settings(expected = , area = "expected")` keeps all
+  layers in the same cells. This answers the coordination question (3) above
+  without a shared cache.
+- The seed for `jitter = TRUE` is chosen when the layer is created and passed
+  to the geom, so redraws reuse the points and the stat output is unchanged.
+- Fixed on the way: residual outline colours are written to `.outline_*`
+  columns and moved into `colour`/`linetype`/`linewidth` in
+  `GeomMosaic$use_defaults()`, after scale mapping, so they no longer feed a
+  colour scale of another layer. And `LayerMosaic$map_statistic()` adds
+  `scale_fill_residual()` when residuals are in an unmapped `fill` and the
+  plot has no fill scale (before, such plots failed to draw).
+
+Tests: `tests/expected-area.R`.
+
+Still open: zero cells / tiny expected counts (see above).

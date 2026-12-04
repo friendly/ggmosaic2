@@ -46,6 +46,31 @@
 #'   Residuals within numerical tolerance of zero receive a solid black
 #'   outline. Set \code{colour = NA} to remove the outlines from both the cells
 #'   and the residual legend.
+#' @param area Which frequencies determine the cell areas. \code{"observed"}
+#'   (the default) gives the usual mosaic. \code{"expected"} sizes each cell by
+#'   the frequency fitted by the \code{expected} model (which must be given),
+#'   as in \code{vcd::mosaic(type = "expected")}: the display of what the
+#'   model predicts, against which observed counts (\code{jitter = TRUE}) or
+#'   residual shading can be judged. When omitted, the value can be inherited
+#'   from \code{\link{mosaic_settings}}.
+#' @param jitter If \code{TRUE}, draw one point for each observation, scattered
+#'   uniformly within its cell. With \code{area = "expected"} this shows the
+#'   observed counts against the space the model allots them: crowded cells have
+#'   more observations than expected (positive residuals), sparse cells fewer
+#'   (Friendly, 1995). Points and tiles come from the same computation, so they
+#'   always agree. For point aesthetics mapped to variables (with legends), use
+#'   \code{\link{geom_mosaic_jitter}} as a separate layer instead.
+#' @param jitter_shape Point shapes. \code{"first"} (the default) gives a
+#'   different shape to each category of the first variable in
+#'   \code{product()}: open square, filled circle, cross, open circle, and so
+#'   on, as in Friendly (1995). Otherwise a single shape (number or name) for
+#'   all points.
+#' @param jitter_colour Point colour. \code{"fill"} (the default) uses each
+#'   cell's fill colour, drawn opaque; otherwise a single colour.
+#' @param jitter_size,jitter_alpha Point size and transparency.
+#' @param seed Random seed for the point positions. The default, \code{NA},
+#'   picks one when the layer is created, so the points do not move when the
+#'   plot is redrawn or resized.
 #' @param ... other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}. They may also be parameters to the paired geom/stat.
 #' @return A `ggplot2` layer that can be added to a plot.
 #' @examples
@@ -180,14 +205,47 @@
 #'   geom_mosaic(expected = ~ Class + Sex) +
 #'   scale_fill_residual()
 #' } # end of donttest
+#'
+#' # Expected-area mosaic with one point per observation (Friendly, 1995,
+#' # Fig. 6): cell areas show the frequencies expected under independence,
+#' # so cells crowded with points have more observations than expected.
+#' hec <- as.data.frame(HairEyeColor)
+#' ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+#'   geom_mosaic(aes(fill = Hair), expected = "independence",
+#'               area = "expected", alpha = 0.15, jitter = TRUE, seed = 1995) +
+#'   theme_mosaic() +
+#'   theme(legend.position = "none")
+#'
+#' # The same with residual shading
+#' ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+#'   geom_mosaic(expected = "independence", area = "expected",
+#'               jitter = TRUE, jitter_colour = "black", seed = 1995) +
+#'   scale_fill_residual() +
+#'   theme_mosaic()
+#' @references
+#' Friendly, M. (1995). Conceptual and visual models for categorical data.
+#' \emph{The American Statistician}, 49(2), 153--160.
 
 geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
                         position = "identity", na.rm = FALSE,  divider = mosaic(), offset = 0.01,
-                        show.legend = NA, inherit.aes = TRUE, expected = NULL, ...)
+                        show.legend = NA, inherit.aes = TRUE, expected = NULL,
+                        area = c("observed", "expected"),
+                        jitter = FALSE, jitter_shape = "first",
+                        jitter_colour = "fill", jitter_size = 1,
+                        jitter_alpha = 1, seed = NA, ...)
 {
   divider_missing <- missing(divider)
   offset_missing <- missing(offset)
   expected_missing <- missing(expected)
+  area <- mosaic_area_param(area, missing(area))
+
+  if (!is.logical(jitter) || length(jitter) != 1 || is.na(jitter)) {
+    stop("`jitter` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (jitter && (is.null(seed) || is.na(seed))) {
+    # chosen once, here, so redraws of the plot reuse the same points
+    seed <- sample.int(.Machine$integer.max, 1L)
+  }
 
   mosaic_layer(
     data = data,
@@ -203,12 +261,20 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
       divider = if (divider_missing) .mosaic_inherit_setting else divider,
       offset = if (offset_missing) .mosaic_inherit_setting else offset,
       expected = if (expected_missing) .mosaic_inherit_setting else expected,
+      area = area,
+      jitter = jitter,
+      jitter_shape = jitter_shape,
+      jitter_colour = jitter_colour,
+      jitter_size = jitter_size,
+      jitter_alpha = jitter_alpha,
+      seed = seed,
       ...
     ),
     setting_defaults = list(
       divider = mosaic(),
       offset = 0.01,
-      expected = NULL
+      expected = NULL,
+      area = "observed"
     )
   )
 }
@@ -235,13 +301,49 @@ GeomMosaic <- ggplot2::ggproto(
                              size = .1, fill = "grey55", alpha = .8, stroke = 0.1,
                              linewidth=.1, weight = 1, x = NULL, y = NULL, conds = NULL),
 
-  draw_panel = function(data, panel_scales, coord) {
-    #cat("draw_panel in GeomMosaic\n")
-    #browser()
+  # Residual outlines arrive from StatMosaic in non-aesthetic columns (so no
+  # colour scale is trained on them); put them in place once the scales and
+  # the layer's fixed aesthetics have been applied. A fixed setting such as
+  # `colour = NA` still wins.
+  use_defaults = function(self, data, params = list(), modifiers = ggplot2::aes(), ...) {
+    data <- ggplot2::ggproto_parent(ggplot2::Geom, self)$use_defaults(
+      data, params, modifiers, ...
+    )
+    for (aesthetic in c("colour", "linetype", "linewidth")) {
+      outline <- paste0(".outline_", aesthetic)
+      if (outline %in% names(data) && !aesthetic %in% names(params)) {
+        data[[aesthetic]] <- data[[outline]]
+      }
+    }
+    data
+  },
+
+  draw_panel = function(data, panel_scales, coord, jitter = FALSE,
+                        jitter_shape = "first", jitter_colour = "fill",
+                        jitter_size = 1, jitter_alpha = 1, seed = NULL) {
+    data <- subset(data, level == max(data$level))
+    cell_fill <- data$fill  # the scaled fill, before colour is derived from it
+
     if (all(is.na(data$colour)) && !".residual" %in% names(data))
       data$colour <- scales::alpha(data$fill, data$alpha) # regard alpha in colour determination
 
-    GeomRect$draw_panel(subset(data, level==max(data$level)), panel_scales, coord)
+    tiles <- GeomRect$draw_panel(data, panel_scales, coord)
+    if (!isTRUE(jitter)) {
+      return(tiles)
+    }
+
+    points <- mosaic_jitter_points(
+      data, cell_fill, seed = seed, shape = jitter_shape,
+      colour = jitter_colour, size = jitter_size, alpha = jitter_alpha
+    )
+    if (is.null(points)) {
+      return(tiles)
+    }
+
+    ggplot2:::ggname("geom_mosaic", grid::grobTree(
+      tiles,
+      GeomPoint$draw_panel(points, panel_scales, coord)
+    ))
   },
 
   check_aesthetics = function(x, n) {
@@ -263,3 +365,68 @@ GeomMosaic <- ggplot2::ggproto(
 
   draw_key = ggplot2::draw_key_polygon
 )
+
+
+# Shapes for the categories of the first product() variable in
+# geom_mosaic(jitter = TRUE), in the order used by Friendly (1995):
+# open square, filled circle, cross, open circle, then further distinct shapes.
+mosaic_jitter_shape_palette <- c(0, 16, 4, 1, 2, 17, 3, 5, 15, 8, 6, 18)
+
+# Points for geom_mosaic(jitter = TRUE): one per observation (`.n`) in each
+# cell, uniform within the cell and inset by the point size so points stay
+# inside the outlines. Same scheme as StatMosaicJitter + GeomMosaicJitter.
+mosaic_jitter_points <- function(data, cell_fill, seed = NULL, shape = "first",
+                                 colour = "fill", size = 1, alpha = 1) {
+  n <- round(data$.n)
+  n[is.na(n)] <- 0
+  if (sum(n) == 0) {
+    return(NULL)
+  }
+  cell <- rep(seq_len(nrow(data)), n)
+
+  u <- with_seed_null(seed, list(
+    x = stats::runif(length(cell)),
+    y = stats::runif(length(cell))
+  ))
+
+  dx <- grid::convertX(grid::unit(ggplot2::.pt, "points"), "npc", valueOnly = TRUE)
+  dy <- grid::convertY(grid::unit(ggplot2::.pt, "points"), "npc", valueOnly = TRUE)
+  jitter_within <- function(u, lo, hi, d) {
+    lo_in <- lo + size * d
+    hi_in <- hi - size * d
+    # a cell too small for the inset gets its points at the centre
+    ifelse(hi_in > lo_in, lo_in + u * (hi_in - lo_in), (lo + hi) / 2)
+  }
+
+  data.frame(
+    x = jitter_within(u$x, data$xmin[cell], data$xmax[cell], dx),
+    y = jitter_within(u$y, data$ymin[cell], data$ymax[cell], dy),
+    colour = if (identical(colour, "fill")) cell_fill[cell] else colour,
+    fill = NA,
+    shape = mosaic_jitter_shapes(data, shape)[cell],
+    size = size,
+    alpha = alpha,
+    stroke = 0.5,
+    PANEL = data$PANEL[cell],
+    group = -1L
+  )
+}
+
+# One shape per cell: by category of the first product() variable
+# (`.mosaic_x1`) for shape = "first", otherwise the fixed shape given.
+mosaic_jitter_shapes <- function(data, shape) {
+  if (!identical(shape, "first")) {
+    return(rep(shape, nrow(data)))
+  }
+  first <- data[[".mosaic_x1"]]
+  if (is.null(first)) {
+    return(rep(19, nrow(data)))
+  }
+  first <- as.factor(first)
+  palette <- mosaic_jitter_shape_palette
+  if (nlevels(first) > length(palette)) {
+    warning("`jitter_shape = \"first\"` has ", length(palette), " shapes for ",
+            nlevels(first), " categories; shapes are reused.", call. = FALSE)
+  }
+  palette[(as.integer(first) - 1L) %% length(palette) + 1L]
+}

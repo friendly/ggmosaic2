@@ -7,7 +7,7 @@
 #' A mosaic plat with jittered dots
 #'
 #' @details
-#' Variables mapped only to `fill`, `alpha`, or `colour` remain
+#' Variables mapped only to `fill`, `alpha`, `colour`, or `shape` remain
 #' available to the mosaic calculation and point aesthetics, but are not shown
 #' on automatic product axes. Position axes label only variables explicitly
 #' mapped through `x` or `conds`.
@@ -27,6 +27,14 @@
 #' @param drop_level Generate points for the max - 1 level
 #' @param seed Random seed passed to \code{\link[base]{set.seed}}. Defaults to
 #'   \code{NA}, which means that \code{set.seed} will not be called.
+#' @param expected Optional loglinear model (as in [geom_mosaic()]). Needed
+#'   for `area = "expected"`; when omitted, it can be inherited from
+#'   [mosaic_settings()].
+#' @param area `"observed"` or `"expected"` cell areas (as in
+#'   [geom_mosaic()]). The points always count observations; `area` only
+#'   decides the cells they are placed in, so give it the same value as the
+#'   mosaic layer, or set both `expected` and `area` once in
+#'   [mosaic_settings()].
 #' @param na.rm If \code{FALSE} (the default), removes missing values with a warning. If \code{TRUE} silently removes missing values.
 #' @param ... other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}. They may also be parameters to the paired geom/stat.
 #' @return A `ggplot2` layer that can be added to a plot.
@@ -52,13 +60,26 @@
 #'               divider = c("vspine", "hspine", "hspine")) +
 #'   geom_mosaic_jitter(
 #'               divider = c("vspine", "hspine", "hspine"))
+#'
+#' # Points in an expected-area mosaic, coloured and shaped by hair colour
+#' hec <- as.data.frame(HairEyeColor)
+#' ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+#'   mosaic_settings(expected = "independence", area = "expected") +
+#'   geom_mosaic(alpha = 0.1, colour = "grey50") +
+#'   geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+#'   scale_shape_manual(values = c(0, 16, 4, 1)) +
+#'   theme_mosaic()
 geom_mosaic_jitter <- function(mapping = NULL, data = NULL, stat = "mosaic_jitter",
                                position = "identity", na.rm = FALSE,  divider = mosaic(),
                                offset = 0.01, drop_level = FALSE, seed = NA,
-                               show.legend = NA, inherit.aes = TRUE, ...)
+                               show.legend = NA, inherit.aes = TRUE,
+                               expected = NULL, area = c("observed", "expected"),
+                               ...)
 {
   divider_missing <- missing(divider)
   offset_missing <- missing(offset)
+  expected_missing <- missing(expected)
+  area <- mosaic_area_param(area, missing(area))
 
   mosaic_layer(
     data = data,
@@ -68,18 +89,22 @@ geom_mosaic_jitter <- function(mapping = NULL, data = NULL, stat = "mosaic_jitte
     position = position,
     show.legend = show.legend,
     inherit.aes = inherit.aes,
-    aesthetics = c("fill", "alpha", "colour"),
+    aesthetics = c("fill", "alpha", "colour", "shape"),
     params = list(
       na.rm = na.rm,
       divider = if (divider_missing) .mosaic_inherit_setting else divider,
       offset = if (offset_missing) .mosaic_inherit_setting else offset,
       drop_level = drop_level,
       seed = seed,
+      expected = if (expected_missing) .mosaic_inherit_setting else expected,
+      area = area,
       ...
     ),
     setting_defaults = list(
       divider = mosaic(),
-      offset = 0.01
+      offset = 0.01,
+      expected = NULL,
+      area = "observed"
     )
   )
 }

@@ -12,17 +12,21 @@
 #'   `"saturated"`, or `"conditional"`. The conditional model requires one or
 #'   more variables mapped to `conds`. Supply `NULL` to turn off model fitting,
 #'   including a model set by an earlier call to `mosaic_settings()`.
+#' @param area Which frequencies determine the cell areas: `"observed"` or
+#'   `"expected"` (the frequencies fitted by the `expected` model, which must
+#'   then be set as well).
 #'
 #' @details
 #' A layer inherits a setting only when its corresponding argument is omitted.
 #' Settings are resolved in this order: an explicitly supplied layer argument
 #' (including `expected = NULL`), the plot's `mosaic_settings()` value, and the
-#' layer default (`mosaic()`, `0.01`, or `NULL`).
+#' layer default (`mosaic()`, `0.01`, `NULL`, or `"observed"`).
 #'
-#' `divider` and `offset` are inherited by [geom_mosaic()], [stat_mosaic()],
+#' All four settings are inherited by [geom_mosaic()], [stat_mosaic()],
 #' [geom_mosaic_text()], [stat_mosaic_text()], [geom_mosaic_jitter()], and
-#' [stat_mosaic_jitter()]. `expected` is inherited by the same constructors
-#' except the mosaic-jitter geom and stat.
+#' [stat_mosaic_jitter()]. Setting `expected` and `area` here is the simplest
+#' way to keep the tiles, labels, and jittered points of an expected-area
+#' mosaic in the same cells.
 #'
 #' The position of `mosaic_settings()` among the layers in a plot has no
 #' effect. If it is added more than once, the last supplied value for each
@@ -60,8 +64,16 @@
 #'   mosaic_settings(expected = "independence") +
 #'   geom_mosaic(expected = NULL)
 #'
+#' # Expected-area mosaic: tiles and points share the model and the layout
+#' hec <- as.data.frame(HairEyeColor)
+#' ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+#'   mosaic_settings(expected = "independence", area = "expected") +
+#'   geom_mosaic(aes(fill = Hair), alpha = 0.2, colour = NA) +
+#'   geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+#'   theme_mosaic()
+#'
 
-mosaic_settings <- function(divider, offset, expected) {
+mosaic_settings <- function(divider, offset, expected, area) {
   values <- list()
 
   if (!missing(divider)) {
@@ -75,6 +87,9 @@ mosaic_settings <- function(divider, offset, expected) {
   if (!missing(expected)) {
     validate_mosaic_setting_expected(expected)
     values["expected"] <- list(expected)
+  }
+  if (!missing(area)) {
+    values["area"] <- list(validate_mosaic_area(area))
   }
 
   structure(
@@ -129,6 +144,20 @@ validate_mosaic_setting_expected <- function(expected) {
     )
   }
   invisible(expected)
+}
+
+validate_mosaic_area <- function(area) {
+  if (!is.character(area) || length(area) != 1L || is.na(area) ||
+      !area %in% c("observed", "expected")) {
+    stop('`area` must be "observed" or "expected".', call. = FALSE)
+  }
+  area
+}
+
+# `area` argument of the layer constructors: inherit from mosaic_settings()
+# when omitted, otherwise validate the value supplied.
+mosaic_area_param <- function(area, area_missing) {
+  if (area_missing) .mosaic_inherit_setting else validate_mosaic_area(area)
 }
 
 #' @export

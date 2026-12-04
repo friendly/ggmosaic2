@@ -1,5 +1,29 @@
 ## Development version
 
+* Expected-area mosaics: `geom_mosaic()`, `geom_mosaic_text()`, `geom_mosaic_jitter()` and their
+  `stat_*()` versions gain `area = c("observed", "expected")`. With `area = "expected"`, cell
+  areas are the frequencies fitted by the `expected` model (as in
+  `vcd::mosaic(type = "expected")`), while counts and residuals remain observed. `area` can be
+  set for all layers in `mosaic_settings()`.
+
+* `geom_mosaic(jitter = TRUE)` draws one point per observation inside each cell, from the same
+  computation as the tiles, so points and tiles always agree. In an expected-area mosaic this
+  is the "pressure" display of Friendly (1995): crowded cells hold more observations than the
+  model expects. Points get a different shape for each category of the first `product()`
+  variable (`jitter_shape = "first"`), coloured by their cell's fill (`jitter_colour = "fill"`);
+  see also `jitter_size`, `jitter_alpha` and `seed`.
+
+* `geom_mosaic_jitter()` and `stat_mosaic_jitter()` gain `expected`, now inherit `expected` from
+  `mosaic_settings()` like the other mosaic layers, and accept `shape` mapped to a variable.
+
+* Residual outline colours no longer interfere with a colour scale in another layer. Before,
+  `geom_mosaic(expected = ...)` with, e.g., `geom_mosaic_jitter(aes(colour = Hair))` recoloured
+  the outlines and added "darkblue"/"darkred" levels to the points' colour scale.
+
+* `geom_mosaic(expected = ...)` without a fill mapping no longer fails to draw when
+  `scale_fill_residual()` is not added: the residual scale is supplied automatically. As a
+  result, `geom_mosaic_text()` labels on such plots now get their `auto_contrast` colour.
+
 * `geom_mosaic_text()` gains `auto_contrast` (default `TRUE`): labels are drawn in black or
   white, whichever is easier to read against their cell (as in `vcdExtra::color_table()`), so
   labels on dark cells stay readable. Plots that don't set a text colour will now show white

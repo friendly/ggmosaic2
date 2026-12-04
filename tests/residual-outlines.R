@@ -122,8 +122,9 @@ stopifnot(
 )
 
 # Residual outline colours are for the cells only: text labels on a residual
-# mosaic default to black, while a colour set on the text layer still wins and
-# the cell outlines keep their residual colours.
+# mosaic never take them, but get their default (auto-contrast) colour, black
+# or white against the residual shading; a colour set on the text layer still
+# wins and the cell outlines keep their residual colours.
 text_base <- ggplot(outline_data, aes(weight = Freq, x = product(Eye, Hair))) +
   mosaic_settings(expected = "independence") +
   geom_mosaic()
@@ -161,9 +162,9 @@ stopifnot(
   ".residual" %in% names(text_default_labels),
   any(text_default_labels$.residual > 0),
   any(text_default_labels$.residual < 0),
-  all(text_default_labels$colour == "black"),
+  all(text_default_labels$colour %in% c("black", "white")),
   all(text_white_labels$colour == "white"),
-  all(text_layer_expected_labels$colour == "black"),
+  all(text_layer_expected_labels$colour %in% c("black", "white")),
   all(text_default_cells$colour[text_default_cells$.residual > 0] == "darkblue"),
   all(text_default_cells$colour[text_default_cells$.residual < 0] == "darkred")
 )

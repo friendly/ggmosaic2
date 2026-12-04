@@ -157,6 +157,7 @@ constructor_pairs <- list(
     constructor_base + constructor_settings +
       geom_mosaic_jitter(seed = 19790801),
     constructor_base + geom_mosaic_jitter(
+      expected = "independence",
       divider = c("vspine", "hspine"),
       offset = 0.02,
       seed = 19790801
@@ -166,6 +167,7 @@ constructor_pairs <- list(
     constructor_base + constructor_settings +
       stat_mosaic_jitter(seed = 19790801),
     constructor_base + stat_mosaic_jitter(
+      expected = "independence",
       divider = c("vspine", "hspine"),
       offset = 0.02,
       seed = 19790801
@@ -230,16 +232,43 @@ settings_last <- build_without_warnings(
 )
 stopifnot(isTRUE(all.equal(geometry(settings_first), geometry(settings_last))))
 
-# A plot-level expected model is inapplicable to jitter and is ignored.
+# Jitter layers inherit the plot-level model and area too, so the points of
+# an expected-area mosaic land in the same cells as the tiles.
 jitter_with_model_setting <- build_without_warnings(
   ggplot(titanic_table, aes(weight = Freq, x = product(Class, Sex))) +
     mosaic_settings(expected = "independence") +
     geom_mosaic_jitter(seed = 19790801)
 )
 stopifnot(
-  !".expected" %in% names(jitter_with_model_setting$data[[1]]),
-  !".residual" %in% names(jitter_with_model_setting$data[[1]])
+  ".expected" %in% names(jitter_with_model_setting$data[[1]]),
+  ".residual" %in% names(jitter_with_model_setting$data[[1]])
 )
+
+area_setting <- build_without_warnings(
+  ggplot(titanic_table, aes(weight = Freq, x = product(Class, Sex))) +
+    mosaic_settings(expected = "independence", area = "expected") +
+    geom_mosaic() +
+    geom_mosaic_jitter(seed = 19790801)
+)
+area_tiles <- area_setting$data[[1]]
+area_points <- area_setting$data[[2]]
+cell_key <- function(d) paste(d$xmin, d$xmax, d$ymin, d$ymax)
+stopifnot(
+  nrow(area_points) == sum(titanic_table$Freq),
+  all(cell_key(area_points) %in% cell_key(area_tiles)),
+  !isTRUE(all.equal(
+    area_tiles[c("xmin", "xmax", "ymin", "ymax")],
+    build_without_warnings(
+      ggplot(titanic_table, aes(weight = Freq, x = product(Class, Sex))) +
+        geom_mosaic()
+    )$data[[1]][c("xmin", "xmax", "ymin", "ymax")],
+    check.attributes = FALSE
+  ))
+)
+
+# area must be "observed" or "expected"
+stopifnot(inherits(try(mosaic_settings(area = "fitted"), silent = TRUE),
+                   "try-error"))
 
 # Derived plots that share a layer retain independent build-time settings.
 shared_layer <- geom_mosaic()

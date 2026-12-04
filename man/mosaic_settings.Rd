@@ -4,7 +4,7 @@
 \alias{mosaic_settings}
 \title{Settings for mosaic plot layers}
 \usage{
-mosaic_settings(divider, offset, expected)
+mosaic_settings(divider, offset, expected, area)
 }
 \arguments{
 \item{divider}{A divider function, a character vector naming divider
@@ -18,6 +18,10 @@ and Pearson residuals. Supply a formula or one of \code{"independence"},
 \code{"saturated"}, or \code{"conditional"}. The conditional model requires one or
 more variables mapped to \code{conds}. Supply \code{NULL} to turn off model fitting,
 including a model set by an earlier call to \code{mosaic_settings()}.}
+
+\item{area}{Which frequencies determine the cell areas: \code{"observed"} or
+\code{"expected"} (the frequencies fitted by the \code{expected} model, which must
+then be set as well).}
 }
 \value{
 An object of class \code{"ggmosaic_settings"} that can be added to a
@@ -31,12 +35,13 @@ for mosaic layers in a plot. A value set directly in a layer takes priority.
 A layer inherits a setting only when its corresponding argument is omitted.
 Settings are resolved in this order: an explicitly supplied layer argument
 (including \code{expected = NULL}), the plot's \code{mosaic_settings()} value, and the
-layer default (\code{mosaic()}, \code{0.01}, or \code{NULL}).
+layer default (\code{mosaic()}, \code{0.01}, \code{NULL}, or \code{"observed"}).
 
-\code{divider} and \code{offset} are inherited by \code{\link[=geom_mosaic]{geom_mosaic()}}, \code{\link[=stat_mosaic]{stat_mosaic()}},
+All four settings are inherited by \code{\link[=geom_mosaic]{geom_mosaic()}}, \code{\link[=stat_mosaic]{stat_mosaic()}},
 \code{\link[=geom_mosaic_text]{geom_mosaic_text()}}, \code{\link[=stat_mosaic_text]{stat_mosaic_text()}}, \code{\link[=geom_mosaic_jitter]{geom_mosaic_jitter()}}, and
-\code{\link[=stat_mosaic_jitter]{stat_mosaic_jitter()}}. \code{expected} is inherited by the same constructors
-except the mosaic-jitter geom and stat.
+\code{\link[=stat_mosaic_jitter]{stat_mosaic_jitter()}}. Setting \code{expected} and \code{area} here is the simplest
+way to keep the tiles, labels, and jittered points of an expected-area
+mosaic in the same cells.
 
 The position of \code{mosaic_settings()} among the layers in a plot has no
 effect. If it is added more than once, the last supplied value for each
@@ -64,6 +69,14 @@ ggplot(titanic, aes(x = product(Class, Sex))) +
 ggplot(titanic, aes(x = product(Class, Sex), fill = Survived)) +
   mosaic_settings(expected = "independence") +
   geom_mosaic(expected = NULL)
+
+# Expected-area mosaic: tiles and points share the model and the layout
+hec <- as.data.frame(HairEyeColor)
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  mosaic_settings(expected = "independence", area = "expected") +
+  geom_mosaic(aes(fill = Hair), alpha = 0.2, colour = NA) +
+  geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+  theme_mosaic()
 
 }
 \seealso{
