@@ -3,6 +3,8 @@ title: "Visualizing loglinear models: the pressure model"
 author: "Michael Friendly"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
+bibliography: vcd.bib
+csl: apa.csl
 vignette: >
   %\VignetteIndexEntry{Visualizing loglinear models: the pressure model}
   %\VignetteEngine{knitr::rmarkdown}
@@ -38,8 +40,8 @@ show_grid <- function(plots, nrow, ncol) {
 
 ## The idea: pressure and energy
 
-Friendly (1995, 1997), following Sall (1991), gives categorical data a
-physical model. Take the 71 people with red hair in `HairEyeColor` and think of them
+Friendly [-@Friendly:95; -@Friendly:97], following @Sall:91b, gives
+categorical data a physical model. Take the 71 people with red hair in `HairEyeColor` and think of them
 as molecules of an ideal gas in a cylinder of height 1, closed by a movable
 piston. A chamber of height 1 stands for probability 1: if everyone had red
 hair, seeing one more red-haired person would tell us nothing, and the gas is
@@ -131,7 +133,7 @@ In ggmosaic2:
 ## One-way table: equal probabilities
 
 Observed: the partitions are free, and settle where the counts put them, with
-equal point density in every chamber (Friendly, 1995, Fig. 3).
+equal point density in every chamber [@Friendly:95, Fig. 3].
 
 ```{r oneway-observed}
 ggplot(hec, aes(x = product(Hair), weight = Freq)) +
@@ -266,7 +268,7 @@ margins (here Hair × Eye, Hair × Sex, Eye × Sex) matches the observed margin,
 and the cycle repeats until nothing changes.
 
 In the pressure model, each IPF step **releases one set of partitions** and
-lets that margin come to balance (Friendly, 1995, eq. 3). G², the energy held
+lets that margin come to balance [@Friendly:95, eq. 3]. G², the energy held
 in the forced partitions, falls at every step.
 
 `ipf_steps()` runs IPF one margin at a time and keeps the fitted table after
@@ -409,15 +411,3 @@ vcd::mosaic(margin.table(HairEyeColor, 1:2), expected = ~ Hair + Eye,
 ```
 
 ## References
-
-Friendly, M. (1995). Conceptual and visual models for categorical data.
-*The American Statistician*, 49(2), 153–160.
-<https://friendly.github.io/papers/amstat95.pdf>
-
-Friendly, M. (1997). Conceptual models for visualizing contingency table data.
-Chapter 2 in M. Greenacre and J. Blasius (Eds.), *Visualizing Categorical
-Data*. Academic Press.
-<https://friendly.github.io/papers/koln/kolnpapr.pdf>
-
-Sall, J. (1991). The conceptual model for categorical responses.
-*ASA Statistical Computing and Statistical Graphics Newsletter*, 3, 33–36.

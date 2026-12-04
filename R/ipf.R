@@ -47,7 +47,7 @@
 #'
 #' @references Friendly, M. (1995). Conceptual and visual models for
 #'   categorical data. *The American Statistician*, 49(2), 153–160.
-#'   <https://friendly.github.io/papers/amstat95.pdf>
+#'   \doi{10.1080/00031305.1995.10476134}
 #'
 #' @seealso [stats::loglin()], [MASS::loglm()], [geom_mosaic()]
 #' @export
