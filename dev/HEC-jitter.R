@@ -20,7 +20,7 @@ ggplot(data = HEC_df) +
 
 
 # ---- Expected-area mosaics (see dev/expected-area-jitter.md) ---------------
-# area = "expected" and jitter = TRUE are in the package since 0.5.1.9100
+# area = "expected" and jitter = TRUE are in the package since 0.6.0
 
 # Friendly (1995), Fig 6: cells sized by expected frequencies under
 # independence; one point per observed case. Cells with more points than their

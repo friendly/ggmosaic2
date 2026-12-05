@@ -75,8 +75,8 @@ After the rebase onto your later commits, both reviewers checked the branch agai
 | `R/expected-table.R` (new) | Expected tables: lookup, missing levels, facet slicing (moved out of `loglinear.R`) |
 | `R/utilities.R` | Facets in layers, fixed fill, label background, seed |
 | `R/ipf.R` | `.` in formulas; non-syntactic dimension names |
-| `R/geom-mosaic.r`, `R/geom-mosaic-text.R` | Seed and label contrast; help text |
-| `R/stat-mosaic.r`, `R/stat-mosaic-jitter.r` | Each panel picks its slice of the table |
+| `R/geom-mosaic.R`, `R/geom-mosaic-text.R` | Seed and label contrast; help text |
+| `R/stat-mosaic.R`, `R/stat-mosaic-jitter.R` | Each panel picks its slice of the table |
 | `tests/formula-parsing.R`, `tests/expected-table-facets.R` (new), `tests/ipf.R` | Regression tests |
 | `NEWS.md`, `man/*.Rd` | Docs updated |
 

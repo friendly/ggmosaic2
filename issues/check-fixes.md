@@ -178,7 +178,7 @@ The following warnings appear but don't affect package check:
    - These are in `R/scale-product.R` but not breaking
 
 2. **tidyr deprecation**:
-   - `unite_()` in `R/stat-mosaic-jitter.r` and `R/stat-mosaic.r`
+   - `unite_()` in `R/stat-mosaic-jitter.R` and `R/stat-mosaic.R`
    - Should use `unite()` instead
    - Not critical for current functionality
 

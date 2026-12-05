@@ -61,7 +61,7 @@ configuration; each layer currently resolves and performs its own computation.
 
 Sources:
 
-- [`R/geom-mosaic.r`](../R/geom-mosaic.r)
+- [`R/geom-mosaic.R`](../R/geom-mosaic.R)
 - [`R/geom-mosaic-text.R`](../R/geom-mosaic-text.R)
 - [`R/geom-mosaic-jitter.R`](../R/geom-mosaic-jitter.R)
 
@@ -85,11 +85,11 @@ For `expected`:
 
 ### 3. Fix the duplicate `expected` roxygen definition
 
-Source: [`R/stat-mosaic.r`](../R/stat-mosaic.r)
+Source: [`R/stat-mosaic.R`](../R/stat-mosaic.R)
 
 This file has its own `@param expected` under `@rdname geom_mosaic`. In the
 generated [`man/geom_mosaic.Rd`](../man/geom_mosaic.Rd), that shorter text wins
-over the more complete block in `R/geom-mosaic.r`. The installed help page
+over the more complete block in `R/geom-mosaic.R`. The installed help page
 therefore currently omits:
 
 - the accepted formula/shortcut/`NULL` forms;

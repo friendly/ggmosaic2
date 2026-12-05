@@ -1,4 +1,4 @@
-## Version 0.5.1.9100 (development)
+## Version 0.6.0
 
 * Expected-area mosaics: `geom_mosaic()`, `geom_mosaic_text()`, `geom_mosaic_jitter()` and their
   `stat_*()` versions gain `area = c("observed", "expected")`. With `area = "expected"`, cell
