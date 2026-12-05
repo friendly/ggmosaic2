@@ -13,8 +13,9 @@ contingency table (a \code{table} or array with named \code{dimnames}, e.g.
 and a column of counts (e.g. \code{as.data.frame(HairEyeColor)}); or a data
 frame in case form, with one row per observation. In a data frame, the
 counts are the column named on the left of \code{formula} (\code{Freq ~ Hair + Eye}), otherwise a column \code{Freq} if there is one; without either, each
-row counts once. All other columns are the table's variables, so select
-the ones wanted first.}
+row counts once. As in \code{\link[MASS:loglm]{MASS::loglm()}}, the table has only the
+variables in the model; other columns are summed over. Variable numbers
+in \code{formula}, and \code{.}, refer to all the columns except the counts.}
 
 \item{formula}{The loglinear model, as for \code{\link[MASS:loglm]{MASS::loglm()}}: variables by
 name or by position (\code{~ Hair*Eye + Sex} or \code{~ 1*2 + 3}); \code{.} stands for

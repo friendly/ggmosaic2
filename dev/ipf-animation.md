@@ -6,13 +6,14 @@ start from all cells equal, then free one set of partitions at a time and let
 that margin balance, until the fitted table is reached. G² (the "energy")
 falls at every step.
 
-## Status (prototype, branch `ipf-animation`)
+## Status
 
-- `ipf_steps()` is now exported from the package (`R/ipf.R`, tested in
-  `tests/ipf.R`); `dev/ipf.R` only aliases its internal helpers. The
-  vignette `vignettes/pressure-model.Rmd` shows selected steps and the GIF,
-  which `dev/make-ipf-gif.R` pre-renders into `vignettes/fig/ipf-hec.gif`.
-  The plotting helpers below may move into the package later.
+- `ipf_steps()` (`R/ipf.R`) and the plotting helpers `ipf_plot()`,
+  `ipf_gif()`, `ipf_panels()`, `ipf_trace()` (`R/ipf-plot.R`, 2026-12-05)
+  are exported from the package and tested in `tests/ipf.R`. The prototypes
+  `dev/ipf.R` and `dev/ipf-animate.R` were removed then. The vignette
+  `vignettes/pressure-model.Rmd` shows selected steps and the GIF, which
+  `dev/make-ipf-gif.R` pre-renders into `vignettes/fig/ipf-hec.gif`.
 - `ipf_steps(table, formula)` runs IPF in R and keeps the fitted table
     after every single-margin step, with G² and X².
     - Margins and their order follow `MASS::loglm()` (generating class,
@@ -22,7 +23,7 @@ falls at every step.
   - `ipf_visible_cycles(steps, tol = 0.01)`: the leading cycles in which G²
     falls by at least `tol` (as a fraction of G²). For `~ (Hair+Eye+Sex)^2`
     that is 2 of 5 cycles; G² goes 475 → 21.8 → 11.8 → 7.6 in cycle 1.
-- `dev/ipf-animate.R`
+- `R/ipf-plot.R`
   - `ipf_plot()` draws one frame: `geom_mosaic(expected = <table>,
     area = "expected", jitter = TRUE)` with a fixed seed, so each point
     keeps its relative place in its cell.

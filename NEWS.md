@@ -17,7 +17,12 @@
   but keeps the fitted table after every step, so each step can be drawn with
   `geom_mosaic(expected = <table>, area = "expected")`. The data can be a table or a data frame
   in frequency or case form; the model is a `loglm()`-style formula or a `loglin()`-style list
-  of margins.
+  of margins. As in `loglm()`, a data frame gives a table of the model's variables only.
+
+* New `ipf_plot()`, `ipf_gif()`, `ipf_panels()` and `ipf_trace()` draw the result of
+  `ipf_steps()`: one step as an expected-area mosaic with jittered observations, an animated GIF
+  of the fit developing (needs gifski), selected steps side by side (needs patchwork), and G²
+  by step. Their help page describes how to use them with your own data.
 
 * New vignette, "Visualizing loglinear models: the pressure model", on expected-area mosaics with
   jittered observations (Friendly, 1995), including an animation of iterative proportional

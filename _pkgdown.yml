@@ -59,6 +59,7 @@ reference:
     contents:
       - fit_loglinear_model
       - ipf_steps
+      - ipf_plot
       - build_model_formula
       - shortcut_to_formula
 

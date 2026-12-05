@@ -111,3 +111,110 @@ stopifnot(
   isTRUE(all.equal(sz$steps$X2[nrow(sz$steps)],
                    sum((t2[last > 0] - last[last > 0])^2 / last[last > 0])))
 )
+
+# A data frame gives a table of the model's variables only, as loglm() does:
+# an extra column is summed over, not made a dimension
+mt <- data.frame(cyl = factor(mtcars$cyl), gear = factor(mtcars$gear),
+                 am = factor(mtcars$am), mpg = mtcars$mpg)
+sm <- ipf_steps(mt, ~ cyl * gear + am)
+stopifnot(
+  identical(names(dimnames(sm$table)), c("cyl", "gear", "am")),
+  sum(sm$table) == 32,
+  isTRUE(all.equal(sm$steps$G2[nrow(sm$steps)],
+                   MASS::loglm(~ cyl * gear + am, xtabs(~ cyl + gear + am, mt))$lrt))
+)
+# `.` and variable numbers still refer to all the columns
+stopifnot(length(dim(ipf_steps(mt, ~ .)$table)) == 4,
+          identical(names(dimnames(ipf_steps(mt, ~ 1 + 3)$table)), c("cyl", "am")))
+
+# ---- ipf_plot(), ipf_panels(), ipf_trace(), ipf_gif() ----------------------
+
+s <- ipf_steps(HairEyeColor, ~ (Hair + Eye + Sex)^2)
+last_step <- nrow(s$steps) - 1L
+
+# the jittered points drawn by a plot (they are part of the mosaic layer)
+collect_grobs <- function(grob) {
+  result <- list(grob)
+  for (children in list(grob$grobs, grob$children)) {
+    if (!is.null(children)) {
+      result <- c(result, unlist(lapply(children, collect_grobs), recursive = FALSE))
+    }
+  }
+  result
+}
+ipf_points <- function(plot) {
+  pts <- Filter(function(g) inherits(g, "points"), collect_grobs(ggplotGrob(plot)))
+  if (length(pts)) pts[[1]] else NULL
+}
+
+# default: the converged fit, all variables, one point per observation
+p <- ipf_plot(s)
+b <- ggplot_build(p)
+tiles <- b$data[[1]]
+stopifnot(
+  inherits(p, "ggplot"),
+  nrow(tiles) == 32,
+  isTRUE(all.equal(sum(tiles$.expected), sum(HairEyeColor))),
+  # the tiles are the final fit
+  isTRUE(all.equal(sort(tiles$.expected), sort(c(s$fits[[last_step + 1]])))),
+  length(ipf_points(p)$x) == sum(HairEyeColor),
+  grepl("^Step 15, converged", b$plot$labels$subtitle)
+)
+
+# a step, a mapping with fewer variables, layer options passed on
+b1 <- ggplot_build(ipf_plot(s, step = 1, mapping = aes(x = product(Hair, Eye)),
+                            jitter = FALSE))
+stopifnot(nrow(b1$data[[1]]) == 16,
+          is.null(ipf_points(ipf_plot(s, 1, jitter = FALSE))))
+
+# the same jitter seed in every step, so points keep their place in a cell:
+# the start and step 0 drawn twice are identical
+p0 <- ipf_points(ipf_plot(s, 0))
+stopifnot(identical(p0$x, ipf_points(ipf_plot(s, 0))$x),
+          length(ipf_points(ipf_plot(s, 1))$x) == length(p0$x))
+
+# interpolated frames lie between the steps
+f <- ggmosaic2:::ipf_fit_between(s, 1, 2, 0.5)
+stopifnot(isTRUE(all.equal(f, (s$fits[[2]] + s$fits[[3]]) / 2)))
+
+# non-syntactic variable names work with the default mapping
+H2 <- HairEyeColor
+names(dimnames(H2))[1] <- "Hair Colour"
+s2 <- ipf_steps(H2, ~ `Hair Colour` * Eye + Sex)
+stopifnot(nrow(ggplot_build(ipf_plot(s2))$data[[1]]) == 32)
+
+# errors that name the problem
+err <- function(expr, pattern) {
+  msg <- tryCatch({ force(expr); "" }, error = conditionMessage)
+  if (!grepl(pattern, msg)) stop("expected error matching '", pattern,
+                                 "', got: ", msg)
+}
+err(ipf_plot(HairEyeColor), "result of `ipf_steps")
+err(ipf_plot(s, 99), "from 0 to 15")
+err(ipf_plot(s, 1.5), "whole number")
+err(ipf_plot(s, aes(x = product(Hair, Eye))), "did you mean `mapping")
+err(ipf_plot(s, 1, aes(x = product(Hair, Colour))), "`Colour`, not in the table")
+err(ipf_plot(s, 1, ~ Hair), "made with `aes")
+err(ipf_plot(s, 1, expected = "independence"), "`expected` can't be given")
+
+# the trace and the schedule
+tr <- ggplot_build(ipf_trace(s))
+stopifnot(nrow(tr$data[[2]]) == nrow(s$steps))
+sch <- ggmosaic2:::ipf_schedule(s, fps = 8)
+stopifnot(sch$from[1] == 0, sch$to[nrow(sch)] == last_step,
+          all(sch$t >= 0 & sch$t < 1))
+# a closed-form model ends at the end of the first cycle, without a glide
+si <- ipf_steps(HairEyeColor, ~ Hair + Eye + Sex)
+stopifnot(identical(ggmosaic2:::ipf_key_steps(si), 0:3))
+
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  stopifnot(inherits(ipf_panels(s), "patchwork"))
+}
+if (requireNamespace("gifski", quietly = TRUE)) {
+  gif <- tempfile(fileext = ".gif")
+  out <- ipf_gif(ipf_steps(margin.table(HairEyeColor, 1:2), ~ Hair + Eye),
+                 gif, fps = 2, pause = 0.5, move = 0.5, res = 30,
+                 width = 3, height = 3)
+  stopifnot(identical(out, gif), file.exists(gif), file.size(gif) > 0)
+  unlink(gif)
+}

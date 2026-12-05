@@ -185,8 +185,14 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
 
 ### Next
 
-- [ ] Decide which `ipf_*()` helpers to move into the package (`ipf_plot()`, `ipf_panels()`,
-  `ipf_trace()`, `ipf_gif()`; gifski/ragg would go in Suggests).
+- [X] Moved the `ipf_*()` helpers into the package (`R/ipf-plot.R`, 2026-12-05): `ipf_plot(steps,
+  step, mapping, ...)`, `ipf_gif(steps, file, mapping, ...)`, `ipf_panels()`, `ipf_trace()`, one
+  help page with a "Using your own data" section in Details. Default mapping is `product()` of all
+  variables; `...` goes to `geom_mosaic()`; default `fps = 8`. gifski and ragg in Suggests.
+  `ipf_steps()` on a data frame now keeps only the model's variables, as `loglm()` does.
+- [ ] Re-render `vignettes/fig/ipf-hec.gif` (`dev/make-ipf-gif.R`): it still shows Male/Female.
+- [ ] Maybe: `plot()` method for `ipf_steps` (= `ipf_trace()`); per-frame GIF delays (magick) so
+  pauses are one frame each, for much smaller files.
 - [ ] gganimate version: see `dev/ipf-animation.md` — (1) precompute layer data and animate plain
   geoms, (2) let `geom_mosaic()` take the IPF step from a data column (one mosaic per step),
   (3) the same mechanism giving `facet_wrap(~ step)` small multiples. Not started.

@@ -16,8 +16,9 @@
 #'   frame in case form, with one row per observation. In a data frame, the
 #'   counts are the column named on the left of `formula` (`Freq ~ Hair +
 #'   Eye`), otherwise a column `Freq` if there is one; without either, each
-#'   row counts once. All other columns are the table's variables, so select
-#'   the ones wanted first.
+#'   row counts once. As in [MASS::loglm()], the table has only the
+#'   variables in the model; other columns are summed over. Variable numbers
+#'   in `formula`, and `.`, refer to all the columns except the counts.
 #' @param formula The loglinear model, as for [MASS::loglm()]: variables by
 #'   name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`); `.` stands for
 #'   all the variables, as in [stats::glm()]: `~ .` is mutual independence
@@ -83,7 +84,8 @@
 #'   labs(subtitle = "After step 1: Hair x Eye balanced") +
 #'   theme_mosaic()
 ipf_steps <- function(table, formula, eps = 0.1, iter = 20L) {
-  if (is.data.frame(table)) {
+  from_data <- is.data.frame(table)
+  if (from_data) {
     table <- ipf_table(table, formula)
   }
   table <- as.table(table)
@@ -100,6 +102,15 @@ ipf_steps <- function(table, formula, eps = 0.1, iter = 20L) {
   if (length(unknown)) {
     stop("Variable(s) not in the table: ", paste(unknown, collapse = ", "),
          call. = FALSE)
+  }
+  if (from_data && length(margins)) {
+    # as loglm(formula, data): a data frame gives a table of the model's
+    # variables only, summed over the other columns
+    keep <- varnames[varnames %in% unlist(margins)]
+    if (length(keep) < length(varnames)) {
+      table <- margin.table(table, keep)
+      varnames <- keep
+    }
   }
   margin_labels <- vapply(margins, paste, character(1), collapse = ":")
 

@@ -6,14 +6,11 @@
 #   2. Mutual independence: ~ Hair + Eye + Sex, margins {Hair, Eye, Sex}.
 #      Closed-form fit, so IPF converges exactly in the first cycle (3 steps).
 #
-# The animation helpers (ipf_gif(), ipf_plot(), ...) are still prototypes in dev/.
-# Needs gifski and ragg. Run from anywhere inside the project.
+# Uses ipf_steps() and ipf_gif() from the package; needs gifski.
+# Run from anywhere inside the project.
 
 library(ggmosaic2)
 library(here)
-
-source(here("dev", "ipf.R"))
-source(here("dev", "ipf-animate.R"))
 
 # Short Sex labels, as in the vignette, so they fit in the narrow columns
 HEC <- HairEyeColor
@@ -26,7 +23,7 @@ models <- list(
 )
 
 # Same frame size and resolution as the vignette GIF (dev/make-ipf-gif.R).
-# fps = 8 instead of the default 12 cuts the frames by a third; `res` also
+# fps = 8 (the default) has a third fewer frames than 12; `res` also
 # shrinks the file.
 fps <- 8
 gifs <- character()
@@ -35,14 +32,14 @@ for (nm in names(models)) {
   print(steps$steps)
 
   file <- here("examples", paste0("HEC-ipf-", nm, ".gif"))
-  ipf_gif(steps, mapping, file, fps = fps,
+  ipf_gif(steps, file, mapping, fps = fps,
           width = 6.5, height = 5.5, res = 80, jitter_size = 1)
   cat(basename(file), ":",
-      nrow(ipf_schedule(steps, fps = fps)), "frames,",
+      nrow(ggmosaic2:::ipf_schedule(steps, fps = fps)), "frames,",
       round(file.size(file) / 1e6, 2), "MB\n")
   gifs[nm] <- file
 }
 
-# Static check of the steps for one model:
-# ipf_panels(ipf_steps(HEC, models$no3way), mapping)
+# Static views of the steps for one model:
+# ipf_panels(ipf_steps(HEC, models$no3way), mapping = mapping)
 # ipf_trace(ipf_steps(HEC, models$no3way))
