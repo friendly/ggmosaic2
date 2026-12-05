@@ -37,6 +37,7 @@ export(theme_mosaic)
 export(vbar)
 export(vspine)
 import(ggplot2)
+importFrom(MASS,loglm)
 importFrom(dplyr,
   all_of,
   distinct,

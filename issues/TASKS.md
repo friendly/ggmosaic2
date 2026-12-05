@@ -152,6 +152,23 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   seconds: `pause`, `move`, `fps`), `ipf_panels()`, `ipf_trace()`. Animation stops step-by-step
   once a cycle lowers G² by < 1% (`ipf_visible_cycles()`), then glides to the converged fit.
 
+### Pre-release review (2026-12-04)
+
+- [X] `ipf_steps()`: X2 was `NaN` once a zero observed margin was fitted (0/0 in cells fitted as
+  0); now summed over cells with a positive fit. Test added in `tests/ipf.R`. (`loglm()`'s own
+  `pearson` is `NaN` in that case.)
+- [X] MASS moved from Suggests to Imports (`importFrom(MASS, loglm)` via `ipf_steps()`), so
+  `tests/ipf.R` and `tests/expected-area.R` can call `MASS::loglm()` without a guard.
+- [ ] `jitter_colour = "fill"` default makes points nearly invisible in cells with residual ≈ 0;
+  every example overrides it with `"black"`. Decide on a new default.
+- [ ] `ipf_steps()` inputs: `~ 0` gives the `expected =` error message; `Freq ~ ...` fails on
+  the response; frequency data frames are not accepted (could use `xtabs()`, as
+  `expected_from_table()` does).
+- [ ] `expected_from_table()` fallback regex strips `x__` before `x__fill__` (direct
+  `prodcalc()` calls with old-style names only).
+- [ ] Document that `jitter = TRUE` rounds point counts per cell for non-integer weights.
+- [ ] Release: version number, DESCRIPTION `Date`, NEWS heading.
+
 ### Next
 
 - [ ] Decide which `ipf_*()` helpers to move into the package (`ipf_plot()`, `ipf_panels()`,

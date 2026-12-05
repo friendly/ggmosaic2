@@ -50,3 +50,17 @@ d <- layer_data(ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
                   geom_mosaic(expected = s$fits[[2]], area = "expected"))
 stopifnot(isTRUE(all.equal(sum(d$.expected), sum(HairEyeColor))),
           isTRUE(all.equal(sort(d$.expected), sort(as.vector(s$fits[[2]])))))
+
+# a zero margin: cells fitted as 0 add nothing to X2 (no 0/0), and the fit
+# still matches loglm(). (loglm()'s own Pearson statistic is NaN here, so
+# compare with X2 summed over the cells it fits as nonzero.)
+tz <- HairEyeColor; tz["Red", , ] <- 0
+sz <- ipf_steps(tz, ~ Hair * Eye + Sex)
+refz <- MASS::loglm(~ Hair * Eye + Sex, tz, fitted = TRUE)
+fz <- fitted(refz)
+stopifnot(
+  all(is.finite(sz$steps$X2)), all(is.finite(sz$steps$G2)),
+  max(abs(sz$fits[[length(sz$fits)]] - fz)) < 1e-8,
+  abs(sz$steps$X2[nrow(sz$steps)] - sum(((tz - fz)^2 / fz)[fz > 0])) < 1e-8,
+  abs(sz$steps$G2[nrow(sz$steps)] - refz$lrt) < 1e-8
+)

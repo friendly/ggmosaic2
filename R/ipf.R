@@ -50,6 +50,7 @@
 #'   \doi{10.1080/00031305.1995.10476134}
 #'
 #' @seealso [stats::loglin()], [MASS::loglm()], [geom_mosaic()]
+#' @importFrom MASS loglm
 #' @export
 #' @examples
 #' # No three-way interaction: no closed form, so IPF iterates
@@ -160,9 +161,12 @@ ipf_margins <- function(formula, varnames) {
 
 # Goodness of fit of `fit` to `table`
 ipf_fit_stats <- function(table, fit) {
+  # Cells with fit 0 (from a zero observed margin) also have table 0: they
+  # add nothing to either statistic, and would give 0/0 in X2.
   pos <- table > 0 & fit > 0
+  fitted <- fit > 0
   c(G2 = 2 * sum(table[pos] * log(table[pos] / fit[pos])),
-    X2 = sum((table - fit)^2 / fit))
+    X2 = sum((table[fitted] - fit[fitted])^2 / fit[fitted]))
 }
 
 # Cycles worth animating: the leading cycles in which G2 falls by at least

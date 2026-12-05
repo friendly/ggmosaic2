@@ -45,6 +45,7 @@ Depends:
     ggplot2 (>= 4.0.0),
     R (>= 4.1.0)
 Imports:
+    MASS,
     productplots,
     dplyr,
     plotly (>= 4.9.3),
@@ -57,7 +58,6 @@ Imports:
 Suggests:
     gridExtra,
     knitr,
-    MASS,
     rmarkdown,
     shiny (>= 1.1.0),
     patchwork,
