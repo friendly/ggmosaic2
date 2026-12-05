@@ -218,3 +218,22 @@ if (requireNamespace("gifski", quietly = TRUE)) {
   stopifnot(identical(out, gif), file.exists(gif), file.size(gif) > 0)
   unlink(gif)
 }
+
+# plot(): draws the view chosen by `type` and returns it invisibly
+pdf(NULL)
+pm <- plot(s)
+pm1 <- plot(s, step = 1)
+pt <- plot(s, type = "trace")
+pv <- withVisible(plot(s))
+dev.off()
+stopifnot(
+  inherits(pm, "ggplot"), inherits(pt, "ggplot"), !pv$visible,
+  grepl("^Step 15", ggplot_build(pm)$plot$labels$subtitle),
+  grepl("^Step 1,", ggplot_build(pm1)$plot$labels$subtitle),
+  nrow(ggplot_build(pt)$data[[2]]) == nrow(s$steps)
+)
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  pdf(NULL); pp <- plot(s, type = "panels"); dev.off()
+  stopifnot(inherits(pp, "patchwork"))
+}
+err(plot(s, type = "gif"), "should be one of")

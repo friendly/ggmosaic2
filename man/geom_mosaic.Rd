@@ -21,7 +21,7 @@ geom_mosaic(
   area = c("observed", "expected"),
   jitter = FALSE,
   jitter_shape = "first",
-  jitter_colour = "fill",
+  jitter_colour = "black",
   jitter_size = 1.5,
   jitter_alpha = 1,
   seed = NA,
@@ -198,8 +198,9 @@ For other shapes, or a legend, map \code{shape} in
 \code{\link{geom_mosaic_jitter}} and use \code{scale_shape_manual()}.}
 
 \item{jitter_colour, jitter_color}{Point color: either spelling works.
-\code{"fill"} (the default) uses each cell's fill color, drawn opaque;
-otherwise a single color.}
+A single color, \code{"black"} by default, or \code{"fill"} for each
+cell's fill color, drawn opaque. Points of the fill color are hard to see
+in cells shaded near white (residuals near 0).}
 
 \item{jitter_size}{Point size, default 1.5 (as in
 \code{ggplot2::geom_point()}). Reduce it for large tables or small cells.}

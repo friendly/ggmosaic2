@@ -14,6 +14,8 @@
 #' * `ipf_panels()` draws several steps side by side, a static version of the
 #'   animation for print.
 #' * `ipf_trace()` plots G² against the step, the "energy" of the fit.
+#' * `plot()` on the result of [ipf_steps()] draws any of the static views,
+#'   chosen by `type`: by default the converged fit, as `ipf_plot()` does.
 #'
 #' @param steps The result of [ipf_steps()].
 #' @param step The step to draw: 0 is the start (all cells equal), and the
@@ -27,10 +29,9 @@
 #'   mapping that leaves out some variables shows the fit summed over them.
 #' @param ... Other arguments to [geom_mosaic()], for example
 #'   `jitter_color`, `jitter_size`, `jitter_alpha`, `jitter_shape`, `offset`
-#'   or `jitter = FALSE`. Defaults differ from `geom_mosaic()` in two ways:
-#'   `jitter = TRUE` and `jitter_color = "black"` (with residual shading,
-#'   points of the tile color vanish in cells that fit well). `expected` and
-#'   `area` are set by these functions.
+#'   or `jitter = FALSE`. Unlike in `geom_mosaic()`, `jitter = TRUE` and
+#'   `jitter_size = 1.2` by default. `expected` and `area` are set by these
+#'   functions.
 #' @param limits,breaks Limits and breaks of the residual fill scale (see
 #'   [scale_fill_residual()]). They are fixed, so that a color means the
 #'   same residual in every step; residuals beyond the limits get the end
@@ -96,7 +97,8 @@
 #'   first: they are quick, and show which steps the animation will include.
 #'
 #' @return `ipf_plot()` and `ipf_trace()` return a ggplot; `ipf_panels()` a
-#'   patchwork; `ipf_gif()` the file name, invisibly.
+#'   patchwork; `ipf_gif()` the file name, invisibly. `plot()` draws its
+#'   view and returns it invisibly.
 #'
 #' @references Friendly, M. (1995). Conceptual and visual models for
 #'   categorical data. *The American Statistician*, 49(2), 153–160.
@@ -118,6 +120,11 @@
 #'
 #' # G2 by step
 #' ipf_trace(steps)
+#'
+#' # The same views with plot()
+#' plot(steps)                       # the converged fit
+#' plot(steps, step = 1)             # a step
+#' plot(steps, type = "trace")
 #'
 #' \donttest{
 #' if (requireNamespace("patchwork", quietly = TRUE)) {
@@ -246,6 +253,25 @@ ipf_trace <- function(steps, tol = 0.01, base_size = 12) {
     theme_minimal(base_size = base_size)
 }
 
+#' @rdname ipf_plot
+#' @param x The result of [ipf_steps()].
+#' @param type Which view `plot()` draws: `"mosaic"` (the default) a single
+#'   step with `ipf_plot()`, `"panels"` several steps with `ipf_panels()`,
+#'   or `"trace"` G² by step with `ipf_trace()`. Other arguments in `...`,
+#'   such as `step`, `at` or `mapping`, go to that function. For an
+#'   animation, use `ipf_gif()`.
+#' @export
+plot.ipf_steps <- function(x, type = c("mosaic", "panels", "trace"), ...) {
+  type <- match.arg(type)
+  p <- switch(type,
+    mosaic = ipf_plot(x, ...),
+    panels = ipf_panels(x, ...),
+    trace  = ipf_trace(x, ...)
+  )
+  print(p)
+  invisible(p)
+}
+
 # ---- internal helpers ---------------------------------------------------
 
 ipf_check_steps <- function(steps) {
@@ -345,7 +371,7 @@ ipf_frame <- function(steps, mapping, from = 0, to = from, t = 0, ...,
   fit <- ipf_fit_between(steps, from, to, t)
   layer_args <- utils::modifyList(
     list(expected = fit, area = "expected", jitter = TRUE,
-         jitter_colour = "black", jitter_size = 1.2, seed = seed),
+         jitter_size = 1.2, seed = seed),
     dots
   )
   if (is.null(title)) title <- ipf_title(steps)

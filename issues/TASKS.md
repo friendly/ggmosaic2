@@ -161,9 +161,8 @@ Version bumped to 0.5.1.9100, then released as 0.6.0 (2026-12-05). All merged to
   `pearson` is `NaN` in that case.)
 - [X] MASS moved from Suggests to Imports (`importFrom(MASS, loglm)` via `ipf_steps()`), so
   `tests/ipf.R` and `tests/expected-area.R` can call `MASS::loglm()` without a guard.
-- [ ] `jitter_color = "fill"` default makes points nearly invisible in cells with residual ≈ 0;
-  every example overrides it with `"black"` (the `ipf_*()` functions default to `"black"`).
-  Decide on a new default for `geom_mosaic()`.
+- [X] `jitter_color = "fill"` default made points nearly invisible in cells with residual ≈ 0;
+  the default is now `"black"` (2026-12-05).
 - [X] `ipf_steps()` inputs: data frames in frequency form (counts from the formula's response,
   else `Freq`) or case form (`ipf_table()`, via `xtabs()`); a formula response is otherwise
   ignored; bad variable numbers give an error naming `formula` and suggesting `list()`
@@ -204,8 +203,10 @@ Version bumped to 0.5.1.9100, then released as 0.6.0 (2026-12-05). All merged to
 - [X] Re-rendered `vignettes/fig/ipf-hec.gif` with `M`/`F` labels at `fps = 8` (1.5 MB).
 - [X] `examples/HEC-animation.R`: GIFs for `~ (Hair + Eye + Sex)^2` and mutual independence
   (`examples/*.gif` git-ignored).
-- [ ] Maybe: `plot()` method for `ipf_steps` (= `ipf_trace()`); per-frame GIF delays (magick) so
-  pauses are one frame each, for much smaller files.
+- [X] `plot()` method for `ipf_steps`: `type = c("mosaic", "panels", "trace")`, default the
+  converged fit; `...` goes to `ipf_plot()`/`ipf_panels()`/`ipf_trace()` (2026-12-05).
+- [X] `geom_mosaic()` default `jitter_color` changed from `"fill"` to `"black"` (2026-12-05).
+- [ ] Maybe: per-frame GIF delays (magick) so pauses are one frame each, for much smaller files.
 - [ ] gganimate version: see `dev/ipf-animation.md` — (1) precompute layer data and animate plain
   geoms, (2) let `geom_mosaic()` take the IPF step from a data column (one mosaic per step),
   (3) the same mechanism giving `facet_wrap(~ step)` small multiples. Not started.

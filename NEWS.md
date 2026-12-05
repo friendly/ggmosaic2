@@ -10,7 +10,7 @@
   computation as the tiles, so points and tiles always agree. In an expected-area mosaic this
   is the "pressure" display of Friendly (1995): crowded cells hold more observations than the
   model expects. Points get a different shape for each category of the first `product()`
-  variable (`jitter_shape = "first"`), colored by their cell's fill (`jitter_color = "fill"`);
+  variable (`jitter_shape = "first"`), in black (`jitter_color`; `"fill"` uses the cell's fill);
   see also `jitter_size` (default 1.5), `jitter_alpha` (default 1) and `seed`. The point color
   can be given as `jitter_color` or `jitter_colour`.
 
@@ -23,7 +23,9 @@
 * New `ipf_plot()`, `ipf_gif()`, `ipf_panels()` and `ipf_trace()` draw the result of
   `ipf_steps()`: one step as an expected-area mosaic with jittered observations, an animated GIF
   of the fit developing (needs gifski), selected steps side by side (needs patchwork), and G²
-  by step. Their help page describes how to use them with your own data.
+  by step. `plot()` on the result of `ipf_steps()` draws the same static views, chosen by
+  `type = c("mosaic", "panels", "trace")`. The help page describes how to use them with your
+  own data.
 
 * New vignette, "Visualizing loglinear models: the pressure model", on expected-area mosaics with
   jittered observations (Friendly, 1995), including an animation of iterative proportional

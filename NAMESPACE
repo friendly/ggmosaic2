@@ -2,6 +2,7 @@
 
 S3method(ggplot_add,LayerMosaic)
 S3method(ggplot_add,ggmosaic_settings)
+S3method(plot,ipf_steps)
 S3method(print,ipf_steps)
 S3method(scale_type,productlist)
 S3method(to_basic,GeomMosaic)

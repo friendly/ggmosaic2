@@ -5,6 +5,7 @@
 \alias{ipf_gif}
 \alias{ipf_panels}
 \alias{ipf_trace}
+\alias{plot.ipf_steps}
 \title{Draw and animate the steps of iterative proportional fitting}
 \usage{
 ipf_plot(
@@ -38,6 +39,8 @@ ipf_gif(
 ipf_panels(steps, at = NULL, mapping = NULL, ..., ncol = 3, base_size = 9)
 
 ipf_trace(steps, tol = 0.01, base_size = 12)
+
+\method{plot}{ipf_steps}(x, type = c("mosaic", "panels", "trace"), ...)
 }
 \arguments{
 \item{steps}{The result of \code{\link[=ipf_steps]{ipf_steps()}}.}
@@ -55,10 +58,9 @@ mapping that leaves out some variables shows the fit summed over them.}
 
 \item{...}{Other arguments to \code{\link[=geom_mosaic]{geom_mosaic()}}, for example
 \code{jitter_color}, \code{jitter_size}, \code{jitter_alpha}, \code{jitter_shape}, \code{offset}
-or \code{jitter = FALSE}. Defaults differ from \code{geom_mosaic()} in two ways:
-\code{jitter = TRUE} and \code{jitter_color = "black"} (with residual shading,
-points of the tile color vanish in cells that fit well). \code{expected} and
-\code{area} are set by these functions.}
+or \code{jitter = FALSE}. Unlike in \code{geom_mosaic()}, \code{jitter = TRUE} and
+\code{jitter_size = 1.2} by default. \code{expected} and \code{area} are set by these
+functions.}
 
 \item{limits, breaks}{Limits and breaks of the residual fill scale (see
 \code{\link[=scale_fill_residual]{scale_fill_residual()}}). They are fixed, so that a color means the
@@ -96,10 +98,19 @@ per inch.}
 first cycle, and the converged fit.}
 
 \item{ncol}{Number of columns of panels.}
+
+\item{x}{The result of \code{\link[=ipf_steps]{ipf_steps()}}.}
+
+\item{type}{Which view \code{plot()} draws: \code{"mosaic"} (the default) a single
+step with \code{ipf_plot()}, \code{"panels"} several steps with \code{ipf_panels()},
+or \code{"trace"} G² by step with \code{ipf_trace()}. Other arguments in \code{...},
+such as \code{step}, \code{at} or \code{mapping}, go to that function. For an
+animation, use \code{ipf_gif()}.}
 }
 \value{
 \code{ipf_plot()} and \code{ipf_trace()} return a ggplot; \code{ipf_panels()} a
-patchwork; \code{ipf_gif()} the file name, invisibly.
+patchwork; \code{ipf_gif()} the file name, invisibly. \code{plot()} draws its
+view and returns it invisibly.
 }
 \description{
 These functions draw the result of \code{\link[=ipf_steps]{ipf_steps()}} as expected-area mosaics:
@@ -118,6 +129,8 @@ between them, then one glide to the converged fit.
 \item \code{ipf_panels()} draws several steps side by side, a static version of the
 animation for print.
 \item \code{ipf_trace()} plots G² against the step, the "energy" of the fit.
+\item \code{plot()} on the result of \code{\link[=ipf_steps]{ipf_steps()}} draws any of the static views,
+chosen by \code{type}: by default the converged fit, as \code{ipf_plot()} does.
 }
 \subsection{Using your own data}{
 
@@ -186,6 +199,11 @@ ipf_plot(steps, step = 1, mapping = aes(x = product(Hair, Eye)),
 
 # G2 by step
 ipf_trace(steps)
+
+# The same views with plot()
+plot(steps)                       # the converged fit
+plot(steps, step = 1)             # a step
+plot(steps, type = "trace")
 
 \donttest{
 if (requireNamespace("patchwork", quietly = TRUE)) {

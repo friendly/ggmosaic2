@@ -290,3 +290,11 @@ ipf_pts <- withCallingHandlers(
   point_grobs(ipf_plot(ipf_steps(HairEyeColor, ~ Hair + Eye + Sex), jitter_color = "red")),
   warning = function(w) stop("unexpected warning: ", conditionMessage(w)))
 stopifnot(is_red(ipf_pts[[1]]$gp$col))
+
+# the default point color is black; "fill" gives each cell's fill color
+pts_default <- point_grobs(ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", jitter = TRUE, seed = 1))
+stopifnot(all(grDevices::col2rgb(pts_default[[1]]$gp$col) == 0))
+pts_fill <- point_grobs(ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", jitter = TRUE, jitter_color = "fill", seed = 1))
+stopifnot(length(unique(pts_fill[[1]]$gp$col)) > 1)
