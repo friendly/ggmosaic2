@@ -3,11 +3,38 @@
 ``` r
 
 library(ggmosaic2)
-hec <- as.data.frame(HairEyeColor)
+# Short Sex labels, so they fit in the narrow columns of three-way mosaics
+HEC <- HairEyeColor
+dimnames(HEC)$Sex <- c("M", "F")
+hec <- as.data.frame(HEC)
 theme_set(theme_mosaic(base_size = 12))
 ```
 
-## The idea: pressure and energy
+## Physical analogs of statistical methods
+
+Visual understanding of data depends on an appropriate visual scheme for
+mapping numbers into things you can see in a graph or diagram: length in
+a bar chart, 2D position in a scatterplot, etc. For quanitative data,
+there are also **physical** analogs that can be used to provide some
+intuition about a *model*. For example, least-squares estimation. in
+finding the mean, regression, principal components analysis and network
+diagrams can all be understood as physical system of objects connected
+to the model prediction by springs, as implemented in
+[`ggsprings`](https://friendly.github.io/ggsprings/).
+
+The conceptual idea here was: *Just connect your observations to what
+you want to estimate with springs, and bingo!, let the springs give the
+answer.* This is nice and also provides a framework for animating a
+statistical method, so you can actually see how it works. This was
+doubly nice, because if you replaced the springs, with a natural tenson,
+by strings that had only to obey the laws of gravity, you also got the
+main examples of $`L_1`$ estimation using a [least absolute
+deviation](https://friendly.github.io/ggsprings/articles/least-absolute-deviations.html)
+criterion, rather than least square. Hey– what about categorical data,
+which consists only of a table of frequencies of observations
+cross-classified by several factors?
+
+## The cartegorical idea: pressure and energy
 
 Friendly (1995, 1998), following Sall (1991), gives categorical data a
 physical model. Take the 71 people with red hair in `HairEyeColor` and
@@ -184,17 +211,19 @@ show_grid(plots, 2, 2)
 
 ![](pressure-model_files/figure-html/point-options-1.png)
 
-`seed` fixes the point positions. Without it, a seed is chosen when the
-layer is created, so the points stay put when the plot is redrawn or
-resized, but differ between two calls of
-[`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md).
+`seed` fixes the point positions. Without it, a seed is taken from the
+current random-number state when the layer is created, without drawing
+from it. The points stay put when the plot is redrawn or resized, and
+follow [`set.seed()`](https://rdrr.io/r/base/Random.html). Two calls of
+[`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
+give the same points unless random numbers are drawn between them.
 
 ## Three-way tables: which model?
 
 In `product(Sex, Hair, Eye)`, Eye gives the columns, Hair the rows, and
-Sex the innermost split, so the symbols now distinguish Male and Female.
-The areas show what each model predicts; compare how crowded the cells
-are.
+Sex the innermost split, so the symbols now distinguish males (M) and
+females (F). The areas show what each model predicts; compare how
+crowded the cells are.
 
 ``` r
 
@@ -246,7 +275,7 @@ step:
 
 ``` r
 
-steps <- ipf_steps(HairEyeColor, ~ (Hair + Eye + Sex)^2)
+steps <- ipf_steps(HEC, ~ (Hair + Eye + Sex)^2)
 steps
 #> IPF for margins {Hair:Eye, Hair:Sex, Eye:Sex}: 5 cycles, converged
 #>  step cycle   margin      G2      X2 deviation
@@ -359,7 +388,8 @@ ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
 
 The frames can be written with
 [`ragg::agg_png()`](https://ragg.r-lib.org/reference/agg_png.html) and
-combined with `gifski::gifski()`.
+combined with
+[`gifski::gifski()`](https://rdrr.io/pkg/gifski/man/gifski.html).
 
 ## The two-layer form: mapped point aesthetics, legends, labels
 

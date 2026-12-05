@@ -66,10 +66,38 @@ Friendly</h4>
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://friendly.github.io/ggmosaic2/">ggmosaic2</a></span><span class="op">)</span></span>
-<span><span class="va">hec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">HairEyeColor</span><span class="op">)</span></span>
+<span><span class="co"># Short Sex labels, so they fit in the narrow columns of three-way mosaics</span></span>
+<span><span class="va">HEC</span> <span class="op">&lt;-</span> <span class="va">HairEyeColor</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">HEC</span><span class="op">)</span><span class="op">$</span><span class="va">Sex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"M"</span>, <span class="st">"F"</span><span class="op">)</span></span>
+<span><span class="va">hec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">HEC</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="the-idea-pressure-and-energy">The idea: pressure and energy<a class="anchor" aria-label="anchor" href="#the-idea-pressure-and-energy"></a>
+<h2 id="physical-analogs-of-statistical-methods">Physical analogs of statistical methods<a class="anchor" aria-label="anchor" href="#physical-analogs-of-statistical-methods"></a>
+</h2>
+<p>Visual understanding of data depends on an appropriate visual scheme
+for mapping numbers into things you can see in a graph or diagram:
+length in a bar chart, 2D position in a scatterplot, etc. For
+quanitative data, there are also <strong>physical</strong> analogs that
+can be used to provide some intuition about a <em>model</em>. For
+example, least-squares estimation. in finding the mean, regression,
+principal components analysis and network diagrams can all be understood
+as physical system of objects connected to the model prediction by
+springs, as implemented in <a href="https://friendly.github.io/ggsprings/" class="external-link"><code>ggsprings</code></a>.</p>
+<p>The conceptual idea here was: <em>Just connect your observations to
+what you want to estimate with springs, and bingo!, let the springs give
+the answer.</em> This is nice and also provides a framework for
+animating a statistical method, so you can actually see how it works.
+This was doubly nice, because if you replaced the springs, with a
+natural tenson, by strings that had only to obey the laws of gravity,
+you also got the main examples of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>1</mn></msub><annotation encoding="application/x-tex">L_1</annotation></semantics></math>
+estimation using a <a href="https://friendly.github.io/ggsprings/articles/least-absolute-deviations.html" class="external-link">least
+absolute deviation</a> criterion, rather than least square. Hey– what
+about categorical data, which consists only of a table of frequencies of
+observations cross-classified by several factors?</p>
+</div>
+<div class="section level2">
+<h2 id="the-cartegorical-idea-pressure-and-energy">The cartegorical idea: pressure and energy<a class="anchor" aria-label="anchor" href="#the-cartegorical-idea-pressure-and-energy"></a>
 </h2>
 <p>Friendly <span class="citation">(1995, 1998)</span>, following <span class="citation">Sall (1991)</span>, gives categorical data a physical
 model. Take the 71 people with red hair in <code>HairEyeColor</code> and
@@ -227,17 +255,19 @@ outlines, unless they are residual outlines), while the points use
 <span><span class="fu">show_grid</span><span class="op">(</span><span class="va">plots</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="pressure-model_files/figure-html/point-options-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 <p><code>seed</code> fixes the point positions. Without it, a seed is
-chosen when the layer is created, so the points stay put when the plot
-is redrawn or resized, but differ between two calls of
-<code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code>.</p>
+taken from the current random-number state when the layer is created,
+without drawing from it. The points stay put when the plot is redrawn or
+resized, and follow <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>. Two calls of
+<code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code> give the same points unless random numbers
+are drawn between them.</p>
 </div>
 <div class="section level2">
 <h2 id="three-way-tables-which-model">Three-way tables: which model?<a class="anchor" aria-label="anchor" href="#three-way-tables-which-model"></a>
 </h2>
 <p>In <code>product(Sex, Hair, Eye)</code>, Eye gives the columns, Hair
 the rows, and Sex the innermost split, so the symbols now distinguish
-Male and Female. The areas show what each model predicts; compare how
-crowded the cells are.</p>
+males (M) and females (F). The areas show what each model predicts;
+compare how crowded the cells are.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Mutual: ~ Hair + Eye + Sex"</span> <span class="op">=</span> <span class="st">"independence"</span>,</span>
@@ -280,7 +310,7 @@ the forced partitions, falls at every step.</p>
 <p><code><a href="../reference/ipf_steps.html">ipf_steps()</a></code> runs IPF one margin at a time and keeps the
 fitted table after each step:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipf_steps.html">ipf_steps</a></span><span class="op">(</span><span class="va">HairEyeColor</span>, <span class="op">~</span> <span class="op">(</span><span class="va">Hair</span> <span class="op">+</span> <span class="va">Eye</span> <span class="op">+</span> <span class="va">Sex</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipf_steps.html">ipf_steps</a></span><span class="op">(</span><span class="va">HEC</span>, <span class="op">~</span> <span class="op">(</span><span class="va">Hair</span> <span class="op">+</span> <span class="va">Eye</span> <span class="op">+</span> <span class="va">Sex</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">steps</span></span>
 <span><span class="co">#&gt; IPF for margins {Hair:Eye, Hair:Sex, Eye:Sex}: 5 cycles, converged</span></span>
 <span><span class="co">#&gt;  step cycle   margin      G2      X2 deviation</span></span>
@@ -383,7 +413,7 @@ way between steps <code>a</code> and <code>b</code>:</p>
 <span>              jitter_colour <span class="op">=</span> <span class="st">"black"</span>, seed <span class="op">=</span> <span class="fl">1995</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The frames can be written with <code><a href="https://ragg.r-lib.org/reference/agg_png.html" class="external-link">ragg::agg_png()</a></code> and
-combined with <code>gifski::gifski()</code>.</p>
+combined with <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code>.</p>
 </div>
 </div>
 <div class="section level2">

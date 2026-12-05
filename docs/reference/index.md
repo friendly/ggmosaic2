@@ -49,6 +49,11 @@ Fitting the models behind residual/expected-value shading
   : Fit Poisson GLM and calculate Pearson residuals
 - [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md)
   : Iterative proportional fitting, step by step
+- [`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+  [`ipf_gif()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+  [`ipf_panels()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+  [`ipf_trace()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+  : Draw and animate the steps of iterative proportional fitting
 - [`build_model_formula()`](https://friendly.github.io/ggmosaic2/reference/build_model_formula.md)
   : Build model formula from user specification
 - [`shortcut_to_formula()`](https://friendly.github.io/ggmosaic2/reference/shortcut_to_formula.md)

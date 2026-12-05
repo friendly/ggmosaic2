@@ -29,8 +29,10 @@ ipf_steps(table, formula, eps = 0.1, iter = 20L)
   with one row per observation. In a data frame, the counts are the
   column named on the left of `formula` (`Freq ~ Hair + Eye`), otherwise
   a column `Freq` if there is one; without either, each row counts once.
-  All other columns are the table's variables, so select the ones wanted
-  first.
+  As in [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html), the
+  table has only the variables in the model; other columns are summed
+  over. Variable numbers in `formula`, and `.`, refer to all the columns
+  except the counts.
 
 - formula:
 

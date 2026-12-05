@@ -33,7 +33,21 @@
   a table or a data frame in frequency or case form; the model is a
   `loglm()`-style formula or a
   [`loglin()`](https://rdrr.io/r/stats/loglin.html)-style list of
-  margins.
+  margins. As in `loglm()`, a data frame gives a table of the model’s
+  variables only.
+
+- New
+  [`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
+  [`ipf_gif()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
+  [`ipf_panels()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+  and
+  [`ipf_trace()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+  draw the result of
+  [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md):
+  one step as an expected-area mosaic with jittered observations, an
+  animated GIF of the fit developing (needs gifski), selected steps side
+  by side (needs patchwork), and G² by step. Their help page describes
+  how to use them with your own data.
 
 - New vignette, “Visualizing loglinear models: the pressure model”, on
   expected-area mosaics with jittered observations (Friendly, 1995),
