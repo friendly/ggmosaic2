@@ -263,3 +263,17 @@ no_dim <- tryCatch(
   warning = function(w) conditionMessage(w)
 )
 stopifnot(is.character(no_dim), grepl("no dimension for 'Eye'", no_dim))
+
+# non-integer weights: both point layers round each cell's count, so they
+# draw the same number of points
+frac <- as.data.frame(HairEyeColor)
+frac$Freq <- frac$Freq / 3
+p_frac <- ggplot(frac, aes(x = product(Hair, Eye), weight = Freq))
+cells <- layer_data(p_frac + geom_mosaic())
+cells <- cells[cells$level == max(cells$level), ]
+pts <- layer_data(p_frac + geom_mosaic_jitter(seed = 1))
+stopifnot(
+  any(cells$.n != round(cells$.n)),               # some counts are fractional
+  nrow(pts) == sum(round(cells$.n)),
+  nrow(pts) != sum(floor(cells$.n))               # i.e. not truncated
+)

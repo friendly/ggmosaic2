@@ -4,9 +4,14 @@
 #' @export
 #'
 #' @description
-#' A mosaic plat with jittered dots
+#' A mosaic plot with jittered dots: one point for each observation,
+#' scattered uniformly within its cell.
 #'
 #' @details
+#' With non-integer weights, each cell's count is rounded to the nearest whole
+#' number of points (as in `geom_mosaic(jitter = TRUE)`), so the total number
+#' of points can differ slightly from the sum of the weights.
+#'
 #' Variables mapped only to `fill`, `alpha`, `colour`, or `shape` remain
 #' available to the mosaic calculation and point aesthetics, but are not shown
 #' on automatic product axes. Position axes label only variables explicitly

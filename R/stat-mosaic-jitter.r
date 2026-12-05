@@ -208,15 +208,18 @@ StatMosaicJitter <- ggplot2::ggproto(
       seed <- sample.int(.Machine$integer.max, 1L)
     }
 
-    points <- subset(sub, sub$.n>=1)
+    # One point per observation. Non-integer counts (from non-integer
+    # weights) are rounded to the nearest whole number of points, as in
+    # geom_mosaic(jitter = TRUE); runif() alone would truncate them.
+    points <- subset(sub, round(sub$.n) >= 1)
     points <- tidyr::nest(points, data = -label)
     points <- with_seed_null(seed,
       dplyr::mutate(
         points,
         coords = purrr::map(data, .f = function(d) {
           data.frame(
-            x = runif(d$.n, min = 0, max = 1),
-            y = runif(d$.n, min = 0, max = 1),
+            x = runif(round(d$.n), min = 0, max = 1),
+            y = runif(round(d$.n), min = 0, max = 1),
             dplyr::select(d, -x, -y)
           )
         })

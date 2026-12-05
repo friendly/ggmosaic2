@@ -168,7 +168,12 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
 - [X] Prefix regex stripped `x__` before `x__fill__` (`x__fill__Hair` -> `fill__Hair`), in both
   `expected_from_table()` and the old-style path of `build_model_formula()` (direct `prodcalc()`
   calls only). Now one helper, `strip_mosaic_prefix()`, longest prefixes first; tested.
-- [ ] Document that `jitter = TRUE` rounds point counts per cell for non-integer weights.
+- [X] Document that `jitter = TRUE` rounds point counts per cell for non-integer weights
+  (`@param jitter` of `geom_mosaic()`).
+- [X] `geom_mosaic_jitter()` handled non-integer counts differently: `runif(d$.n)` truncated
+  (2.7 -> 2 points) and cells with `.n < 1` got none (`R/stat-mosaic-jitter.r`). It now rounds,
+  as `geom_mosaic(jitter = TRUE)` does; documented in its details. Test in
+  `tests/expected-area.R`.
 - [ ] Release: version number, DESCRIPTION `Date`, NEWS heading.
 
 ### Next

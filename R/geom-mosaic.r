@@ -93,7 +93,10 @@
 #'   more observations than expected (positive residuals), sparse cells fewer
 #'   (Friendly, 1995). Points and tiles come from the same computation, so they
 #'   always agree. For point aesthetics mapped to variables (with legends), use
-#'   \code{\link{geom_mosaic_jitter}} as a separate layer instead.
+#'   \code{\link{geom_mosaic_jitter}} as a separate layer instead. With
+#'   non-integer weights, each cell's count is rounded to the nearest whole
+#'   number of points, so the total number of points can differ slightly from
+#'   the sum of the weights.
 #' @param jitter_shape Point shapes. \code{"first"} (the default) gives a
 #'   different shape to each category of the first variable in
 #'   \code{product()}: first the filled square, circle, triangle and diamond
