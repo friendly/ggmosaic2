@@ -54,16 +54,16 @@ first variable gives the columns, the second the rows, and so on. A
 mapping that leaves out some variables shows the fit summed over them.}
 
 \item{...}{Other arguments to \code{\link[=geom_mosaic]{geom_mosaic()}}, for example
-\code{jitter_colour}, \code{jitter_size}, \code{jitter_alpha}, \code{jitter_shape}, \code{offset}
+\code{jitter_color}, \code{jitter_size}, \code{jitter_alpha}, \code{jitter_shape}, \code{offset}
 or \code{jitter = FALSE}. Defaults differ from \code{geom_mosaic()} in two ways:
-\code{jitter = TRUE} and \code{jitter_colour = "black"} (with residual shading,
-points of the tile colour vanish in cells that fit well). \code{expected} and
+\code{jitter = TRUE} and \code{jitter_color = "black"} (with residual shading,
+points of the tile color vanish in cells that fit well). \code{expected} and
 \code{area} are set by these functions.}
 
 \item{limits, breaks}{Limits and breaks of the residual fill scale (see
-\code{\link[=scale_fill_residual]{scale_fill_residual()}}). They are fixed, so that a colour means the
+\code{\link[=scale_fill_residual]{scale_fill_residual()}}). They are fixed, so that a color means the
 same residual in every step; residuals beyond the limits get the end
-colour.}
+color.}
 
 \item{seed}{Seed for the jittered points. It is the same for every step,
 so each observation keeps its relative place in its cell and the points

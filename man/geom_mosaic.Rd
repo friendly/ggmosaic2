@@ -25,6 +25,7 @@ geom_mosaic(
   jitter_size = 1.5,
   jitter_alpha = 1,
   seed = NA,
+  jitter_color = NULL,
   ...
 )
 
@@ -164,7 +165,7 @@ When specified, Pearson residuals are calculated and automatically mapped to fil
 for a diverging color scale. Positive residuals receive a solid dark blue
 outline and negative residuals a dashed dark red outline by default.
 Residuals within numerical tolerance of zero receive a solid black
-outline. Set \code{colour = NA} to remove the outlines from both the cells
+outline. Set \code{color = NA} to remove the outlines from both the cells
 and the residual legend. A fixed \code{fill} (e.g. \code{fill = "white"})
 keeps the outlines but replaces the residual shading, with no fill scale
 or legend.}
@@ -196,8 +197,9 @@ different shape to each category of the first variable in
 For other shapes, or a legend, map \code{shape} in
 \code{\link{geom_mosaic_jitter}} and use \code{scale_shape_manual()}.}
 
-\item{jitter_colour}{Point colour. \code{"fill"} (the default) uses each
-cell's fill colour, drawn opaque; otherwise a single colour.}
+\item{jitter_colour, jitter_color}{Point color: either spelling works.
+\code{"fill"} (the default) uses each cell's fill color, drawn opaque;
+otherwise a single color.}
 
 \item{jitter_size}{Point size, default 1.5 (as in
 \code{ggplot2::geom_point()}). Reduce it for large tables or small cells.}
@@ -252,16 +254,16 @@ Besides the mosaic variables (\code{x = product(...)}, \code{conds}) and \code{w
 set to a fixed value in the layer (e.g. \code{alpha = 0.3}) or, for \code{fill} and
 \code{alpha}, mapped to a variable (see Details).
 \describe{
-\item{\code{fill}}{Tile colour. Default \code{"grey55"}; with \code{expected} and no
+\item{\code{fill}}{Tile color. Default \code{"grey55"}; with \code{expected} and no
 mapping, the Pearson residuals (see \code{\link[=scale_fill_residual]{scale_fill_residual()}}).}
 \item{\code{alpha}}{Tile transparency, default \code{0.8}. It applies to the tile
-fill and, when \code{colour} is not set, to the outline, which is then drawn
-in the fill colour. It does not apply to residual outlines or to the
+fill and, when \code{color} is not set, to the outline, which is then drawn
+in the fill color. It does not apply to residual outlines or to the
 points of \code{jitter = TRUE} (use \code{jitter_alpha}).}
-\item{\code{colour}}{Tile outline. Default \code{NA}, which draws the outline in
-the tile's fill colour (with \code{alpha}), so it blends into the tile. With
+\item{\code{color}}{Tile outline. Default \code{NA}, which draws the outline in
+the tile's fill color (with \code{alpha}), so it blends into the tile. With
 \code{expected}, the default is dark blue (solid) for positive and dark red
-(dashed) for negative residuals, and setting \code{colour = NA} in the layer
+(dashed) for negative residuals, and setting \code{color = NA} in the layer
 removes these outlines (also from the residual legend).}
 \item{\code{linetype}, \code{linewidth}}{Outline type and width; defaults
 \code{"solid"} and \code{0.1} (\code{0.4} for residual outlines).}
@@ -320,7 +322,7 @@ ggplot(data = mtcars,
        aes(x = product(factor(gear)), fill = factor(cyl))) +
   geom_mosaic()
 
-# A fill-only variable colours and partitions the tiles without appearing on
+# A fill-only variable colors and partitions the tiles without appearing on
 # a position axis. Reverse the product order to put `actual` on the x axis.
 set.seed(19790801)
 predictions <- sample(iris$Species)
@@ -430,7 +432,7 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 # The same with residual shading
 ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
   geom_mosaic(expected = "independence", area = "expected",
-              jitter = TRUE, jitter_colour = "black", seed = 1995) +
+              jitter = TRUE, jitter_color = "black", seed = 1995) +
   scale_fill_residual() +
   theme_mosaic()
 }

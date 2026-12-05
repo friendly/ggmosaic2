@@ -79,7 +79,7 @@
 #' # Draw a step as an expected-area mosaic with the observations as points
 #' ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
 #'   geom_mosaic(expected = steps$fits[[2]], area = "expected",
-#'               jitter = TRUE, jitter_colour = "black", seed = 1995) +
+#'               jitter = TRUE, jitter_color = "black", seed = 1995) +
 #'   scale_fill_residual(limits = c(-4, 4), breaks = c(-4, -2, 0, 2, 4)) +
 #'   labs(subtitle = "After step 1: Hair x Eye balanced") +
 #'   theme_mosaic()

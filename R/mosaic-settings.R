@@ -69,8 +69,8 @@
 #' hec <- as.data.frame(HairEyeColor)
 #' ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 #'   mosaic_settings(expected = "independence", area = "expected") +
-#'   geom_mosaic(aes(fill = Hair), alpha = 0.2, colour = NA) +
-#'   geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+#'   geom_mosaic(aes(fill = Hair), alpha = 0.2, color = NA) +
+#'   geom_mosaic_jitter(aes(color = Hair, shape = Hair), seed = 1995) +
 #'   theme_mosaic()
 #'
 

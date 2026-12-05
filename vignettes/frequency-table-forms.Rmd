@@ -276,7 +276,7 @@ ggplot(data = hair_freq,
   geom_mosaic_text(display_values = "residual",
                    format_digits = 1,
                    size = 3.5,
-                   colour = "black") +
+                   color = "black") +
   labs(title = "Hair × Eye Independence Model with Residual Values",
        subtitle = "Numbers show Pearson residuals")
 ```
@@ -325,7 +325,7 @@ ggplot(data = hair_freq,
   geom_mosaic_text(display_values = "expected",
                    format_digits = 1,
                    size = 3.5,
-                   colour = "black") +
+                   color = "black") +
   labs(title = "Expected Frequencies Under Independence",
        subtitle = "Compare with observed to see associations")
 ```
@@ -339,7 +339,7 @@ ggplot(data = hair_freq,
   geom_mosaic_text(display_values = "observed",
                    format_digits = 0,
                    size = 3.5,
-                   colour = "white") +
+                   color = "white") +
   labs(title = "Observed Frequencies",
        subtitle = "Actual counts in each cell")
 ```

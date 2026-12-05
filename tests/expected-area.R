@@ -277,3 +277,16 @@ stopifnot(
   nrow(pts) == sum(round(cells$.n)),
   nrow(pts) != sum(floor(cells$.n))               # i.e. not truncated
 )
+
+# jitter_color is an alias for jitter_colour, with no warning; ipf_plot()
+# passes either spelling on
+color_plot <- ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(jitter = TRUE, jitter_color = "red", seed = 1)
+pts_color <- withCallingHandlers(point_grobs(color_plot),
+  warning = function(w) stop("unexpected warning: ", conditionMessage(w)))
+is_red <- function(col) all(grDevices::col2rgb(col)[, 1] == c(255, 0, 0)) && length(unique(col)) == 1
+stopifnot(is_red(pts_color[[1]]$gp$col))
+ipf_pts <- withCallingHandlers(
+  point_grobs(ipf_plot(ipf_steps(HairEyeColor, ~ Hair + Eye + Sex), jitter_color = "red")),
+  warning = function(w) stop("unexpected warning: ", conditionMessage(w)))
+stopifnot(is_red(ipf_pts[[1]]$gp$col))

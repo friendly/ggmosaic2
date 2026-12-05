@@ -156,7 +156,7 @@ With non-integer weights, each cell's count is rounded to the nearest whole
 number of points (as in \code{geom_mosaic(jitter = TRUE)}), so the total number
 of points can differ slightly from the sum of the weights.
 
-Variables mapped only to \code{fill}, \code{alpha}, \code{colour}, or \code{shape} remain
+Variables mapped only to \code{fill}, \code{alpha}, \code{color}, or \code{shape} remain
 available to the mosaic calculation and point aesthetics, but are not shown
 on automatic product axes. Position axes label only variables explicitly
 mapped through \code{x} or \code{conds}.
@@ -194,12 +194,12 @@ ggplot(data = titanic, aes(x = product(Class, Sex))) +
   geom_mosaic_jitter(
               divider = c("vspine", "hspine", "hspine"))
 
-# Points in an expected-area mosaic, coloured and shaped by hair colour
+# Points in an expected-area mosaic, colored and shaped by hair color
 hec <- as.data.frame(HairEyeColor)
 ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
   mosaic_settings(expected = "independence", area = "expected") +
-  geom_mosaic(alpha = 0.1, colour = "grey50") +
-  geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+  geom_mosaic(alpha = 0.1, color = "grey50") +
+  geom_mosaic_jitter(aes(color = Hair, shape = Hair), seed = 1995) +
   scale_shape_manual(values = 15:18) +
   theme_mosaic()
 }

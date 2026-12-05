@@ -10,8 +10,9 @@
   computation as the tiles, so points and tiles always agree. In an expected-area mosaic this
   is the "pressure" display of Friendly (1995): crowded cells hold more observations than the
   model expects. Points get a different shape for each category of the first `product()`
-  variable (`jitter_shape = "first"`), coloured by their cell's fill (`jitter_colour = "fill"`);
-  see also `jitter_size` (default 1.5), `jitter_alpha` (default 1) and `seed`.
+  variable (`jitter_shape = "first"`), colored by their cell's fill (`jitter_color = "fill"`);
+  see also `jitter_size` (default 1.5), `jitter_alpha` (default 1) and `seed`. The point color
+  can be given as `jitter_color` or `jitter_colour`.
 
 * New `ipf_steps()` fits a loglinear model by iterative proportional fitting, as `loglin()` does,
   but keeps the fitted table after every step, so each step can be drawn with
@@ -33,7 +34,7 @@
   matched to the mosaic variables by name; others are summed over. With facets, each panel uses
   its own slice of the table.
 
-* `scale_fill_residual(breaks = )`: numeric breaks now set the legend's labelled values exactly,
+* `scale_fill_residual(breaks = )`: numeric breaks now set the legend's labeled values exactly,
   instead of being replaced by -4, 0, 4 and the observed extremes. This keeps the legend fixed
   across plots, e.g. animation frames.
 
@@ -54,23 +55,23 @@
   nearest whole number of points, as `geom_mosaic(jitter = TRUE)` does. Before, it truncated
   them, so a cell with a count below 1 got no points.
 
-* Residual outline colours no longer interfere with a colour scale in another layer. Before,
-  `geom_mosaic(expected = ...)` with, e.g., `geom_mosaic_jitter(aes(colour = Hair))` recoloured
-  the outlines and added "darkblue"/"darkred" levels to the points' colour scale.
+* Residual outline colors no longer interfere with a color scale in another layer. Before,
+  `geom_mosaic(expected = ...)` with, e.g., `geom_mosaic_jitter(aes(color = Hair))` recolored
+  the outlines and added "darkblue"/"darkred" levels to the points' color scale.
 
 * `geom_mosaic(expected = ...)` without a fill mapping no longer fails to draw when
   `scale_fill_residual()` is not added: the residual scale is supplied automatically. As a
-  result, `geom_mosaic_text()` labels on such plots now get their `auto_contrast` colour. A
+  result, `geom_mosaic_text()` labels on such plots now get their `auto_contrast` color. A
   fixed fill (e.g. `fill = "white"`) is kept, with no residual fill scale or legend.
 
 * `geom_mosaic_text()` gains `auto_contrast` (default `TRUE`): labels are drawn in black or
   white, whichever is easier to read against their cell (as in `vcdExtra::color_table()`), so
-  labels on dark cells stay readable. Plots that don't set a text colour will now show white
+  labels on dark cells stay readable. Plots that don't set a text color will now show white
   labels on dark cells; use `auto_contrast = FALSE` for black text throughout.
 
 * `geom_mosaic_text()` labels on residual-shaded mosaics no longer take the dark blue/dark red
-  residual outline colours added in 0.5.1, which made labels hard to read on dark cells. Cell
-  outlines are unchanged, and a colour set on the text layer (e.g. `colour = "white"`) or mapped
+  residual outline colors added in 0.5.1, which made labels hard to read on dark cells. Cell
+  outlines are unchanged, and a color set on the text layer (e.g. `color = "white"`) or mapped
   with `after_stat()` still takes effect.
 
 * `scale_fill_residual()`'s legend no longer labels an observed minimum or maximum that would
@@ -102,9 +103,9 @@
   `expected = NULL`, still overrides the plot-level setting.
 
 * Improved Pearson residual shading: negative residuals are now dark red and positive residuals
-  dark blue, with matching dashed/solid cell outlines (disable via `colour = NA`, or override
-  colour/linetype/linewidth directly). Added a custom residual legend with signed labels, observed
-  extrema, supplied limits, reference values at -4/0/+4, endpoint colour squishing, and
+  dark blue, with matching dashed/solid cell outlines (disable via `color = NA`, or override
+  color/linetype/linewidth directly). Added a custom residual legend with signed labels, observed
+  extrema, supplied limits, reference values at -4/0/+4, endpoint color squishing, and
   collision-aware ticks/labels, in both vertical and horizontal layouts.
 
 * Fixed mosaic spacing: `offset` is now the fixed gap at the deepest split, with gaps increasing
@@ -115,7 +116,7 @@
 * Fixed namespace-only use (haleyjeppson/ggmosaic#82): calls such as `ggmosaic2::geom_mosaic()`
   and `ggmosaic2::product()` now work without `library(ggmosaic2)`.
 
-* Variables mapped only to `fill` or `alpha` (and `colour` in `geom_mosaic_jitter()`) remain
+* Variables mapped only to `fill` or `alpha` (and `color` in `geom_mosaic_jitter()`) remain
   available to the mosaic calculation and point aesthetics, but are no longer shown on the
   automatic product axes; only variables mapped through `x` or `conds` are labeled there
   (haleyjeppson/ggmosaic#39, haleyjeppson/ggmosaic#77). Variables can now be created within

@@ -20,7 +20,7 @@
 #'   endpoint color beyond supplied limits. When the contributing mosaic cells
 #'   have outlines, positive residuals have a solid dark blue outline, negative
 #'   residuals have a dashed dark red outline, and an unoutlined midpoint band
-#'   (white by default) separates them at zero. Setting `colour = NA` on every
+#'   (white by default) separates them at zero. Setting `color = NA` on every
 #'   contributing mosaic layer removes these outlines from both the cells and
 #'   the legend. Black ticks are drawn outside the color bar, which stretches
 #'   with the mosaic panel. Nearby vertical labels are separated, and a thin

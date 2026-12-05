@@ -26,15 +26,15 @@
 #'   first variable gives the columns, the second the rows, and so on. A
 #'   mapping that leaves out some variables shows the fit summed over them.
 #' @param ... Other arguments to [geom_mosaic()], for example
-#'   `jitter_colour`, `jitter_size`, `jitter_alpha`, `jitter_shape`, `offset`
+#'   `jitter_color`, `jitter_size`, `jitter_alpha`, `jitter_shape`, `offset`
 #'   or `jitter = FALSE`. Defaults differ from `geom_mosaic()` in two ways:
-#'   `jitter = TRUE` and `jitter_colour = "black"` (with residual shading,
-#'   points of the tile colour vanish in cells that fit well). `expected` and
+#'   `jitter = TRUE` and `jitter_color = "black"` (with residual shading,
+#'   points of the tile color vanish in cells that fit well). `expected` and
 #'   `area` are set by these functions.
 #' @param limits,breaks Limits and breaks of the residual fill scale (see
-#'   [scale_fill_residual()]). They are fixed, so that a colour means the
+#'   [scale_fill_residual()]). They are fixed, so that a color means the
 #'   same residual in every step; residuals beyond the limits get the end
-#'   colour.
+#'   color.
 #' @param seed Seed for the jittered points. It is the same for every step,
 #'   so each observation keeps its relative place in its cell and the points
 #'   move with the partitions.
@@ -335,6 +335,8 @@ ipf_frame <- function(steps, mapping, from = 0, to = from, t = 0, ...,
                       seed = 1995, title = NULL, subtitle = NULL,
                       base_size = 12) {
   dots <- list(...)
+  # American spelling: jitter_color is geom_mosaic()'s alias for jitter_colour
+  names(dots)[names(dots) == "jitter_color"] <- "jitter_colour"
   fixed <- intersect(names(dots), c("expected", "area", "mapping", "data"))
   if (length(fixed)) {
     stop(paste0("`", fixed, "`", collapse = ", "),
