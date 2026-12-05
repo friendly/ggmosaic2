@@ -74,19 +74,19 @@ ipf_trace(steps, tol = 0.01, base_size = 12)
 
   Other arguments to
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
-  for example `jitter_colour`, `jitter_size`, `jitter_alpha`,
+  for example `jitter_color`, `jitter_size`, `jitter_alpha`,
   `jitter_shape`, `offset` or `jitter = FALSE`. Defaults differ from
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
-  in two ways: `jitter = TRUE` and `jitter_colour = "black"` (with
-  residual shading, points of the tile colour vanish in cells that fit
+  in two ways: `jitter = TRUE` and `jitter_color = "black"` (with
+  residual shading, points of the tile color vanish in cells that fit
   well). `expected` and `area` are set by these functions.
 
 - limits, breaks:
 
   Limits and breaks of the residual fill scale (see
   [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)).
-  They are fixed, so that a colour means the same residual in every
-  step; residuals beyond the limits get the end colour.
+  They are fixed, so that a color means the same residual in every step;
+  residuals beyond the limits get the end color.
 
 - seed:
 

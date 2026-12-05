@@ -285,7 +285,7 @@ values:</p>
 <span>  <span class="fu"><a href="../reference/scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_mosaic_text.html">geom_mosaic_text</a></span><span class="op">(</span>display_values <span class="op">=</span> <span class="st">"residual"</span>,</span>
 <span>                   format_digits <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                   colour <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>                   color <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>                   size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Residuals from Independence"</span>,</span>
 <span>       subtitle <span class="op">=</span> <span class="st">"Values show Pearson residuals"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -303,7 +303,7 @@ values:</p>
 <span>  <span class="fu"><a href="../reference/scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_mosaic_text.html">geom_mosaic_text</a></span><span class="op">(</span>display_values <span class="op">=</span> <span class="st">"expected"</span>,</span>
 <span>                   format_digits <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>                   colour <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>                   color <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>                   size <span class="op">=</span> <span class="fl">3.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Expected Frequencies Under Independence"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -379,18 +379,18 @@ color scale centered at zero. You can customize it:</p>
 <span>  <span class="fu"><a href="../reference/geom_mosaic_text.html">geom_mosaic_text</a></span><span class="op">(</span>display_values <span class="op">=</span> <span class="st">"residual"</span>,</span>
 <span>                   format_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                   size <span class="op">=</span> <span class="fl">4</span>,           <span class="co"># Text size</span></span>
-<span>                   colour <span class="op">=</span> <span class="st">"white"</span>,   <span class="co"># Text color</span></span>
+<span>                   color <span class="op">=</span> <span class="st">"white"</span>,   <span class="co"># Text color</span></span>
 <span>                   fontface <span class="op">=</span> <span class="st">"bold"</span>,  <span class="co"># Font weight</span></span>
 <span>                   family <span class="op">=</span> <span class="st">"serif"</span><span class="op">)</span> <span class="op">+</span> <span class="co"># Font family</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Custom Text Aesthetics"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="loglinear-models_files/figure-html/text-aesthetics-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p>Available text parameters: - <code>size</code> (default: 2.7) -
-<code>colour</code>/<code>color</code> - <code>fontface</code>: “plain”,
-“bold”, “italic”, “bold.italic” - <code>family</code>: Font family name
-- <code>angle</code>: Rotation angle in degrees - <code>hjust</code>,
-<code>vjust</code>: Justification (0-1) - <code>lineheight</code>: For
-multi-line text</p>
+<code>color</code> (or <code>colour</code>) - <code>fontface</code>:
+“plain”, “bold”, “italic”, “bold.italic” - <code>family</code>: Font
+family name - <code>angle</code>: Rotation angle in degrees -
+<code>hjust</code>, <code>vjust</code>: Justification (0-1) -
+<code>lineheight</code>: For multi-line text</p>
 </div>
 <div class="section level2">
 <h2 id="complete-example-comparing-models">Complete Example: Comparing Models<a class="anchor" aria-label="anchor" href="#complete-example-comparing-models"></a>

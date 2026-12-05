@@ -196,7 +196,7 @@ geom_mosaic_text(
 
   If `TRUE` (the default), labels are drawn in black or white, whichever
   is easier to read against their cell. If `FALSE`, labels are black.
-  Setting `colour` overrides this. The cell colour is taken from this
+  Setting `color` overrides this. The cell color is taken from this
   layer's `fill`, so map `fill` in
   [`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html)
   rather than only in
@@ -218,7 +218,7 @@ geom_mosaic_text(
   other arguments passed on to `layer`. These are often aesthetics, used
   to set an aesthetic to a fixed value, like `color = 'red'` or
   `size = 3`. Text aesthetics that can be controlled include: `size`
-  (default: 2.7), `colour`/`color`, `fontface` ('plain', 'bold',
+  (default: 2.7), `color` (or `colour`), `fontface` ('plain', 'bold',
   'italic', 'bold.italic'), `family` (font family), `angle` (rotation in
   degrees), `hjust`/`vjust` (justification), and `lineheight`. They may
   also be parameters to the paired geom/stat.

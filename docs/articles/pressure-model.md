@@ -34,7 +34,7 @@ criterion, rather than least square. Hey– what about categorical data,
 which consists only of a table of frequencies of observations
 cross-classified by several factors?
 
-## The cartegorical idea: pressure and energy
+## The categorical idea: pressure and energy
 
 Friendly (1995, 1998), following Sall (1991), gives categorical data a
 physical model. Take the 71 people with red hair in `HairEyeColor` and
@@ -58,7 +58,7 @@ log *p*: **energy is negative log-likelihood**.
 
 ### Fitting = minimum energy, subject to constraints
 
-Now stack the chambers for all four hair colours in one cylinder of
+Now stack the chambers for all four hair colors in one cylinder of
 height 1, with **movable partitions** between them. The top and bottom
 are fixed, which makes the probabilities sum to 1. The observations push
 on the partitions, which move until the forces balance: the pressure,
@@ -123,7 +123,7 @@ the `"equal"` shortcut.
 
 ggplot(hec, aes(x = product(Hair), weight = Freq)) +
   geom_mosaic(expected = "equal", area = "expected", jitter = TRUE,
-              jitter_colour = "black", seed = 1995, divider = "vspine") +
+              jitter_color = "black", seed = 1995, divider = "vspine") +
   scale_fill_residual() +
   labs(title = "H0: equal probabilities") +
   theme(axis.text.x = element_blank())
@@ -151,7 +151,10 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 ![](pressure-model_files/figure-html/twoway-observed-1.png)
 
 Under independence the Hair partitions must line up across all Eye
-columns.
+columns. Departure from independence is visible here as variation in the
+density of points across the cells of the table. There are more
+blue-eyed blonds and people who have brown eyes are more likely to have
+black or brown hair.
 
 ``` r
 
@@ -164,14 +167,14 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 
 ![](pressure-model_files/figure-html/twoway-expected-1.png)
 
-With residual shading, the pressure in each chamber is shown by its
-colour:
+With residual shading, the pressure in each chamber is also shown by its
+color:
 
 ``` r
 
 ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
   geom_mosaic(expected = "independence", area = "expected",
-              jitter = TRUE, jitter_colour = "black", seed = 1995) +
+              jitter = TRUE, jitter_color = "black", seed = 1995) +
   scale_fill_residual() +
   labs(title = "Pressure = Pearson residual")
 ```
@@ -191,11 +194,11 @@ base <- ggplot(hec, aes(x = product(Hair, Eye), weight = Freq))
 opts <- list(
   "jitter_shape = \"first\" (default)" =
     geom_mosaic(expected = "independence", area = "expected", alpha = 0.1,
-                jitter = TRUE, jitter_colour = "black", seed = 1),
+                jitter = TRUE, jitter_color = "black", seed = 1),
   "jitter_shape = 1 (one shape)" =
     geom_mosaic(expected = "independence", area = "expected", alpha = 0.1,
-                jitter = TRUE, jitter_shape = 1, jitter_colour = "black", seed = 1),
-  "jitter_colour = \"fill\" (default), aes(fill = Hair)" =
+                jitter = TRUE, jitter_shape = 1, jitter_color = "black", seed = 1),
+  "jitter_color = \"fill\" (default), aes(fill = Hair)" =
     geom_mosaic(aes(fill = Hair), expected = "independence", area = "expected",
                 alpha = 0.1, jitter = TRUE, seed = 1),
   "jitter_size = 2, jitter_alpha = 0.4" =
@@ -235,7 +238,7 @@ models <- list(
 plots <- lapply(names(models), function(nm)
   ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
     geom_mosaic(expected = models[[nm]], area = "expected",
-                jitter = TRUE, jitter_colour = "black", jitter_size = 1,
+                jitter = TRUE, jitter_color = "black", jitter_size = 1,
                 seed = 1995) +
     scale_fill_residual(limits = c(-4, 4)) +
     labs(title = nm) +
@@ -305,10 +308,10 @@ too small to see, converging to G² = 6.76 on 9 df.
 ``` r
 
 ggplot(steps$steps, aes(step, G2)) +
-  geom_line(colour = "grey50") +
-  geom_point(aes(colour = margin), size = 2.5) +
+  geom_line(color = "grey50") +
+  geom_point(aes(color = margin), size = 2.5) +
   scale_y_log10() +
-  labs(x = "IPF step", y = "G² (log scale)", colour = "Margin balanced") +
+  labs(x = "IPF step", y = "G² (log scale)", color = "Margin balanced") +
   theme_minimal(base_size = 11)
 ```
 
@@ -335,7 +338,7 @@ ipf_step_plot <- function(k, base_size = 8) {
   }
   ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
     geom_mosaic(expected = steps$fits[[k + 1]], area = "expected",
-                jitter = TRUE, jitter_colour = "black", jitter_size = 0.8,
+                jitter = TRUE, jitter_color = "black", jitter_size = 0.8,
                 seed = 1995) +
     scale_fill_residual(limits = c(-4, 4), breaks = c(-4, -2, 0, 2, 4)) +
     labs(title = title, subtitle = sprintf("G² = %.1f", s$G2)) +
@@ -382,7 +385,7 @@ steps `a` and `b`:
 fit <- (1 - t) * steps$fits[[a + 1]] + t * steps$fits[[b + 1]]
 ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
   geom_mosaic(expected = fit, area = "expected", jitter = TRUE,
-              jitter_colour = "black", seed = 1995) +
+              jitter_color = "black", seed = 1995) +
   scale_fill_residual(limits = c(-4, 4), breaks = c(-4, -2, 0, 2, 4))
 ```
 
@@ -395,7 +398,7 @@ combined with
 
 Set the model and the area once with
 [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md);
-every mosaic layer then uses the same cells. Point colour and shape can
+every mosaic layer then uses the same cells. Point color and shape can
 be mapped, with a legend, using
 [`geom_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md).
 
@@ -404,7 +407,7 @@ be mapped, with a legend, using
 ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
   mosaic_settings(expected = "independence", area = "expected") +
   geom_mosaic(alpha = 0.15) +
-  geom_mosaic_jitter(aes(colour = Hair, shape = Hair), seed = 1995) +
+  geom_mosaic_jitter(aes(color = Hair, shape = Hair), seed = 1995) +
   scale_shape_manual(values = 15:18) +
   labs(title = "geom_mosaic() + geom_mosaic_jitter()")
 ```
@@ -429,7 +432,7 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 
 `vcd::mosaic(type = "expected")` draws the same expected-area cells
 (stacking Hair from the top). With `gp = vcd::shading_Friendly`, its
-colours and outlines follow the same scheme as
+colors and outlines follow the same scheme as
 [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md):
 blue with a solid outline for positive residuals, red with a dashed
 outline for negative ones. vcd shades in steps (none below ±2, light to

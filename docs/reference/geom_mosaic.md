@@ -25,6 +25,7 @@ geom_mosaic(
   jitter_size = 1.5,
   jitter_alpha = 1,
   seed = NA,
+  jitter_color = NULL,
   ...
 )
 
@@ -210,7 +211,7 @@ stat_mosaic(
   for a diverging color scale. Positive residuals receive a solid dark
   blue outline and negative residuals a dashed dark red outline by
   default. Residuals within numerical tolerance of zero receive a solid
-  black outline. Set `colour = NA` to remove the outlines from both the
+  black outline. Set `color = NA` to remove the outlines from both the
   cells and the residual legend. A fixed `fill` (e.g. `fill = "white"`)
   keeps the outlines but replaces the residual shading, with no fill
   scale or legend.
@@ -252,10 +253,10 @@ stat_mosaic(
   and use
   [`scale_shape_manual()`](https://ggplot2.tidyverse.org/reference/scale_manual.html).
 
-- jitter_colour:
+- jitter_colour, jitter_color:
 
-  Point colour. `"fill"` (the default) uses each cell's fill colour,
-  drawn opaque; otherwise a single colour.
+  Point color: either spelling works. `"fill"` (the default) uses each
+  cell's fill color, drawn opaque; otherwise a single color.
 
 - jitter_size:
 
@@ -329,23 +330,23 @@ and `alpha`, mapped to a variable (see Details).
 
 - `fill`:
 
-  Tile colour. Default `"grey55"`; with `expected` and no mapping, the
+  Tile color. Default `"grey55"`; with `expected` and no mapping, the
   Pearson residuals (see
   [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)).
 
 - `alpha`:
 
   Tile transparency, default `0.8`. It applies to the tile fill and,
-  when `colour` is not set, to the outline, which is then drawn in the
-  fill colour. It does not apply to residual outlines or to the points
-  of `jitter = TRUE` (use `jitter_alpha`).
+  when `color` is not set, to the outline, which is then drawn in the
+  fill color. It does not apply to residual outlines or to the points of
+  `jitter = TRUE` (use `jitter_alpha`).
 
-- `colour`:
+- `color`:
 
   Tile outline. Default `NA`, which draws the outline in the tile's fill
-  colour (with `alpha`), so it blends into the tile. With `expected`,
-  the default is dark blue (solid) for positive and dark red (dashed)
-  for negative residuals, and setting `colour = NA` in the layer removes
+  color (with `alpha`), so it blends into the tile. With `expected`, the
+  default is dark blue (solid) for positive and dark red (dashed) for
+  negative residuals, and setting `color = NA` in the layer removes
   these outlines (also from the residual legend).
 
 - `linetype`, `linewidth`:
@@ -436,7 +437,7 @@ ggplot(data = mtcars,
   geom_mosaic()
 
 
-# A fill-only variable colours and partitions the tiles without appearing on
+# A fill-only variable colors and partitions the tiles without appearing on
 # a position axis. Reverse the product order to put `actual` on the x axis.
 set.seed(19790801)
 predictions <- sample(iris$Species)
@@ -563,7 +564,7 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 # The same with residual shading
 ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
   geom_mosaic(expected = "independence", area = "expected",
-              jitter = TRUE, jitter_colour = "black", seed = 1995) +
+              jitter = TRUE, jitter_color = "black", seed = 1995) +
   scale_fill_residual() +
   theme_mosaic()
 ```
