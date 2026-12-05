@@ -161,11 +161,13 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   `tests/ipf.R` and `tests/expected-area.R` can call `MASS::loglm()` without a guard.
 - [ ] `jitter_colour = "fill"` default makes points nearly invisible in cells with residual ≈ 0;
   every example overrides it with `"black"`. Decide on a new default.
-- [ ] `ipf_steps()` inputs: `~ 0` gives the `expected =` error message; `Freq ~ ...` fails on
-  the response; frequency data frames are not accepted (could use `xtabs()`, as
-  `expected_from_table()` does).
-- [ ] `expected_from_table()` fallback regex strips `x__` before `x__fill__` (direct
-  `prodcalc()` calls with old-style names only).
+- [X] `ipf_steps()` inputs: data frames in frequency form (counts from the formula's response,
+  else `Freq`) or case form (`ipf_table()`, via `xtabs()`); a formula response is otherwise
+  ignored; bad variable numbers give an error naming `formula` and suggesting `list()`
+  (`number_model_variables(context = "ipf")`). Tests in `tests/ipf.R`.
+- [X] Prefix regex stripped `x__` before `x__fill__` (`x__fill__Hair` -> `fill__Hair`), in both
+  `expected_from_table()` and the old-style path of `build_model_formula()` (direct `prodcalc()`
+  calls only). Now one helper, `strip_mosaic_prefix()`, longest prefixes first; tested.
 - [ ] Document that `jitter = TRUE` rounds point counts per cell for non-integer weights.
 - [ ] Release: version number, DESCRIPTION `Date`, NEWS heading.
 

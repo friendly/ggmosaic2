@@ -91,11 +91,7 @@ build_model_formula <- function(expected, vars, conds = NULL,
     if (is.null(variable_labels)) {
       # Backwards-compatible path for direct prodcalc() calls and old-style
       # internal variable names.
-      original_names <- gsub(
-        "^(x__|x__fill__|x__alpha__|conds[0-9]+__)",
-        "",
-        all_prefixed_vars
-      )
+      original_names <- strip_mosaic_prefix(all_prefixed_vars)
     } else {
       original_names <- unname(variable_labels[all_prefixed_vars])
       missing_labels <- is.na(original_names)
@@ -181,7 +177,7 @@ expected_from_table <- function(finest, vars, expected, variable_labels = NULL) 
   }
 
   labels <- if (is.null(variable_labels)) {
-    stats::setNames(gsub("^(x__|x__fill__|x__alpha__|conds[0-9]+__)", "", vars), vars)
+    stats::setNames(strip_mosaic_prefix(vars), vars)
   } else {
     variable_labels[vars]
   }
@@ -307,15 +303,33 @@ mosaic_variable_order <- function(all_vars, variable_labels = NULL) {
   all_vars[order(group, index)]
 }
 
+# Old-style internal variable names (direct prodcalc() calls) without their
+# prefix: "x__fill__Hair" -> "Hair". The longer prefixes come first in the
+# pattern, since "x__" alone would also match "x__fill__..." and leave
+# "fill__Hair".
+strip_mosaic_prefix <- function(x) {
+  gsub("^(x__fill__|x__alpha__|x__|conds[0-9]+__)", "", x)
+}
+
 # Replace numbers in the right-hand side of a model formula by the names of
 # the variables at those positions, as MASS::loglm() reads them: ~ 1*2 + 3
 # becomes ~ A*B + C. Exponents (`(1 + 2 + 3)^2`) are left as they are.
-number_model_variables <- function(formula, variables) {
+# `context` only words the error for a number that names no variable:
+# "expected" for the layers' `expected = `, "ipf" for ipf_steps().
+number_model_variables <- function(formula, variables,
+                                   context = c("expected", "ipf")) {
+  context <- match.arg(context)
   replace <- function(e) {
     if (is.numeric(e) && length(e) == 1L) {
       if (e != round(e) || e < 1 || e > length(variables)) {
-        stop("`expected` refers to variable ", e, ", but the mosaic has ",
-             length(variables), " variable", if (length(variables) != 1) "s",
+        n <- paste0(length(variables), " variable",
+                    if (length(variables) != 1) "s")
+        if (context == "ipf") {
+          stop("`formula` refers to variable ", e, ", but the table has ", n,
+               ". For equal probabilities in all cells, use ",
+               "`formula = list()`.", call. = FALSE)
+        }
+        stop("`expected` refers to variable ", e, ", but the mosaic has ", n,
              ". For equal probabilities in all cells, use ",
              "`expected = \"equal\"`.", call. = FALSE)
       }

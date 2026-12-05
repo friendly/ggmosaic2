@@ -9,13 +9,22 @@
 #' set of partitions and lets that margin come to balance, and G² (the energy
 #' needed to hold the partitions) falls.
 #'
-#' @param table A contingency table: a `table` or array with named
-#'   `dimnames`, e.g. [HairEyeColor].
+#' @param table The data, in any of the three forms of frequency data: a
+#'   contingency table (a `table` or array with named `dimnames`, e.g.
+#'   [HairEyeColor]); a data frame in frequency form, with one row per cell
+#'   and a column of counts (e.g. `as.data.frame(HairEyeColor)`); or a data
+#'   frame in case form, with one row per observation. In a data frame, the
+#'   counts are the column named on the left of `formula` (`Freq ~ Hair +
+#'   Eye`), otherwise a column `Freq` if there is one; without either, each
+#'   row counts once. All other columns are the table's variables, so select
+#'   the ones wanted first.
 #' @param formula The loglinear model, as for [MASS::loglm()]: variables by
-#'   name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`). Alternatively, a
-#'   list of margins, each a character vector of variable names, as for the
-#'   `margin` argument of [stats::loglin()]. An empty `list()` is the
-#'   equal-probability model: the starting table, with no steps.
+#'   name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`). A left-hand side
+#'   only names the counts in a data frame, and is otherwise ignored.
+#'   Alternatively, a list of margins, each a character vector of variable
+#'   names, as for the `margin` argument of [stats::loglin()]. An empty
+#'   `list()` is the equal-probability model: the starting table, with no
+#'   steps.
 #' @param eps,iter Convergence, as in [stats::loglin()]: stop after the first
 #'   cycle (one step for each margin) in which no fitted margin differed from
 #'   the observed margin by more than `eps`, or after `iter` cycles.
@@ -60,8 +69,11 @@
 #' # The fit after the first step, which matches the Hair x Eye margin
 #' ftable(steps$fits[[2]])
 #'
-#' # Draw a step as an expected-area mosaic with the observations as points
+#' # The same from a data frame in frequency form
 #' hec <- as.data.frame(HairEyeColor)
+#' ipf_steps(hec, Freq ~ (Hair + Eye + Sex)^2)$cycles
+#'
+#' # Draw a step as an expected-area mosaic with the observations as points
 #' ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
 #'   geom_mosaic(expected = steps$fits[[2]], area = "expected",
 #'               jitter = TRUE, jitter_colour = "black", seed = 1995) +
@@ -69,6 +81,9 @@
 #'   labs(subtitle = "After step 1: Hair x Eye balanced") +
 #'   theme_mosaic()
 ipf_steps <- function(table, formula, eps = 0.1, iter = 20L) {
+  if (is.data.frame(table)) {
+    table <- ipf_table(table, formula)
+  }
   table <- as.table(table)
   varnames <- names(dimnames(table))
   if (is.null(varnames) || any(!nzchar(varnames))) {
@@ -136,7 +151,10 @@ print.ipf_steps <- function(x, ...) {
 # Generating class of a loglinear model formula, as in MASS::loglm1.default():
 # a list of character vectors of variable names, lowest order first.
 ipf_margins <- function(formula, varnames) {
-  formula <- number_model_variables(formula, varnames)
+  if (length(formula) == 3L) {
+    formula <- formula[-2L]  # the response only names the counts
+  }
+  formula <- number_model_variables(formula, varnames, context = "ipf")
   trms <- stats::terms(formula)
   factors <- attr(trms, "factors") > 0
   if (length(factors) == 0) {
@@ -157,6 +175,33 @@ ipf_margins <- function(formula, varnames) {
   }
   factors <- factors[, keep, drop = FALSE]
   lapply(seq_len(ncol(factors)), function(k) rownames(factors)[factors[, k]])
+}
+
+# A data frame in frequency or case form as a contingency table: the counts
+# are the formula's response, else a column `Freq`, else one per row; every
+# other column is a dimension.
+ipf_table <- function(data, formula) {
+  count <- NULL
+  if (inherits(formula, "formula") && length(formula) == 3L) {
+    count <- all.vars(formula[[2L]])
+    if (length(count) != 1L || !count %in% names(data)) {
+      stop("The left-hand side of `formula` must name the column of counts ",
+           "in `table`.", call. = FALSE)
+    }
+  } else if ("Freq" %in% names(data)) {
+    count <- "Freq"
+  }
+  factors <- setdiff(names(data), count)
+  if (length(factors) == 0L) {
+    stop("`table` has no columns besides the counts.", call. = FALSE)
+  }
+  tab <- stats::xtabs(
+    stats::reformulate(sprintf("`%s`", factors), response = count),
+    data = data
+  )
+  attr(tab, "call") <- NULL
+  class(tab) <- "table"
+  tab
 }
 
 # Goodness of fit of `fit` to `table`

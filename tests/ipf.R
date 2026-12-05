@@ -64,3 +64,37 @@ stopifnot(
   abs(sz$steps$X2[nrow(sz$steps)] - sum(((tz - fz)^2 / fz)[fz > 0])) < 1e-8,
   abs(sz$steps$G2[nrow(sz$steps)] - refz$lrt) < 1e-8
 )
+
+# data frames and two-sided formulas give the same fit as the table
+ref <- ipf_steps(HairEyeColor, ~ (Hair + Eye + Sex)^2)
+same_fit <- function(s) {
+  isTRUE(all.equal(s$fits[[length(s$fits)]], ref$fits[[length(ref$fits)]])) &&
+    identical(s$steps$margin, ref$steps$margin)
+}
+hec <- as.data.frame(HairEyeColor)
+cases <- hec[rep(seq_len(nrow(hec)), hec$Freq), c("Hair", "Eye", "Sex")]
+counts <- setNames(hec, c("Hair", "Eye", "Sex", "n"))
+stopifnot(
+  same_fit(ipf_steps(HairEyeColor, Freq ~ (Hair + Eye + Sex)^2)),  # response ignored
+  same_fit(ipf_steps(hec, ~ (Hair + Eye + Sex)^2)),                # Freq column
+  same_fit(ipf_steps(hec, Freq ~ (Hair + Eye + Sex)^2)),
+  same_fit(ipf_steps(hec, ~ (1 + 2 + 3)^2)),                       # positions
+  same_fit(ipf_steps(counts, n ~ (Hair + Eye + Sex)^2)),           # named counts
+  same_fit(ipf_steps(cases, ~ (Hair + Eye + Sex)^2)),              # case form
+  same_fit(ipf_steps(hec, list(c("Hair", "Eye"), c("Hair", "Sex"), c("Eye", "Sex")))),
+  identical(class(ipf_steps(hec, ~ Hair + Eye)$table), "table")
+)
+
+# errors name ipf_steps()'s own arguments
+err <- function(expr) tryCatch({expr; ""}, error = conditionMessage)
+stopifnot(
+  grepl("`formula` refers to variable 0", err(ipf_steps(HairEyeColor, ~ 0))),
+  grepl("formula = list()", err(ipf_steps(HairEyeColor, ~ 4)), fixed = TRUE),
+  grepl("column of counts", err(ipf_steps(hec, Count ~ Hair + Eye)))
+)
+
+# old-style internal names lose their whole prefix
+stopifnot(identical(
+  ggmosaic2:::strip_mosaic_prefix(c("x__Hair", "x__fill__Hair", "x__alpha__Eye", "conds1__Sex")),
+  c("Hair", "Hair", "Eye", "Sex")
+))

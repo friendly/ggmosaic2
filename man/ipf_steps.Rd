@@ -7,14 +7,22 @@
 ipf_steps(table, formula, eps = 0.1, iter = 20L)
 }
 \arguments{
-\item{table}{A contingency table: a \code{table} or array with named
-\code{dimnames}, e.g. \link{HairEyeColor}.}
+\item{table}{The data, in any of the three forms of frequency data: a
+contingency table (a \code{table} or array with named \code{dimnames}, e.g.
+\link{HairEyeColor}); a data frame in frequency form, with one row per cell
+and a column of counts (e.g. \code{as.data.frame(HairEyeColor)}); or a data
+frame in case form, with one row per observation. In a data frame, the
+counts are the column named on the left of \code{formula} (\code{Freq ~ Hair + Eye}), otherwise a column \code{Freq} if there is one; without either, each
+row counts once. All other columns are the table's variables, so select
+the ones wanted first.}
 
 \item{formula}{The loglinear model, as for \code{\link[MASS:loglm]{MASS::loglm()}}: variables by
-name or by position (\code{~ Hair*Eye + Sex} or \code{~ 1*2 + 3}). Alternatively, a
-list of margins, each a character vector of variable names, as for the
-\code{margin} argument of \code{\link[stats:loglin]{stats::loglin()}}. An empty \code{list()} is the
-equal-probability model: the starting table, with no steps.}
+name or by position (\code{~ Hair*Eye + Sex} or \code{~ 1*2 + 3}). A left-hand side
+only names the counts in a data frame, and is otherwise ignored.
+Alternatively, a list of margins, each a character vector of variable
+names, as for the \code{margin} argument of \code{\link[stats:loglin]{stats::loglin()}}. An empty
+\code{list()} is the equal-probability model: the starting table, with no
+steps.}
 
 \item{eps, iter}{Convergence, as in \code{\link[stats:loglin]{stats::loglin()}}: stop after the first
 cycle (one step for each margin) in which no fitted margin differed from
@@ -64,8 +72,11 @@ steps
 # The fit after the first step, which matches the Hair x Eye margin
 ftable(steps$fits[[2]])
 
-# Draw a step as an expected-area mosaic with the observations as points
+# The same from a data frame in frequency form
 hec <- as.data.frame(HairEyeColor)
+ipf_steps(hec, Freq ~ (Hair + Eye + Sex)^2)$cycles
+
+# Draw a step as an expected-area mosaic with the observations as points
 ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
   geom_mosaic(expected = steps$fits[[2]], area = "expected",
               jitter = TRUE, jitter_colour = "black", seed = 1995) +
