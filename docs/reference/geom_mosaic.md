@@ -181,8 +181,10 @@ stat_mosaic(
   [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html) and
   [`vcd::mosaic()`](https://rdrr.io/pkg/vcd/man/mosaic.html): terms are
   the mosaic's variables, by name (`~ Hair + Eye`) or by position
-  (`~ 1 + 2`), so `~ 1` means the first variable, not an intercept.
-  Positions count the
+  (`~ 1 + 2`), so `~ 1` means the first variable, not an intercept. A
+  `.` stands for all the variables, as in
+  [`glm()`](https://rdrr.io/r/stats/glm.html): `~ .` is independence and
+  `~ .^2` has all two-way terms. Positions count the
   [`product()`](https://friendly.github.io/ggmosaic2/reference/product.md)
   variables in order, then the `conds` variables. Shortcuts:
   `"independence"` (all main effects), `"conditional"` (independence
@@ -193,8 +195,12 @@ stat_mosaic(
   fitting, as in `vcd::mosaic(expected = )`. Its dimensions are matched
   to the mosaic variables by name (`names(dimnames(x))`); dimensions not
   in the mosaic are summed over. A data frame with a `Freq` column, as
-  from `as.data.frame(table)`, is accepted too. When omitted, the value
-  can be inherited from
+  from `as.data.frame(table)`, is accepted too. With facets, each panel
+  is compared with its own slice of the table, so the table needs a
+  dimension for each facet variable that splits the layer (an error
+  names any it lacks). Models given as a formula or shortcut are fitted
+  separately in each panel. When omitted, the value can be inherited
+  from
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
   An explicitly supplied layer value takes priority; in particular,
   `expected = NULL` turns off a plot-level model for that layer. When
@@ -205,7 +211,9 @@ stat_mosaic(
   blue outline and negative residuals a dashed dark red outline by
   default. Residuals within numerical tolerance of zero receive a solid
   black outline. Set `colour = NA` to remove the outlines from both the
-  cells and the residual legend.
+  cells and the residual legend. A fixed `fill` (e.g. `fill = "white"`)
+  keeps the outlines but replaces the residual shading, with no fill
+  scale or legend.
 
 - area:
 
@@ -265,7 +273,9 @@ stat_mosaic(
 
   Random seed for the point positions. The default, `NA`, picks one when
   the layer is created, so the points do not move when the plot is
-  redrawn or resized.
+  redrawn or resized. It follows
+  [`set.seed()`](https://rdrr.io/r/base/Random.html), and creating the
+  layer does not use up any random numbers.
 
 - ...:
 

@@ -80,12 +80,13 @@ the ones wanted first.</p></dd>
 
 <dt id="arg-formula">formula<a class="anchor" aria-label="anchor" href="#arg-formula"></a></dt>
 <dd><p>The loglinear model, as for <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>: variables by
-name or by position (<code>~ Hair*Eye + Sex</code> or <code>~ 1*2 + 3</code>). A left-hand side
-only names the counts in a data frame, and is otherwise ignored.
-Alternatively, a list of margins, each a character vector of variable
-names, as for the <code>margin</code> argument of <code><a href="https://rdrr.io/r/stats/loglin.html" class="external-link">stats::loglin()</a></code>. An empty
-<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> is the equal-probability model: the starting table, with no
-steps.</p></dd>
+name or by position (<code>~ Hair*Eye + Sex</code> or <code>~ 1*2 + 3</code>); <code>.</code> stands for
+all the variables, as in <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>: <code>~ .</code> is mutual independence
+and <code>~ .^2</code> fits all two-way margins. A left-hand side only names the
+counts in a data frame, and is otherwise ignored. Alternatively, a
+list of margins, each a character vector of variable names, as for the
+<code>margin</code> argument of <code><a href="https://rdrr.io/r/stats/loglin.html" class="external-link">stats::loglin()</a></code>. An empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> is the
+equal-probability model: the starting table, with no steps.</p></dd>
 
 
 <dt id="arg-eps-iter">eps, iter<a class="anchor" aria-label="anchor" href="#arg-eps-iter"></a></dt>
@@ -100,7 +101,8 @@ the observed margin by more than <code>eps</code>, or after <code>iter</code> cy
 <dd><p>A data frame with one row per step: <code>step</code> (0 for the
 start), <code>cycle</code>, <code>margin</code> (the margin just fitted, e.g.
 <code>"Hair:Eye"</code>), <code>G2</code> and <code>X2</code> (likelihood-ratio and Pearson
-chi-square of the fit at that step), and <code>deviation</code> (the largest
+chi-square of the fit at that step, leaving out cells with a zero
+fit), and <code>deviation</code> (the largest
 difference between the fitted and observed margin before the step).</p></dd>
 
 <dt><code>fits</code></dt>

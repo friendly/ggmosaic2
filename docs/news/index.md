@@ -42,7 +42,8 @@
 - `expected` can also be a table of expected frequencies,
   e.g. `fitted(MASS::loglm(...))` or a step of iterative proportional
   fitting, as in `vcd::mosaic(expected = )`. Its dimensions are matched
-  to the mosaic variables by name; others are summed over.
+  to the mosaic variables by name; others are summed over. With facets,
+  each panel uses its own slice of the table.
 
 - `scale_fill_residual(breaks = )`: numeric breaks now set the legend’s
   labelled values exactly, instead of being replaced by -4, 0, 4 and the
@@ -56,8 +57,12 @@
   (`~ 1 + 2`), counting the
   [`product()`](https://friendly.github.io/ggmosaic2/reference/product.md)
   variables in order, then `conds`. So `~ 1` means the first variable,
-  as in `loglm()`, not an intercept. Formulas with no terms are an
-  error.
+  as in `loglm()`, not an intercept. Numbers inside function calls, as
+  in `~ cut(mpg, 3) + gear`, are left alone. `.` means all the
+  variables, as in [`glm()`](https://rdrr.io/r/stats/glm.html): `~ .` is
+  independence and `~ .^2` has all two-way terms (also in
+  [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md)).
+  Formulas with no terms are an error.
 
 - New `expected = "equal"` shortcut: the same expected frequency in
   every cell (equal probabilities, e.g. H0: pi_1 = … = pi_k), which no
@@ -87,7 +92,9 @@
   is not added: the residual scale is supplied automatically. As a
   result,
   [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md)
-  labels on such plots now get their `auto_contrast` colour.
+  labels on such plots now get their `auto_contrast` colour. A fixed
+  fill (e.g. `fill = "white"`) is kept, with no residual fill scale or
+  legend.
 
 - [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md)
   gains `auto_contrast` (default `TRUE`): labels are drawn in black or

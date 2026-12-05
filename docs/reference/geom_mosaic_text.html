@@ -181,7 +181,16 @@ Only used when display_values is not "label".</p></dd>
 
 
 <dt id="arg-expected">expected<a class="anchor" aria-label="anchor" href="#arg-expected"></a></dt>
-<dd><p>Optional loglinear model specification (same as in <code>geom_mosaic</code>).</p></dd>
+<dd><p>Optional loglinear model specification (same as in
+<code><a href="geom_mosaic.html">geom_mosaic</a></code>, which describes the formulas, including
+variables by position and <code>.</code>, and the tables of expected
+frequencies that are accepted).
+An effective model is required when using display_values = "expected" or
+"residual". Supply a formula, a character shortcut or a table of expected
+frequencies directly, or omit the
+argument to inherit a model from <code><a href="mosaic_settings.html">mosaic_settings</a></code>.
+An explicitly supplied value takes priority, and <code>NULL</code> turns off a
+plot-level model for this layer.</p></dd>
 
 
 <dt id="arg-auto-contrast">auto_contrast<a class="anchor" aria-label="anchor" href="#arg-auto-contrast"></a></dt>
@@ -189,18 +198,15 @@ Only used when display_values is not "label".</p></dd>
 black or white, whichever is easier to read against their cell. If
 <code>FALSE</code>, labels are black. Setting <code>colour</code> overrides this. The
 cell colour is taken from this layer's <code>fill</code>, so map <code>fill</code> in
-<code><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot()</a></code> rather than only in <code><a href="geom_mosaic.html">geom_mosaic()</a></code>.</p></dd>
+<code><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot()</a></code> rather than only in <code><a href="geom_mosaic.html">geom_mosaic()</a></code>. Over
+<code><a href="geom_mosaic.html">geom_mosaic()</a></code> tiles with a fixed <code>fill</code>, the labels of a text
+layer with an <code>expected</code> model are chosen against that fill.</p></dd>
 
 
 <dt id="arg-area">area<a class="anchor" aria-label="anchor" href="#arg-area"></a></dt>
 <dd><p><code>"observed"</code> or <code>"expected"</code> cell areas (same as in
 <code><a href="geom_mosaic.html">geom_mosaic</a></code>). Give labels the same <code>area</code> as the
-mosaic layer, or set it once in <code><a href="mosaic_settings.html">mosaic_settings</a></code>.
-An effective model is required when using display_values = "expected" or
-"residual". Supply a formula or character shortcut directly, or omit the
-argument to inherit a model from <code><a href="mosaic_settings.html">mosaic_settings</a></code>.
-An explicitly supplied value takes priority, and <code>NULL</code> turns off a
-plot-level model for this layer.</p></dd>
+mosaic layer, or set it once in <code><a href="mosaic_settings.html">mosaic_settings</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

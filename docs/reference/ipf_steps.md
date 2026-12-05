@@ -36,10 +36,13 @@ ipf_steps(table, formula, eps = 0.1, iter = 20L)
 
   The loglinear model, as for
   [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html): variables
-  by name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`). A
-  left-hand side only names the counts in a data frame, and is otherwise
-  ignored. Alternatively, a list of margins, each a character vector of
-  variable names, as for the `margin` argument of
+  by name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`); `.` stands
+  for all the variables, as in
+  [`stats::glm()`](https://rdrr.io/r/stats/glm.html): `~ .` is mutual
+  independence and `~ .^2` fits all two-way margins. A left-hand side
+  only names the counts in a data frame, and is otherwise ignored.
+  Alternatively, a list of margins, each a character vector of variable
+  names, as for the `margin` argument of
   [`stats::loglin()`](https://rdrr.io/r/stats/loglin.html). An empty
   [`list()`](https://rdrr.io/r/base/list.html) is the equal-probability
   model: the starting table, with no steps.
@@ -60,9 +63,9 @@ An object of class `"ipf_steps"`, a list with:
 
   A data frame with one row per step: `step` (0 for the start), `cycle`,
   `margin` (the margin just fitted, e.g. `"Hair:Eye"`), `G2` and `X2`
-  (likelihood-ratio and Pearson chi-square of the fit at that step), and
-  `deviation` (the largest difference between the fitted and observed
-  margin before the step).
+  (likelihood-ratio and Pearson chi-square of the fit at that step,
+  leaving out cells with a zero fit), and `deviation` (the largest
+  difference between the fitted and observed margin before the step).
 
 - `fits`:
 
