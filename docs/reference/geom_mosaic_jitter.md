@@ -1,6 +1,7 @@
 # Jittered dots in Mosaic plots.
 
-A mosaic plat with jittered dots
+A mosaic plot with jittered dots: one point for each observation,
+scattered uniformly within its cell.
 
 ## Usage
 
@@ -210,6 +211,10 @@ stat_mosaic_jitter(
 A `ggplot2` layer that can be added to a plot.
 
 ## Details
+
+With non-integer weights, each cell's count is rounded to the nearest
+whole number of points (as in `geom_mosaic(jitter = TRUE)`), so the
+total number of points can differ slightly from the sum of the weights.
 
 Variables mapped only to `fill`, `alpha`, `colour`, or `shape` remain
 available to the mosaic calculation and point aesthetics, but are not

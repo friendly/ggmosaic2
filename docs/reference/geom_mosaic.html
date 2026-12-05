@@ -226,7 +226,10 @@ observed counts against the space the model allots them: crowded cells have
 more observations than expected (positive residuals), sparse cells fewer
 (Friendly, 1995). Points and tiles come from the same computation, so they
 always agree. For point aesthetics mapped to variables (with legends), use
-<code><a href="geom_mosaic_jitter.html">geom_mosaic_jitter</a></code> as a separate layer instead.</p></dd>
+<code><a href="geom_mosaic_jitter.html">geom_mosaic_jitter</a></code> as a separate layer instead. With
+non-integer weights, each cell's count is rounded to the nearest whole
+number of points, so the total number of points can differ slightly from
+the sum of the weights.</p></dd>
 
 
 <dt id="arg-jitter-shape">jitter_shape<a class="anchor" aria-label="anchor" href="#arg-jitter-shape"></a></dt>

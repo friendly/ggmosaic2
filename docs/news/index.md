@@ -70,6 +70,12 @@
   [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md)
   like the other mosaic layers, and accept `shape` mapped to a variable.
 
+- [`geom_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md)
+  now rounds non-integer cell counts (from non-integer weights) to the
+  nearest whole number of points, as `geom_mosaic(jitter = TRUE)` does.
+  Before, it truncated them, so a cell with a count below 1 got no
+  points.
+
 - Residual outline colours no longer interfere with a colour scale in
   another layer. Before, `geom_mosaic(expected = ...)` with, e.g.,
   `geom_mosaic_jitter(aes(colour = Hair))` recoloured the outlines and

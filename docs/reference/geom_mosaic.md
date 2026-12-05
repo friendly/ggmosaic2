@@ -227,7 +227,9 @@ stat_mosaic(
   computation, so they always agree. For point aesthetics mapped to
   variables (with legends), use
   [`geom_mosaic_jitter`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md)
-  as a separate layer instead.
+  as a separate layer instead. With non-integer weights, each cell's
+  count is rounded to the nearest whole number of points, so the total
+  number of points can differ slightly from the sum of the weights.
 
 - jitter_shape:
 
