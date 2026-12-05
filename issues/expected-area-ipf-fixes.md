@@ -77,3 +77,15 @@ After the rebase onto your later commits, both reviewers checked the branch agai
 | `R/stat-mosaic.r`, `R/stat-mosaic-jitter.r` | Each panel picks its slice of the table |
 | `tests/formula-parsing.R`, `tests/expected-table-facets.R` (new), `tests/ipf.R` | Regression tests |
 | `NEWS.md`, `man/*.Rd` | Docs updated |
+
+## Smaller bugs also fixed
+
+These are fixed too but not covered above. Problems introduced and fixed during the review itself are left out.
+
+- A fixed fill with `expected` plus a discrete fill scale (e.g. `scale_fill_manual()`) crashed with "Continuous value supplied to a discrete scale"; it now builds. This was already there before your commits.
+- A fixed fill with `expected` no longer trains a continuous fill scale the user added (such as `scale_fill_gradient2()`) on the residual range.
+- Tiles with a mapped fill plus `geom_mosaic_text(expected = ...)` crashed with "Continuous value supplied to a discrete scale"; they now build. This was already there before your commits.
+- Two long computed variables whose names rlang shortens to the same text (e.g. `factor(...)`) made a formula that named the second one silently fit the first; it now stops with an error suggesting positions.
+- Backticked computed variables in a formula, such as ``~ `factor(cyl)` + `factor(am)` ``, failed with "not found"; they now work.
+- `ipf_steps()` rejected a table whose dimension names aren't syntactic (e.g. "Hair Colour") as "not in the table"; such names now work by name and by position.
+- With an `expected` table, cells with observed and expected both 0 got a residual of about -1.5e-8 instead of exactly 0.
