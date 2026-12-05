@@ -8,10 +8,10 @@ template:
     code_font: {google: "JetBrains Mono"}
     danger: "#A6081A"
 
-cran:
-  icon: fab fa-r-project
-  href: https://cloud.r-project.org/package=pkgdown
-  aria-label: View on CRAN
+home:
+  links:
+  - text: Ask DeepWiki about ggmosaic2
+    href: https://deepwiki.com/friendly/ggmosaic2
 
 articles:
   - title: Getting started
