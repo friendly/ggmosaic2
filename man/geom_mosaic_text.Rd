@@ -137,8 +137,8 @@ black or white, whichever is easier to read against their cell. If
 \code{FALSE}, labels are black. Setting \code{colour} overrides this. The
 cell colour is taken from this layer's \code{fill}, so map \code{fill} in
 \code{ggplot()} rather than only in \code{geom_mosaic()}. Over
-\code{geom_mosaic()} tiles with a fixed \code{fill}, labels are chosen
-against that fill.}
+\code{geom_mosaic()} tiles with a fixed \code{fill}, the labels of a text
+layer with an \code{expected} model are chosen against that fill.}
 
 \item{area}{\code{"observed"} or \code{"expected"} cell areas (same as in
 \code{\link{geom_mosaic}}). Give labels the same \code{area} as the

@@ -40,7 +40,7 @@ Two independent reviewers re-checked every round of fixes, and the main problems
 
 These choices go beyond fixing a bug, so they deserve a look:
 
-1. **`.` means main effects, as in `glm()` and `loglm(Freq ~ ., data)`.** So `~ .` is independence and `~ .^n` is saturated. `loglm()` itself rejects `.` for a table, so this is a choice, not a copy.
+1. **`.` means main effects, as in `glm()` and `loglm(Freq ~ ., data)`.** So `~ .` is independence and, for three variables, `~ .^3` is saturated. `loglm()` itself rejects `.` for a table, so this is a choice, not a copy.
 2. **Long computed variables are referred to by position.** When rlang abbreviates a variable's name (e.g. `factor(...)`), naming it in a formula gives an error that suggests positions, rather than risking a match to the wrong variable.
 3. **Unobserved levels.** A level the table lacks is allowed when it has no observations in the data; those cells get expected 0 and residual 0.
 4. **The default jitter seed follows `set.seed()`.** Two `jitter = TRUE` layers made with no random draws in between get the same seed, and so the same relative point positions.
@@ -53,7 +53,8 @@ These problems were already there before your commits and are unchanged:
 
 - `geom_mosaic_jitter(seed = NA)` still draws its seed when the plot is built, so it uses up a random number and its points move between builds.
 - A fill mapped in `geom_mosaic()` plus `geom_mosaic_text(expected = ...)` gives black labels, because the text layer can't see the tile colours. Mapping fill in `ggplot()` avoids this.
-- `geom_mosaic_text(colour = NA)` draws white text.
+- `geom_mosaic_text(colour = NA)` draws the text in its cell's fill colour, so it is hard to see.
+- Over fixed-fill tiles, a text layer without its own `expected` model (e.g. `geom_mosaic(fill = "navy") + geom_mosaic_text()`) gives black labels, because it can't see the tile colour. Giving the text layer the same `expected` model fixes it.
 - `ggplotly()` drops jittered points and mosaic text.
 
 One sentence in your pressure-model vignette is affected by the seed fix and was left for you. It says the points "differ between two calls of `geom_mosaic()`", which now holds only if random numbers are drawn between the calls.
@@ -63,6 +64,8 @@ Package size: the built tarball is 5.0 MB, close to CRAN's 5 MB limit. The new v
 ## How it was checked, and files changed
 
 Two Claude Sonnet agents wrote the fixes, with Claude Opus coordinating. After each round, a Claude Opus agent and GPT 6.2 Astra checked the code independently. They reproduced every problem in R, compared plots with the code before the fixes, and ran `R CMD check`. Plots that don't use these features come out the same as before the fixes. The loop ran ten rounds and stopped once the remaining findings were contrived.
+
+After the rebase onto your later commits, both reviewers checked the branch again. Neither found anything of yours lost or changed: `ipf_steps()` with data frames, case-form data and two-sided formulas, `strip_mosaic_prefix()`, jitter rounding and MASS in Imports all give the same results as on `master`, and your error wording for `ipf_steps()` is kept. The vignette, README, pkgdown files and `TASKS.md` are identical to `master`. For 19 common plots, `ggplot_build()` gives the same data as on `master`; text layers carry three extra internal columns (`.tile_fill`, `.tile_alpha`, `.tile_under`).
 
 | File | What changed |
 | --- | --- |

@@ -315,8 +315,7 @@ number_model_variables <- function(formula, variables,
         stop("`", if (context == "ipf") "formula" else "expected",
              "` refers to variable ", e, ", but the ",
              if (context == "ipf") "table has " else "mosaic has ",
-             n, if (context == "ipf") " dimension" else " variable",
-             if (n != 1) "s", ". ",
+             n, " variable", if (n != 1) "s", ". ",
              if (context == "ipf") {
                "For equal probabilities in all cells, use `formula = list()`."
              } else {

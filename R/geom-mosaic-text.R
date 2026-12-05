@@ -51,8 +51,8 @@
 #'   \code{FALSE}, labels are black. Setting \code{colour} overrides this. The
 #'   cell colour is taken from this layer's \code{fill}, so map \code{fill} in
 #'   \code{ggplot()} rather than only in \code{geom_mosaic()}. Over
-#'   \code{geom_mosaic()} tiles with a fixed \code{fill}, labels are chosen
-#'   against that fill.
+#'   \code{geom_mosaic()} tiles with a fixed \code{fill}, the labels of a text
+#'   layer with an \code{expected} model are chosen against that fill.
 #' @param ... other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}.
 #'   Text aesthetics that can be controlled include: \code{size} (default: 2.7), \code{colour}/\code{color}, \code{fontface} ('plain', 'bold', 'italic', 'bold.italic'),
 #'   \code{family} (font family), \code{angle} (rotation in degrees), \code{hjust}/\code{vjust} (justification), and \code{lineheight}.

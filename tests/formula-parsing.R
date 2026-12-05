@@ -126,7 +126,7 @@ stopifnot(
 # The error message fits the caller
 err <- try(ipf_steps(HairEyeColor, ~ 1 + 4), silent = TRUE)
 stopifnot(inherits(err, "try-error"),
-          grepl("table has 3 dimensions", err, fixed = TRUE),
+          grepl("table has 3 variables", err, fixed = TRUE),
           !grepl("expected = ", err, fixed = TRUE))
 
 # ---- long expressions that share an abbreviated label ----------------------

@@ -152,7 +152,8 @@ to the mosaic variables by name (\code{names(dimnames(x))}); dimensions
 not in the mosaic are summed over. A data frame with a \code{Freq} column,
 as from \code{as.data.frame(table)}, is accepted too.
 With facets, each panel is compared with its own slice of the table, so
-the table needs a dimension for each facet variable (an error names any
+the table needs a dimension for each facet variable that splits the
+layer (an error names any
 it lacks). Models given as a formula or shortcut are fitted separately in
 each panel.
 When omitted, the value can be inherited from \code{\link{mosaic_settings}}.
