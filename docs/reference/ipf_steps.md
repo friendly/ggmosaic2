@@ -21,16 +21,25 @@ ipf_steps(table, formula, eps = 0.1, iter = 20L)
 
 - table:
 
-  A contingency table: a `table` or array with named `dimnames`, e.g.
-  [HairEyeColor](https://rdrr.io/r/datasets/HairEyeColor.html).
+  The data, in any of the three forms of frequency data: a contingency
+  table (a `table` or array with named `dimnames`, e.g.
+  [HairEyeColor](https://rdrr.io/r/datasets/HairEyeColor.html)); a data
+  frame in frequency form, with one row per cell and a column of counts
+  (e.g. `as.data.frame(HairEyeColor)`); or a data frame in case form,
+  with one row per observation. In a data frame, the counts are the
+  column named on the left of `formula` (`Freq ~ Hair + Eye`), otherwise
+  a column `Freq` if there is one; without either, each row counts once.
+  All other columns are the table's variables, so select the ones wanted
+  first.
 
 - formula:
 
   The loglinear model, as for
   [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html): variables
-  by name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`).
-  Alternatively, a list of margins, each a character vector of variable
-  names, as for the `margin` argument of
+  by name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`). A
+  left-hand side only names the counts in a data frame, and is otherwise
+  ignored. Alternatively, a list of margins, each a character vector of
+  variable names, as for the `margin` argument of
   [`stats::loglin()`](https://rdrr.io/r/stats/loglin.html). An empty
   [`list()`](https://rdrr.io/r/base/list.html) is the equal-probability
   model: the starting table, with no steps.
@@ -145,8 +154,12 @@ ftable(steps$fits[[2]])
 #>       Hazel      5.0    5.0
 #>       Green      8.0    8.0
 
-# Draw a step as an expected-area mosaic with the observations as points
+# The same from a data frame in frequency form
 hec <- as.data.frame(HairEyeColor)
+ipf_steps(hec, Freq ~ (Hair + Eye + Sex)^2)$cycles
+#> [1] 5
+
+# Draw a step as an expected-area mosaic with the observations as points
 ggplot(hec, aes(x = product(Sex, Hair, Eye), weight = Freq)) +
   geom_mosaic(expected = steps$fits[[2]], area = "expected",
               jitter = TRUE, jitter_colour = "black", seed = 1995) +

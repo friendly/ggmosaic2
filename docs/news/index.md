@@ -29,7 +29,11 @@
   fits a loglinear model by iterative proportional fitting, as
   [`loglin()`](https://rdrr.io/r/stats/loglin.html) does, but keeps the
   fitted table after every step, so each step can be drawn with
-  `geom_mosaic(expected = <table>, area = "expected")`.
+  `geom_mosaic(expected = <table>, area = "expected")`. The data can be
+  a table or a data frame in frequency or case form; the model is a
+  `loglm()`-style formula or a
+  [`loglin()`](https://rdrr.io/r/stats/loglin.html)-style list of
+  margins.
 
 - New vignette, “Visualizing loglinear models: the pressure model”, on
   expected-area mosaics with jittered observations (Friendly, 1995),
