@@ -175,6 +175,13 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   as `geom_mosaic(jitter = TRUE)` does; documented in its details. Test in
   `tests/expected-area.R`.
 - [ ] Release: version number, DESCRIPTION `Date`, NEWS heading.
+- [X] Fixes to the expected-area/IPF commits (Gavin, `issues/expected-area-ipf-fixes.md`): the six
+  design decisions listed there are confirmed (2026-12-05), including `.` = all main effects and
+  label boxes over fixed-fill tiles taking the drawn tile colour.
+- [ ] `pressure-model.Rmd`: the sentence saying jittered points "differ between two calls of
+  `geom_mosaic()`" holds only if random numbers are drawn between the calls (seed fix).
+- [ ] Package size: the built tarball is now 5.0 MB, at CRAN's limit (pressure-model vignette HTML
+  is 1.8 MB of it); the 2.4 MB figure above is out of date.
 
 ### Next
 

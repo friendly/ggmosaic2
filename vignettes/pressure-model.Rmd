@@ -22,7 +22,10 @@ knitr::opts_chunk$set(
 
 ```{r libraries}
 library(ggmosaic2)
-hec <- as.data.frame(HairEyeColor)
+# Short Sex labels, so they fit in the narrow columns of three-way mosaics
+HEC <- HairEyeColor
+dimnames(HEC)$Sex <- c("M", "F")
+hec <- as.data.frame(HEC)
 theme_set(theme_mosaic(base_size = 12))
 ```
 
@@ -223,15 +226,18 @@ plots <- lapply(names(opts), function(nm)
 show_grid(plots, 2, 2)
 ```
 
-`seed` fixes the point positions. Without it, a seed is chosen when the layer
-is created, so the points stay put when the plot is redrawn or resized, but
-differ between two calls of `geom_mosaic()`.
+`seed` fixes the point positions. Without it, a seed is taken from the current
+random-number state when the layer is created, without drawing from it. The
+points stay put when the plot is redrawn or resized, and follow `set.seed()`.
+Two calls of `geom_mosaic()` give the same points unless random numbers are
+drawn between them.
 
 ## Three-way tables: which model?
 
 In `product(Sex, Hair, Eye)`, Eye gives the columns, Hair the rows, and Sex
-the innermost split, so the symbols now distinguish Male and Female. The areas
-show what each model predicts; compare how crowded the cells are.
+the innermost split, so the symbols now distinguish males (M) and females
+(F). The areas show what each model predicts; compare how crowded the cells
+are.
 
 ```{r threeway, fig.width = 9, fig.height = 4}
 models <- list(
@@ -275,7 +281,7 @@ in the forced partitions, falls at every step.
 each step:
 
 ```{r ipf-steps}
-steps <- ipf_steps(HairEyeColor, ~ (Hair + Eye + Sex)^2)
+steps <- ipf_steps(HEC, ~ (Hair + Eye + Sex)^2)
 steps
 ```
 

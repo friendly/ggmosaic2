@@ -40,6 +40,8 @@ Two independent reviewers re-checked every round of fixes, and the main problems
 
 These choices go beyond fixing a bug, so they deserve a look:
 
+**All six confirmed by Michael, 2026-12-05.** For 5, the label box takes the drawn tile colour, so a fixed fill wins over residual colours in the labels too.
+
 1. **`.` means main effects, as in `glm()` and `loglm(Freq ~ ., data)`.** So `~ .` is independence and, for three variables, `~ .^3` is saturated. `loglm()` itself rejects `.` for a table, so this is a choice, not a copy.
 2. **Long computed variables are referred to by position.** When rlang abbreviates a variable's name (e.g. `factor(...)`), naming it in a formula gives an error that suggests positions, rather than risking a match to the wrong variable.
 3. **Unobserved levels.** A level the table lacks is allowed when it has no observations in the data; those cells get expected 0 and residual 0.

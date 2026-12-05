@@ -12,3 +12,6 @@ issues/vignette-outline-extended-topics.html
 dev/*.html
 
 Rplots.pdf
+
+# Example animations
+examples/*.gif
