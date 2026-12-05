@@ -110,13 +110,14 @@ Verified against current `R/` source, not just the docs' own claims.
 
 Motivated by Friendly (1995), "Conceptual and visual models for categorical data"
 (`https://friendly.github.io/papers/amstat95.pdf`) and the notes in `dev/pressure-model.md`.
-Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
+Version bumped to 0.5.1.9100, then released as 0.6.0 (2026-12-05). All merged to `master` on
+2026-12-04 and 2026-12-05.
 
 - [X] Expected-area mosaics: `area = c("observed", "expected")` on all six mosaic layer
   constructors and in `mosaic_settings()`; counts and residuals stay observed.
 - [X] `geom_mosaic(jitter = TRUE)`: one point per observation in each cell, from the same
   computation as the tiles. Options `jitter_shape` (default: shape by first `product()`
-  variable, mainly filled symbols 15–18, 1, 2, 5, 13, ...), `jitter_colour`, `jitter_size`
+  variable, mainly filled symbols 15–18, 1, 2, 5, 13, ...), `jitter_colour` (alias `jitter_color`), `jitter_size`
   (default 1.5), `jitter_alpha` (default 1), `seed`.
 - [X] `expected` formulas read as by `MASS::loglm()`/`vcd::mosaic()`: by name or position
   (`~ 1` is the first variable, not an intercept); new `"equal"` shortcut for equal
@@ -132,9 +133,9 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   `loglin()`/`loglm()`. Tests in `tests/ipf.R`, `tests/expected-area.R`.
 - [X] New vignette `vignettes/pressure-model.Rmd`, "Visualizing loglinear models: the pressure
   model" (replaces the draft `dev/expected-area-gallery.Rmd`), with selected IPF steps and the
-  animation. The GIF (`vignettes/fig/ipf-hec.gif`, 2 MB) is made by `dev/make-ipf-gif.R`; it is
-  in `.Rbuildignore`, used directly by pkgdown, and linked from GitHub `master` in other builds
-  (keeps the tarball at 2.4 MB).
+  animation. The GIF (`vignettes/fig/ipf-hec.gif`, 1.5 MB at `fps = 8`) is made by
+  `dev/make-ipf-gif.R`; it is in `.Rbuildignore`, used directly by pkgdown, and linked from
+  GitHub `master` in other builds (the tarball is 2.3 MB, measured 2026-12-05).
 - [X] Vignette section "The idea: pressure and energy", following Friendly (1995, sec. 2.2): a
   ggplot2 redrawing of the paper's Fig. 2 (71 red-haired people at ambient pressure and
   compressed to height p = 0.12; pressure ↔ observation density, energy −log p ↔ −log
@@ -146,11 +147,12 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   of Categorical Data*, pp. 17–35) and `Sall:91b` added to `vignettes/vcd.bib`; the vignette
   uses pandoc citations with `apa.csl`. DOI added to the `geom_mosaic()` and `ipf_steps()`
   references.
-- [X] `NEWS.md`: development heading is now `## Version 0.5.1.9100 (development)`, because pkgdown
-  drops NEWS sections without a version number. Update it when the version changes.
-- [X] Prototype animation helpers in `dev/ipf-animate.R`: `ipf_plot()`, `ipf_gif()` (timed in
-  seconds: `pause`, `move`, `fps`), `ipf_panels()`, `ipf_trace()`. Animation stops step-by-step
-  once a cycle lowers G² by < 1% (`ipf_visible_cycles()`), then glides to the converged fit.
+- [X] `NEWS.md`: the heading must carry a version number (pkgdown drops NEWS sections without
+  one); now `## Version 0.6.0`. Update it when the version changes.
+- [X] Prototype animation helpers `ipf_plot()`, `ipf_gif()` (timed in seconds: `pause`, `move`,
+  `fps`), `ipf_panels()`, `ipf_trace()`. Animation stops step-by-step once a cycle lowers G² by
+  < 1% (`ipf_visible_cycles()`), then glides to the converged fit. Moved into the package on
+  2026-12-05 (see below); `dev/ipf-animate.R` and `dev/ipf.R` removed.
 
 ### Pre-release review (2026-12-04)
 
@@ -159,8 +161,9 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   `pearson` is `NaN` in that case.)
 - [X] MASS moved from Suggests to Imports (`importFrom(MASS, loglm)` via `ipf_steps()`), so
   `tests/ipf.R` and `tests/expected-area.R` can call `MASS::loglm()` without a guard.
-- [ ] `jitter_colour = "fill"` default makes points nearly invisible in cells with residual ≈ 0;
-  every example overrides it with `"black"`. Decide on a new default.
+- [ ] `jitter_color = "fill"` default makes points nearly invisible in cells with residual ≈ 0;
+  every example overrides it with `"black"` (the `ipf_*()` functions default to `"black"`).
+  Decide on a new default for `geom_mosaic()`.
 - [X] `ipf_steps()` inputs: data frames in frequency form (counts from the formula's response,
   else `Freq`) or case form (`ipf_table()`, via `xtabs()`); a formula response is otherwise
   ignored; bad variable numbers give an error naming `formula` and suggesting `list()`
@@ -179,10 +182,17 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
 - [X] Fixes to the expected-area/IPF commits (Gavin, `issues/expected-area-ipf-fixes.md`): the six
   design decisions listed there are confirmed (2026-12-05), including `.` = all main effects and
   label boxes over fixed-fill tiles taking the drawn tile colour.
-- [ ] `pressure-model.Rmd`: the sentence saying jittered points "differ between two calls of
-  `geom_mosaic()`" holds only if random numbers are drawn between the calls (seed fix).
-- [ ] Package size: the built tarball is now 5.0 MB, at CRAN's limit (pressure-model vignette HTML
-  is 1.8 MB of it); the 2.4 MB figure above is out of date.
+- [X] `pressure-model.Rmd`: the sentence saying jittered points "differ between two calls of
+  `geom_mosaic()`" now says they follow `set.seed()` and differ only if random numbers are drawn
+  between the calls (2026-12-05).
+- [X] Package size: Gavin's notes gave 5.0 MB, but `R CMD build` on 2026-12-05 gives 2.29 MB. The
+  largest file is `inst/doc/introducing-ggmosaic2.html` (1.35 MB); the GIF is not in the tarball.
+- [X] Pressure-model vignette: Sex relabeled `M`/`F` (`HEC` table) so the labels fit in narrow
+  columns; "Comparison with vcd" uses `gp = vcd::shading_Friendly`, with a note that vcd shades
+  in steps where `scale_fill_residual()` is continuous (2026-12-05).
+- [X] American spelling in all docs, vignettes and NEWS (color, colored, labeled);
+  `geom_mosaic(jitter_color =)` added as an alias for `jitter_colour` (it used to warn
+  "Duplicated aesthetics"); the `ipf_*()` functions accept either spelling (2026-12-05).
 
 ### Next
 
@@ -191,14 +201,16 @@ Version bumped to 0.5.1.9100. All merged to `master` on 2026-12-04.
   help page with a "Using your own data" section in Details. Default mapping is `product()` of all
   variables; `...` goes to `geom_mosaic()`; default `fps = 8`. gifski and ragg in Suggests.
   `ipf_steps()` on a data frame now keeps only the model's variables, as `loglm()` does.
-- [ ] Re-render `vignettes/fig/ipf-hec.gif` (`dev/make-ipf-gif.R`): it still shows Male/Female.
+- [X] Re-rendered `vignettes/fig/ipf-hec.gif` with `M`/`F` labels at `fps = 8` (1.5 MB).
+- [X] `examples/HEC-animation.R`: GIFs for `~ (Hair + Eye + Sex)^2` and mutual independence
+  (`examples/*.gif` git-ignored).
 - [ ] Maybe: `plot()` method for `ipf_steps` (= `ipf_trace()`); per-frame GIF delays (magick) so
   pauses are one frame each, for much smaller files.
 - [ ] gganimate version: see `dev/ipf-animation.md` — (1) precompute layer data and animate plain
   geoms, (2) let `geom_mosaic()` take the IPF step from a data column (one mosaic per step),
   (3) the same mechanism giving `facet_wrap(~ step)` small multiples. Not started.
-- [ ] Vignette polish: overlapping Sex labels in narrow columns (Hazel/Green); maybe MP4 via
-  `av` instead of GIF; review the text.
+- [ ] Vignette polish: maybe MP4 via `av` instead of GIF; review the text. (Overlapping Sex
+  labels fixed by `M`/`F`.)
 - [ ] `jitter_scale` (one point per *k* observations, as in `vcdExtra::labeling_points(scale = )`)
   for large tables; zero cells / tiny expected counts not handled specially yet.
 - [ ] Symbol order follows factor levels (HairEyeColor: Black, Brown, Red, Blond); the paper
