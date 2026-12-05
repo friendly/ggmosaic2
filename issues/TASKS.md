@@ -12,6 +12,34 @@ yet merged to `master`), with his own open list in `issues/GK-ideas.md` there.
 
 As these items are resolved, check them off as [X].
 
+## Pick up here (as of 2026-12-05, evening)
+
+State: `master` at 9ba5220 + pkgdown commit, version 0.6.0, all pushed. `R CMD check` 0/0/0, all
+tests pass. The 0.6.0 work (expected-area mosaics, jitter, `ipf_steps()`, `ipf_plot()` family,
+`plot()` method, pressure-model vignette) is done; what remains is polish, under
+"Expected-area mosaics ... / Next" below.
+
+On another machine:
+
+1. Dropbox and git together: check for "conflicted copy" files in `.git/` before trusting
+   `git status`; then `git pull` (expect pkgdown "Update pkgdown site (GHA)" commits).
+2. Reinstall the package there (`R CMD INSTALL .` or `devtools::install()`, *with* docs) so
+   `?ipf_plot` and `plot(<ipf_steps>)` exist; `ipf_gif()` needs gifski (ragg optional),
+   `ipf_panels()` needs patchwork.
+3. Close the pressure-model vignette in RStudio on the other machine first: an unsaved buffer
+   there will overwrite edits when saved.
+
+Open question (undecided): replace the gganimate item below with cheaper steps (easing in
+`ipf_gif()`, an MP4 option via `av`, and an experiment: does `geom_mosaic(expected = <table with a
+step dimension>) + facet_wrap(~ step)` already give one mosaic per step, via the facet slicing of
+`expected`?), keeping "animate mosaics over a variable with gganimate" as a longer-term idea. The
+point of gganimate would be option (2): `geom_mosaic()` taking its state from a data column, so
+any mosaic could be animated or faceted over a variable, not just IPF steps. `ipf_gif()` already
+does the IPF animation without it.
+
+Before release: `R CMD check --as-cran`, review the vignette text, and decide whether the
+per-frame-delay GIF (magick) is worth it (the GIF is not in the tarball, 2.3 MB).
+
 ## Resolved / shipped
 
 Verified against current `R/` source, not just the docs' own claims.
