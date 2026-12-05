@@ -428,12 +428,19 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 ## Comparison with vcd
 
 `vcd::mosaic(type = "expected")` draws the same expected-area cells
-(stacking Hair from the top):
+(stacking Hair from the top). With `gp = vcd::shading_Friendly`, its
+colours and outlines follow the same scheme as
+[`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md):
+blue with a solid outline for positive residuals, red with a dashed
+outline for negative ones. vcd shades in steps (none below ±2, light to
+±4, full beyond), where
+[`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
+shades continuously.
 
 ``` r
 
 vcd::mosaic(margin.table(HairEyeColor, 1:2), expected = ~ Hair + Eye,
-            type = "expected", shade = TRUE, legend = FALSE)
+            type = "expected", gp = vcd::shading_Friendly, legend = FALSE)
 ```
 
 ![](pressure-model_files/figure-html/vcd-1.png)

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1.9100</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.5.1.9100" id="version-0519100-development">Version 0.5.1.9100 (development)<a class="anchor" aria-label="anchor" href="#version-0519100-development"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.6.0" id="version-060">Version 0.6.0<a class="anchor" aria-label="anchor" href="#version-060"></a></h2>
 <ul><li><p>Expected-area mosaics: <code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code>, <code><a href="../reference/geom_mosaic_text.html">geom_mosaic_text()</a></code>, <code><a href="../reference/geom_mosaic_jitter.html">geom_mosaic_jitter()</a></code> and their <code>stat_*()</code> versions gain <code>area = c("observed", "expected")</code>. With <code>area = "expected"</code>, cell areas are the frequencies fitted by the <code>expected</code> model (as in <code>vcd::mosaic(type = "expected")</code>), while counts and residuals remain observed. <code>area</code> can be set for all layers in <code><a href="../reference/mosaic_settings.html">mosaic_settings()</a></code>.</p></li>
 <li><p><code>geom_mosaic(jitter = TRUE)</code> draws one point per observation inside each cell, from the same computation as the tiles, so points and tiles always agree. In an expected-area mosaic this is the “pressure” display of Friendly (1995): crowded cells hold more observations than the model expects. Points get a different shape for each category of the first <code><a href="../reference/product.html">product()</a></code> variable (<code>jitter_shape = "first"</code>), coloured by their cell’s fill (<code>jitter_colour = "fill"</code>); see also <code>jitter_size</code> (default 1.5), <code>jitter_alpha</code> (default 1) and <code>seed</code>.</p></li>
 <li><p>New <code><a href="../reference/ipf_steps.html">ipf_steps()</a></code> fits a loglinear model by iterative proportional fitting, as <code><a href="https://rdrr.io/r/stats/loglin.html" class="external-link">loglin()</a></code> does, but keeps the fitted table after every step, so each step can be drawn with <code>geom_mosaic(expected = &lt;table&gt;, area = "expected")</code>. The data can be a table or a data frame in frequency or case form; the model is a <code>loglm()</code>-style formula or a <code><a href="https://rdrr.io/r/stats/loglin.html" class="external-link">loglin()</a></code>-style list of margins. As in <code>loglm()</code>, a data frame gives a table of the model’s variables only.</p></li>

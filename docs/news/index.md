@@ -1,6 +1,6 @@
 # Changelog
 
-## Version 0.5.1.9100 (development)
+## Version 0.6.0
 
 - Expected-area mosaics:
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
