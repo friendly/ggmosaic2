@@ -59,7 +59,9 @@
 #'   Formulas are read as by \code{MASS::loglm()} and \code{vcd::mosaic()}:
 #'   terms are the mosaic's variables, by name (\code{~ Hair + Eye}) or by
 #'   position (\code{~ 1 + 2}), so \code{~ 1} means the first variable, not
-#'   an intercept. Positions count the \code{product()} variables in order,
+#'   an intercept. A \code{.} stands for all the variables, as in
+#'   \code{glm()}: \code{~ .} is independence and \code{~ .^2} has all
+#'   two-way terms. Positions count the \code{product()} variables in order,
 #'   then the \code{conds} variables. Shortcuts: \code{"independence"} (all
 #'   main effects), \code{"conditional"} (independence given \code{conds}),
 #'   \code{"saturated"}, and \code{"equal"} (the same expected frequency in
@@ -70,6 +72,10 @@
 #'   to the mosaic variables by name (\code{names(dimnames(x))}); dimensions
 #'   not in the mosaic are summed over. A data frame with a \code{Freq} column,
 #'   as from \code{as.data.frame(table)}, is accepted too.
+#'   With facets, each panel is compared with its own slice of the table, so
+#'   the table needs a dimension for each facet variable (an error names any
+#'   it lacks). Models given as a formula or shortcut are fitted separately in
+#'   each panel.
 #'   When omitted, the value can be inherited from \code{\link{mosaic_settings}}.
 #'   An explicitly supplied layer value takes priority; in particular,
 #'   \code{expected = NULL} turns off a plot-level model for that layer.
@@ -79,7 +85,9 @@
 #'   outline and negative residuals a dashed dark red outline by default.
 #'   Residuals within numerical tolerance of zero receive a solid black
 #'   outline. Set \code{colour = NA} to remove the outlines from both the cells
-#'   and the residual legend.
+#'   and the residual legend. A fixed \code{fill} (e.g. \code{fill = "white"})
+#'   keeps the outlines but replaces the residual shading, with no fill scale
+#'   or legend.
 #' @param area Which frequencies determine the cell areas. \code{"observed"}
 #'   (the default) gives the usual mosaic. \code{"expected"} sizes each cell by
 #'   the frequency fitted by the \code{expected} model (which must be given),
@@ -113,7 +121,8 @@
 #'   fades the tiles but leaves the points opaque.
 #' @param seed Random seed for the point positions. The default, \code{NA},
 #'   picks one when the layer is created, so the points do not move when the
-#'   plot is redrawn or resized.
+#'   plot is redrawn or resized. It follows \code{set.seed()}, and creating
+#'   the layer does not use up any random numbers.
 #' @param ... other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}. They may also be parameters to the paired geom/stat.
 #' @return A `ggplot2` layer that can be added to a plot.
 #' @examples
@@ -287,8 +296,10 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
     stop("`jitter` must be TRUE or FALSE.", call. = FALSE)
   }
   if (jitter && (is.null(seed) || is.na(seed))) {
-    # chosen once, here, so redraws of the plot reuse the same points
-    seed <- sample.int(.Machine$integer.max, 1L)
+    # chosen once, here, so redraws of the plot reuse the same points, without
+    # drawing any random number (it follows set.seed(); see
+    # mosaic_default_seed())
+    seed <- mosaic_default_seed()
   }
 
   mosaic_layer(

@@ -88,6 +88,8 @@ StatMosaicJitter <- ggplot2::ggproto(
     #cat("compute_panel from StatMosaic\n")
     #browser()
 
+    expected <- panel_expected(expected, data)
+
     if (is.null(mosaic_spec)) {
       mosaic_spec <- list(
         marg = names(data)[grep("x__", names(data))],

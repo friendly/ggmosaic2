@@ -98,3 +98,16 @@ stopifnot(identical(
   ggmosaic2:::strip_mosaic_prefix(c("x__Hair", "x__fill__Hair", "x__alpha__Eye", "conds1__Sex")),
   c("Hair", "Hair", "Eye", "Sex")
 ))
+
+# a zero in an observed margin gives zero fitted cells: X2 is computed over
+# the cells with a positive fit (as G2 is), not NaN
+t2 <- HairEyeColor
+t2["Blond", , ] <- 0
+sz <- ipf_steps(t2, ~ Hair + Eye + Sex)
+last <- sz$fits[[length(sz$fits)]]
+stopifnot(
+  any(last == 0),
+  all(is.finite(sz$steps$X2)), all(is.finite(sz$steps$G2)),
+  isTRUE(all.equal(sz$steps$X2[nrow(sz$steps)],
+                   sum((t2[last > 0] - last[last > 0])^2 / last[last > 0])))
+)

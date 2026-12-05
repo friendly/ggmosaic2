@@ -19,12 +19,13 @@
 #'   row counts once. All other columns are the table's variables, so select
 #'   the ones wanted first.
 #' @param formula The loglinear model, as for [MASS::loglm()]: variables by
-#'   name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`). A left-hand side
-#'   only names the counts in a data frame, and is otherwise ignored.
-#'   Alternatively, a list of margins, each a character vector of variable
-#'   names, as for the `margin` argument of [stats::loglin()]. An empty
-#'   `list()` is the equal-probability model: the starting table, with no
-#'   steps.
+#'   name or by position (`~ Hair*Eye + Sex` or `~ 1*2 + 3`); `.` stands for
+#'   all the variables, as in [stats::glm()]: `~ .` is mutual independence
+#'   and `~ .^2` fits all two-way margins. A left-hand side only names the
+#'   counts in a data frame, and is otherwise ignored. Alternatively, a
+#'   list of margins, each a character vector of variable names, as for the
+#'   `margin` argument of [stats::loglin()]. An empty `list()` is the
+#'   equal-probability model: the starting table, with no steps.
 #' @param eps,iter Convergence, as in [stats::loglin()]: stop after the first
 #'   cycle (one step for each margin) in which no fitted margin differed from
 #'   the observed margin by more than `eps`, or after `iter` cycles.
@@ -45,7 +46,8 @@
 #'     \item{`steps`}{A data frame with one row per step: `step` (0 for the
 #'       start), `cycle`, `margin` (the margin just fitted, e.g.
 #'       `"Hair:Eye"`), `G2` and `X2` (likelihood-ratio and Pearson
-#'       chi-square of the fit at that step), and `deviation` (the largest
+#'       chi-square of the fit at that step, leaving out cells with a zero
+#'       fit), and `deviation` (the largest
 #'       difference between the fitted and observed margin before the step).}
 #'     \item{`fits`}{A list of fitted tables, `fits[[k + 1]]` for step `k`.}
 #'     \item{`margins`}{The margins fitted, a list of character vectors.}
@@ -160,6 +162,9 @@ ipf_margins <- function(formula, varnames) {
   if (length(factors) == 0) {
     return(list())  # no terms: the equal-probability model
   }
+  # Names that are not syntactic (`Hair Colour`) come back from terms() with
+  # backticks (as deparsed): use the plain names of the variables.
+  rownames(factors) <- terms_variable_names(trms)
   unknown <- setdiff(rownames(factors), varnames)
   if (length(unknown)) {
     stop("Variable(s) not in the table: ", paste(unknown, collapse = ", "),

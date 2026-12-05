@@ -33,20 +33,26 @@
 #'   \code{expected} or inherited from \code{\link{mosaic_settings}}.
 #' @param format_digits Number of decimal places for formatting numeric values (default: 1).
 #'   Only used when display_values is not "label".
-#' @param expected Optional loglinear model specification (same as in \code{geom_mosaic}).
-#' @param area \code{"observed"} or \code{"expected"} cell areas (same as in
-#'   \code{\link{geom_mosaic}}). Give labels the same \code{area} as the
-#'   mosaic layer, or set it once in \code{\link{mosaic_settings}}.
+#' @param expected Optional loglinear model specification (same as in
+#'   \code{\link{geom_mosaic}}, which describes the formulas, including
+#'   variables by position and \code{.}, and the tables of expected
+#'   frequencies that are accepted).
 #'   An effective model is required when using display_values = "expected" or
-#'   "residual". Supply a formula or character shortcut directly, or omit the
+#'   "residual". Supply a formula, a character shortcut or a table of expected
+#'   frequencies directly, or omit the
 #'   argument to inherit a model from \code{\link{mosaic_settings}}.
 #'   An explicitly supplied value takes priority, and \code{NULL} turns off a
 #'   plot-level model for this layer.
+#' @param area \code{"observed"} or \code{"expected"} cell areas (same as in
+#'   \code{\link{geom_mosaic}}). Give labels the same \code{area} as the
+#'   mosaic layer, or set it once in \code{\link{mosaic_settings}}.
 #' @param auto_contrast If \code{TRUE} (the default), labels are drawn in
 #'   black or white, whichever is easier to read against their cell. If
 #'   \code{FALSE}, labels are black. Setting \code{colour} overrides this. The
 #'   cell colour is taken from this layer's \code{fill}, so map \code{fill} in
-#'   \code{ggplot()} rather than only in \code{geom_mosaic()}.
+#'   \code{ggplot()} rather than only in \code{geom_mosaic()}. Over
+#'   \code{geom_mosaic()} tiles with a fixed \code{fill}, labels are chosen
+#'   against that fill.
 #' @param ... other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}.
 #'   Text aesthetics that can be controlled include: \code{size} (default: 2.7), \code{colour}/\code{color}, \code{fontface} ('plain', 'bold', 'italic', 'bold.italic'),
 #'   \code{family} (font family), \code{angle} (rotation in degrees), \code{hjust}/\code{vjust} (justification), and \code{lineheight}.
@@ -225,6 +231,29 @@ mosaic_text_auto_colour <- function(data) {
     get("alpha")
   } else {
     mosaic_tile_alpha()
+  }
+  # Tiles with a fixed fill (and alpha): the layer carries them in columns that
+  # are not aesthetics, so no fill scale is trained on them (NA: use the above)
+  tile_fill <- get(".tile_fill")
+  if (!is_label && !is.null(tile_fill)) {
+    tile_fill <- rep_len(as.character(tile_fill), n)
+    own_fill <- if (is.character(fill) || is.factor(fill)) {
+      as.character(fill)
+    } else {
+      rep(NA_character_, n)  # e.g. numeric residuals with no scale: black
+    }
+    fill <- ifelse(is.na(tile_fill), own_fill, tile_fill)
+    tile_alpha <- rep_len(as.numeric(get(".tile_alpha")), n)
+    bg_alpha <- ifelse(is.na(tile_alpha), rep_len(bg_alpha, n), tile_alpha)
+    # A tile of mapped alpha (`.tile_alpha` NA) is seen with each row's alpha,
+    # over what is under it (`.tile_under`; mosaic_tile_seen()).
+    mapped <- is.na(tile_alpha) & !is.na(tile_fill)
+    if (any(mapped)) {
+      under <- get(".tile_under")
+      under <- if (is.null(under)) rep(NA_character_, n) else rep_len(as.character(under), n)
+      fill[mapped] <- mosaic_tile_seen(tile_fill, bg_alpha, under)[mapped]  # NA: black
+      bg_alpha[mapped] <- 1
+    }
   }
   out <- contrast_text_colour(fill, bg_alpha)
   out[!on] <- "black"

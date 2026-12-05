@@ -17,12 +17,13 @@ row counts once. All other columns are the table's variables, so select
 the ones wanted first.}
 
 \item{formula}{The loglinear model, as for \code{\link[MASS:loglm]{MASS::loglm()}}: variables by
-name or by position (\code{~ Hair*Eye + Sex} or \code{~ 1*2 + 3}). A left-hand side
-only names the counts in a data frame, and is otherwise ignored.
-Alternatively, a list of margins, each a character vector of variable
-names, as for the \code{margin} argument of \code{\link[stats:loglin]{stats::loglin()}}. An empty
-\code{list()} is the equal-probability model: the starting table, with no
-steps.}
+name or by position (\code{~ Hair*Eye + Sex} or \code{~ 1*2 + 3}); \code{.} stands for
+all the variables, as in \code{\link[stats:glm]{stats::glm()}}: \code{~ .} is mutual independence
+and \code{~ .^2} fits all two-way margins. A left-hand side only names the
+counts in a data frame, and is otherwise ignored. Alternatively, a
+list of margins, each a character vector of variable names, as for the
+\code{margin} argument of \code{\link[stats:loglin]{stats::loglin()}}. An empty \code{list()} is the
+equal-probability model: the starting table, with no steps.}
 
 \item{eps, iter}{Convergence, as in \code{\link[stats:loglin]{stats::loglin()}}: stop after the first
 cycle (one step for each margin) in which no fitted margin differed from
@@ -34,7 +35,8 @@ An object of class \code{"ipf_steps"}, a list with:
 \item{\code{steps}}{A data frame with one row per step: \code{step} (0 for the
 start), \code{cycle}, \code{margin} (the margin just fitted, e.g.
 \code{"Hair:Eye"}), \code{G2} and \code{X2} (likelihood-ratio and Pearson
-chi-square of the fit at that step), and \code{deviation} (the largest
+chi-square of the fit at that step, leaving out cells with a zero
+fit), and \code{deviation} (the largest
 difference between the fitted and observed margin before the step).}
 \item{\code{fits}}{A list of fitted tables, \code{fits[[k + 1]]} for step \code{k}.}
 \item{\code{margins}}{The margins fitted, a list of character vectors.}

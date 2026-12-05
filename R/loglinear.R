@@ -65,28 +65,11 @@ build_model_formula <- function(expected, vars, conds = NULL,
     return(NULL)
   }
 
-  # If expected is already a formula, map it to use prefixed variable names
+  # If expected is already a formula, map it to use internal variable names
   if (is.formula(expected)) {
-    # Create a mapping from original names to prefixed names
-    # vars and conds contain prefixed names like "x__Class", "x__Sex"
-    # We need to strip prefixes to match against user's formula terms
+    # vars and conds contain internal names like ".mosaic_x1" (or, from direct
+    # prodcalc() calls, old-style "x__Class")
     all_prefixed_vars <- c(vars, conds)
-
-    # As in MASS::loglm() and loglin(), numbers in the formula are variable
-    # positions: ~ 1 + 2 is ~ A + B. Replace them by the internal names
-    # before terms(), which would otherwise read `1` as an intercept.
-    expected <- number_model_variables(
-      expected,
-      mosaic_variable_order(all_prefixed_vars, variable_labels)
-    )
-
-    # Extract the formula terms (variable names from user's formula)
-    formula_terms <- attr(terms(expected), "term.labels")
-    if (length(formula_terms) == 0) {
-      stop("The `expected` formula has no terms. For the model with equal ",
-           "probabilities in all cells, use `expected = \"equal\"`.",
-           call. = FALSE)
-    }
 
     if (is.null(variable_labels)) {
       # Backwards-compatible path for direct prodcalc() calls and old-style
@@ -98,42 +81,35 @@ build_model_formula <- function(expected, vars, conds = NULL,
       original_names[missing_labels] <- all_prefixed_vars[missing_labels]
     }
 
-    # Create mapping: original_name -> prefixed_name. Internal names map to
-    # themselves (they come from numbered terms, see above).
-    name_map <- c(
-      setNames(all_prefixed_vars, original_names),
-      setNames(all_prefixed_vars, all_prefixed_vars)
+    # Read the formula once, before terms(), so that terms() only ever sees
+    # internal names (and subtraction such as `. - Hair` cancels correctly):
+    # numbers are variable positions (as in MASS::loglm() and loglin(),
+    # ~ 1 + 2 is ~ A + B, where terms() would read `1` as an intercept), `.`
+    # is all the variables, and a variable's public name or expression
+    # (`Hair`, `cut(mpg, 3)`, `base::factor(cyl == 4)`) becomes its internal
+    # name.
+    ordered <- match(mosaic_variable_order(all_prefixed_vars, variable_labels),
+                     all_prefixed_vars)
+    expected <- number_model_variables(
+      expected, all_prefixed_vars[ordered], labels = original_names[ordered]
     )
 
-    # Map each term in the user's formula
-    # Terms can be simple (e.g., "Class") or interactions (e.g., "Class:Sex")
-    mapped_terms <- sapply(formula_terms, function(term) {
-      # Split by : for interactions
-      if (grepl(":", term)) {
-        parts <- strsplit(term, ":")[[1]]
-        mapped_parts <- sapply(parts, function(p) {
-          p_trimmed <- trimws(p)
-          if (p_trimmed %in% names(name_map)) {
-            name_map[[p_trimmed]]
-          } else {
-            stop("Variable '", p_trimmed, "' in formula not found in data", call. = FALSE)
-          }
-        })
-        paste(mapped_parts, collapse = ":")
-      } else {
-        # Simple term
-        term_trimmed <- trimws(term)
-        if (term_trimmed %in% names(name_map)) {
-          name_map[[term_trimmed]]
-        } else {
-          stop("Variable '", term_trimmed, "' in formula not found in data", call. = FALSE)
-        }
-      }
-    })
+    trms <- terms(expected)
+    formula_terms <- attr(trms, "term.labels")
+    if (length(formula_terms) == 0) {
+      stop("The `expected` formula has no terms. For the model with equal ",
+           "probabilities in all cells, use `expected = \"equal\"`.",
+           call. = FALSE)
+    }
+    unknown <- setdiff(terms_variable_names(trms, in_terms_only = TRUE),
+                       all_prefixed_vars)
+    if (length(unknown)) {
+      stop("Variable '", unknown[1], "' in formula not found in data",
+           call. = FALSE)
+    }
 
-    # Rebuild formula with mapped names
-    new_formula_str <- paste("~", paste(mapped_terms, collapse = " + "))
-    return(as.formula(new_formula_str))
+    # Rebuild formula; the term labels are internal names already
+    return(as.formula(paste("~", paste(formula_terms, collapse = " + "))))
   }
 
   # If expected is a character, treat as shortcut
@@ -145,69 +121,6 @@ build_model_formula <- function(expected, vars, conds = NULL,
   stop("'expected' must be a formula, a character shortcut ('independence', ",
        "'saturated', 'conditional', 'equal'), a table of expected ",
        "frequencies, or NULL", call. = FALSE)
-}
-
-
-# Is `expected` a table of expected frequencies (rather than a model)?
-# Tables and arrays with named dimensions, and data frames with a `Freq`
-# column, such as as.data.frame(table).
-is_expected_table <- function(expected) {
-  is.array(expected) || is.table(expected) ||
-    (is.data.frame(expected) && "Freq" %in% names(expected))
-}
-
-# Expected frequencies supplied as a table: look them up for each cell of the
-# finest cross-classification (`finest`, with the observed counts in `.n`)
-# and add `.expected` and `.residual`, like fit_loglinear_model().
-# Dimensions of the table are matched to the mosaic variables by name; any
-# dimension not in the mosaic is summed over.
-expected_from_table <- function(finest, vars, expected, variable_labels = NULL) {
-  if (is.data.frame(expected)) {
-    factors <- setdiff(names(expected), "Freq")
-    expected <- stats::xtabs(
-      stats::reformulate(sprintf("`%s`", factors), response = "Freq"),
-      data = expected
-    )
-  }
-  expected <- as.table(expected)
-  dims <- names(dimnames(expected))
-  if (is.null(dims) || any(!nzchar(dims))) {
-    stop("A table given as `expected` needs named dimensions ",
-         "(e.g. names(dimnames(x)) <- c(\"Hair\", \"Eye\")).", call. = FALSE)
-  }
-
-  labels <- if (is.null(variable_labels)) {
-    stats::setNames(strip_mosaic_prefix(vars), vars)
-  } else {
-    variable_labels[vars]
-  }
-  labels[is.na(labels)] <- vars[is.na(labels)]
-  missing_dims <- setdiff(labels, dims)
-  if (length(missing_dims)) {
-    stop("The `expected` table has no dimension for ",
-         paste(sprintf("'%s'", missing_dims), collapse = ", "),
-         ". Its dimensions are: ", paste(dims, collapse = ", "), ".",
-         call. = FALSE)
-  }
-
-  # sum over dimensions that are not in the mosaic, in mosaic variable order
-  expected <- margin.table(expected, match(labels, dims))
-
-  index <- vapply(vars, function(v) as.character(finest[[v]]),
-                  character(nrow(finest)))
-  index <- matrix(index, nrow = nrow(finest))
-  value <- expected[index]
-  if (anyNA(value)) {
-    bad <- unique(apply(index[is.na(value), , drop = FALSE], 1, paste,
-                        collapse = ", "))
-    stop("The `expected` table has no value for cell(s): ",
-         paste(utils::head(bad, 5), collapse = "; "), call. = FALSE)
-  }
-
-  finest$.expected <- as.vector(value)
-  expected_safe <- pmax(finest$.expected, .Machine$double.eps)
-  finest$.residual <- (finest$.n - expected_safe) / sqrt(expected_safe)
-  finest
 }
 
 
@@ -311,34 +224,121 @@ strip_mosaic_prefix <- function(x) {
   gsub("^(x__fill__|x__alpha__|x__|conds[0-9]+__)", "", x)
 }
 
-# Replace numbers in the right-hand side of a model formula by the names of
-# the variables at those positions, as MASS::loglm() reads them: ~ 1*2 + 3
-# becomes ~ A*B + C. Exponents (`(1 + 2 + 3)^2`) are left as they are.
-# `context` only words the error for a number that names no variable:
-# "expected" for the layers' `expected = `, "ipf" for ipf_steps().
+# Read the right-hand side of a loglinear model formula as MASS::loglm() does,
+# by replacing the shorthands for variables with their names:
+#  * numbers are positions of variables: ~ 1*2 + 3 becomes ~ A*B + C. Only
+#    direct operands of the formula operators (`+`, `*`, `:`, `-`, `/`,
+#    `%in%`) and of parentheses, and the base of `^`, are read this way,
+#    never the exponent (`(1 + 2 + 3)^2`) or the arguments of any other call,
+#    so a computed variable such as `cut(mpg, 3)` or `factor(cyl == 4)` is
+#    left alone.
+#  * `.` is all the variables, as in glm() and MASS::loglm(): `~ .` is the
+#    main effects `~ A + B + C` (independence) and `~ .^2` is
+#    `~ (A + B + C)^2`, all terms up to order 2.
+#  * with `labels` (the public name or expression of each variable, parallel
+#    to `variables`), an operand that is a variable's label is replaced by
+#    that variable, e.g. `cut(mpg, 3)` or `base::factor(cyl == 4)`.
+# Variables are substituted as symbols, so names need not be syntactic.
+# `context` fits the error message to the caller.
 number_model_variables <- function(formula, variables,
-                                   context = c("expected", "ipf")) {
+                                   context = c("layer", "ipf"),
+                                   labels = NULL) {
   context <- match.arg(context)
+  n <- length(variables)
+  symbols <- lapply(variables, as.name)
+  all_terms <- Reduce(function(a, b) call("+", a, b), symbols)
+  operators <- c("+", "*", ":", "-", "/", "%in%", "(")
+  # Redundant parentheses around a variable do not make it another variable:
+  # `product((cut(mpg, 3)), gear)` is labelled "(cut(mpg, 3))", which is
+  # `cut(mpg, 3)` in a formula (the formula side is read through `(` by the
+  # walker below). Labels that are not wrapped, and wrapped bare symbols, are
+  # kept as they are.
+  strip_parentheses <- function(label) {
+    parsed <- tryCatch(str2lang(label), error = function(e) NULL)
+    if (!is.call(parsed) || !identical(parsed[[1]], as.name("("))) return(label)
+    while (is.call(parsed) && identical(parsed[[1]], as.name("(")) &&
+           length(parsed) == 2L) {
+      parsed <- parsed[[2]]
+    }
+    # A bare symbol inside could be a column literally named "(Hair)" (a
+    # backticked name is labelled by its name), so only calls are unwrapped.
+    if (!is.call(parsed)) return(label)
+    paste(deparse(parsed, width.cutoff = 500L), collapse = " ")
+  }
+  if (!is.null(labels)) {
+    labels <- vapply(labels, strip_parentheses, character(1), USE.NAMES = FALSE)
+  }
+  # rlang::as_label() cuts long calls, leaving a bare `...` where the rest was
+  # (`factor(...)`, `base::factor(...)`, `... + y`, `{ ... }`), so such a label
+  # may stand for several different variables and can't be matched to an
+  # expression. A name that merely contains dots (`Eye...colour`, or a string
+  # such as `x[["a...b"]]`) is not abbreviated.
+  is_abbreviated <- function(label) {
+    parsed <- tryCatch(str2lang(label), error = function(e) NULL)
+    !is.null(parsed) && "..." %in% all.names(parsed)
+  }
+  abbreviated <- if (is.null(labels)) logical() else {
+    vapply(labels, is_abbreviated, logical(1), USE.NAMES = FALSE)
+  }
+  by_position <- function(hits, text) {
+    stop("`expected` refers to the variable `", text, "` by a name that is ",
+         "abbreviated or shared by several variables (positions ",
+         paste(hits, collapse = ", "), "). Refer to it by position instead, ",
+         "e.g. `~ 1 + 2`.", call. = FALSE)
+  }
+  as_variable <- function(e) {
+    if (is.null(labels)) return(NULL)
+    # Operators are not variables, except that a parenthesised expression may
+    # be a variable's exact label, e.g. `(cyl)` mapped in product()
+    if (is.call(e) && is.name(e[[1]]) &&
+        as.character(e[[1]]) %in% setdiff(operators, "(")) return(NULL)
+    text <- if (is.name(e)) as.character(e) else {
+      paste(deparse(e, width.cutoff = 500L), collapse = " ")
+    }
+    # An exact match of the full text of a variable that is not abbreviated
+    hits <- which(labels == text & !abbreviated)
+    if (length(hits) == 0L) {
+      # The same expression as rlang::as_label() prints it (e.g. a `.data$x`
+      # label), still only for labels that are not abbreviated
+      hits <- which(labels == rlang::as_label(e) & !abbreviated)
+    }
+    if (length(hits) == 1L) return(symbols[[hits]])
+    if (length(hits) > 1L) by_position(hits, text)
+    # Does the expression match only through an abbreviated label?
+    cut_hits <- which(abbreviated & labels %in% c(text, rlang::as_label(e)))
+    if (length(cut_hits)) by_position(cut_hits, text)
+    NULL
+  }
   replace <- function(e) {
     if (is.numeric(e) && length(e) == 1L) {
-      if (e != round(e) || e < 1 || e > length(variables)) {
-        n <- paste0(length(variables), " variable",
-                    if (length(variables) != 1) "s")
-        if (context == "ipf") {
-          stop("`formula` refers to variable ", e, ", but the table has ", n,
-               ". For equal probabilities in all cells, use ",
-               "`formula = list()`.", call. = FALSE)
-        }
-        stop("`expected` refers to variable ", e, ", but the mosaic has ", n,
-             ". For equal probabilities in all cells, use ",
-             "`expected = \"equal\"`.", call. = FALSE)
+      if (e != round(e) || e < 1 || e > n) {
+        stop("`", if (context == "ipf") "formula" else "expected",
+             "` refers to variable ", e, ", but the ",
+             if (context == "ipf") "table has " else "mosaic has ",
+             n, if (context == "ipf") " dimension" else " variable",
+             if (n != 1) "s", ". ",
+             if (context == "ipf") {
+               "For equal probabilities in all cells, use `formula = list()`."
+             } else {
+               "For equal probabilities in all cells, use `expected = \"equal\"`."
+             }, call. = FALSE)
       }
-      return(as.name(variables[[e]]))
+      return(symbols[[e]])
     }
-    if (is.call(e)) {
-      if (identical(e[[1]], as.name("^"))) {
+    if (is.name(e) && identical(e, as.name("."))) {
+      if (n == 0L) return(e)
+      # `.` is the sum of all variables, as in glm() and MASS::loglm()
+      return(call("(", all_terms))
+    }
+    var <- as_variable(e)
+    if (!is.null(var)) return(var)
+    if (is.call(e) && is.name(e[[1]])) {
+      op <- as.character(e[[1]])
+      if (op == "^" && length(e) == 3L) {
         e[[2]] <- replace(e[[2]])
-      } else if (length(e) > 1) {
+        # terms() rejects a power of 1, which is the base itself
+        if (identical(e[[3]], 1) || identical(e[[3]], 1L)) return(e[[2]])
+      } else if (op %in% operators && length(e) > 1L) {
         for (i in 2:length(e)) {
           e[[i]] <- replace(e[[i]])
         }
@@ -349,4 +349,21 @@ number_model_variables <- function(formula, variables,
   rhs <- length(formula)
   formula[[rhs]] <- replace(formula[[rhs]])
   formula
+}
+
+# Plain names of the variables of a terms object (terms() gives non-syntactic
+# names with backticks); with `in_terms_only`, only those that appear in a
+# term, leaving out any response.
+terms_variable_names <- function(trms, in_terms_only = FALSE) {
+  vars <- vapply(
+    as.list(attr(trms, "variables"))[-1],
+    function(v) if (is.name(v)) as.character(v) else paste(deparse(v), collapse = " "),
+    character(1)
+  )
+  factors <- attr(trms, "factors")
+  if (in_terms_only) {
+    if (length(factors) == 0) return(character(0))
+    vars <- vars[rowSums(factors) > 0]
+  }
+  vars
 }
