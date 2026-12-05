@@ -21,7 +21,7 @@ geom_mosaic(
   area = c("observed", "expected"),
   jitter = FALSE,
   jitter_shape = "first",
-  jitter_colour = "fill",
+  jitter_colour = "black",
   jitter_size = 1.5,
   jitter_alpha = 1,
   seed = NA,
@@ -255,8 +255,10 @@ stat_mosaic(
 
 - jitter_colour, jitter_color:
 
-  Point color: either spelling works. `"fill"` (the default) uses each
-  cell's fill color, drawn opaque; otherwise a single color.
+  Point color: either spelling works. A single color, `"black"` by
+  default, or `"fill"` for each cell's fill color, drawn opaque. Points
+  of the fill color are hard to see in cells shaded near white
+  (residuals near 0).
 
 - jitter_size:
 

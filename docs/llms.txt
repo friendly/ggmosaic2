@@ -298,6 +298,7 @@ Fitting the models behind residual/expected-value shading
   [`ipf_gif()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
   [`ipf_panels()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
   [`ipf_trace()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+  [`plot(`*`<ipf_steps>`*`)`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
   : Draw and animate the steps of iterative proportional fitting
 - [`build_model_formula()`](https://friendly.github.io/ggmosaic2/reference/build_model_formula.md)
   : Build model formula from user specification

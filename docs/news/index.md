@@ -20,8 +20,8 @@
   the model expects. Points get a different shape for each category of
   the first
   [`product()`](https://friendly.github.io/ggmosaic2/reference/product.md)
-  variable (`jitter_shape = "first"`), colored by their cell’s fill
-  (`jitter_color = "fill"`); see also `jitter_size` (default 1.5),
+  variable (`jitter_shape = "first"`), in black (`jitter_color`;
+  `"fill"` uses the cell’s fill); see also `jitter_size` (default 1.5),
   `jitter_alpha` (default 1) and `seed`. The point color can be given as
   `jitter_color` or `jitter_colour`.
 
@@ -47,8 +47,13 @@
   [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md):
   one step as an expected-area mosaic with jittered observations, an
   animated GIF of the fit developing (needs gifski), selected steps side
-  by side (needs patchwork), and G² by step. Their help page describes
-  how to use them with your own data.
+  by side (needs patchwork), and G² by step.
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on the result
+  of
+  [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md)
+  draws the same static views, chosen by
+  `type = c("mosaic", "panels", "trace")`. The help page describes how
+  to use them with your own data.
 
 - New vignette, “Visualizing loglinear models: the pressure model”, on
   expected-area mosaics with jittered observations (Friendly, 1995),

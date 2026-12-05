@@ -43,6 +43,9 @@ ipf_gif(
 ipf_panels(steps, at = NULL, mapping = NULL, ..., ncol = 3, base_size = 9)
 
 ipf_trace(steps, tol = 0.01, base_size = 12)
+
+# S3 method for class 'ipf_steps'
+plot(x, type = c("mosaic", "panels", "trace"), ...)
 ```
 
 ## Arguments
@@ -75,11 +78,10 @@ ipf_trace(steps, tol = 0.01, base_size = 12)
   Other arguments to
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
   for example `jitter_color`, `jitter_size`, `jitter_alpha`,
-  `jitter_shape`, `offset` or `jitter = FALSE`. Defaults differ from
-  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
-  in two ways: `jitter = TRUE` and `jitter_color = "black"` (with
-  residual shading, points of the tile color vanish in cells that fit
-  well). `expected` and `area` are set by these functions.
+  `jitter_shape`, `offset` or `jitter = FALSE`. Unlike in
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
+  `jitter = TRUE` and `jitter_size = 1.2` by default. `expected` and
+  `area` are set by these functions.
 
 - limits, breaks:
 
@@ -142,10 +144,25 @@ ipf_trace(steps, tol = 0.01, base_size = 12)
 
   Number of columns of panels.
 
+- x:
+
+  The result of
+  [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md).
+
+- type:
+
+  Which view [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  draws: `"mosaic"` (the default) a single step with `ipf_plot()`,
+  `"panels"` several steps with `ipf_panels()`, or `"trace"` G² by step
+  with `ipf_trace()`. Other arguments in `...`, such as `step`, `at` or
+  `mapping`, go to that function. For an animation, use `ipf_gif()`.
+
 ## Value
 
 `ipf_plot()` and `ipf_trace()` return a ggplot; `ipf_panels()` a
 patchwork; `ipf_gif()` the file name, invisibly.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws its view
+and returns it invisibly.
 
 ## Details
 
@@ -159,6 +176,12 @@ patchwork; `ipf_gif()` the file name, invisibly.
   the animation for print.
 
 - `ipf_trace()` plots G² against the step, the "energy" of the fit.
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on the result
+  of
+  [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md)
+  draws any of the static views, chosen by `type`: by default the
+  converged fit, as `ipf_plot()` does.
 
 ### Using your own data
 
@@ -254,6 +277,14 @@ ipf_plot(steps, step = 1, mapping = aes(x = product(Hair, Eye)),
 
 # G2 by step
 ipf_trace(steps)
+
+
+# The same views with plot()
+plot(steps)                       # the converged fit
+
+plot(steps, step = 1)             # a step
+
+plot(steps, type = "trace")
 
 
 # \donttest{

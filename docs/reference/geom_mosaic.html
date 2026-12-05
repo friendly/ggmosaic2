@@ -56,7 +56,7 @@ in a contingency table and is composed of spines in alternating directions.</p>
 <span>  area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"expected"</span><span class="op">)</span>,</span>
 <span>  jitter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  jitter_shape <span class="op">=</span> <span class="st">"first"</span>,</span>
-<span>  jitter_colour <span class="op">=</span> <span class="st">"fill"</span>,</span>
+<span>  jitter_colour <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>  jitter_size <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  jitter_alpha <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NA</span>,</span>
@@ -254,8 +254,9 @@ For other shapes, or a legend, map <code>shape</code> in
 
 <dt id="arg-jitter-colour-jitter-color">jitter_colour, jitter_color<a class="anchor" aria-label="anchor" href="#arg-jitter-colour-jitter-color"></a></dt>
 <dd><p>Point color: either spelling works.
-<code>"fill"</code> (the default) uses each cell's fill color, drawn opaque;
-otherwise a single color.</p></dd>
+A single color, <code>"black"</code> by default, or <code>"fill"</code> for each
+cell's fill color, drawn opaque. Points of the fill color are hard to see
+in cells shaded near white (residuals near 0).</p></dd>
 
 
 <dt id="arg-jitter-size">jitter_size<a class="anchor" aria-label="anchor" href="#arg-jitter-size"></a></dt>

@@ -198,9 +198,9 @@ opts <- list(
   "jitter_shape = 1 (one shape)" =
     geom_mosaic(expected = "independence", area = "expected", alpha = 0.1,
                 jitter = TRUE, jitter_shape = 1, jitter_color = "black", seed = 1),
-  "jitter_color = \"fill\" (default), aes(fill = Hair)" =
+  "jitter_color = \"fill\", aes(fill = Hair)" =
     geom_mosaic(aes(fill = Hair), expected = "independence", area = "expected",
-                alpha = 0.1, jitter = TRUE, seed = 1),
+                alpha = 0.1, jitter = TRUE, jitter_color = "fill", seed = 1),
   "jitter_size = 2, jitter_alpha = 0.4" =
     geom_mosaic(aes(fill = Hair), expected = "independence", area = "expected",
                 alpha = 0.1, jitter = TRUE, jitter_size = 2,
