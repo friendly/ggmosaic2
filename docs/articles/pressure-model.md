@@ -39,17 +39,17 @@ implementation of the ideas described below has taken me over 30 years.
 ## The categorical idea: pressure and energy
 
 Friendly (1995, 1998), following Sall (1991), gives categorical data a
-physical model, in which in which observations are molecules in a set of
-gas chambers that obey laws relating frequency to pressure and energy.
-With `ggmosaic2` you can see this by drawing a number of points
-$`\sim n_{ijk\dots}`$ to visualized the frequency in each cell of the
+physical model, in which observations are molecules in a set of gas
+chambers that obey laws relating frequency to pressure and energy. With
+`ggmosaic2` you can see this by drawing a number of points
+$`\sim n_{ijk\dots}`$ to visualize the frequency in each cell of the
 table, as a different attribute than what is shown by the area of the
 cell in a mosaic plot. So, the physical analog motto for frequency data
 is:
 
-> \_Just sort your observations into containers of size proportional to
+> *Just sort your observations into containers of size proportional to
 > those in your model. Let pressure and energy do their work. Bingo! You
-> get the the answer.
+> get the answer.*
 
 Take the 71 people with red hair in `HairEyeColor` and think of them as
 molecules of an ideal gas in a cylinder of height 1, closed by a movable
