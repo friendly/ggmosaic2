@@ -10,10 +10,11 @@ visualizing loglinear models, described below and in `NEWS.md`.
   remote CRAN-incoming checks
 * win-builder R Under development (unstable) (2026-11-17 r90926 ucrt), x86_64-w64-mingw32,
   2026-12-06: Status OK
+* win-builder R version 4.6.2 (2026-10-29 ucrt), x86_64-w64-mingw32, 2026-12-06: Status OK
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes (local and win-builder R-devel)
+0 errors | 0 warnings | 0 notes (local, win-builder R-devel and R-release)
 
 ## Reverse dependencies
 
