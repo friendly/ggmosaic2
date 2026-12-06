@@ -2,25 +2,75 @@
 % Please edit documentation in R/loglinear.R
 \name{shortcut_to_formula}
 \alias{shortcut_to_formula}
-\title{Translate shortcut strings to formulas}
+\title{Translate a model shortcut to a loglinear model formula}
 \usage{
 shortcut_to_formula(shortcut, vars, conds = NULL)
 }
 \arguments{
-\item{shortcut}{Character: "independence", "saturated", "conditional", or
-"equal"}
+\item{shortcut}{Character: \code{"independence"}, \code{"conditional"},
+\code{"saturated"} or \code{"equal"}.}
 
-\item{vars}{Character vector of margin variable names}
+\item{vars}{Character vector of the mosaic (\code{product()}) variable names.}
 
-\item{conds}{Character vector of conditioning variable names (optional)}
+\item{conds}{Character vector of the conditioning variable names
+(optional; required for \code{"conditional"}).}
 }
 \value{
-Formula object. For "equal" this is \code{~ 1} in the GLM sense
-(intercept only: the same expected frequency in every cell), which is
-only used internally; a user formula \code{~ 1} means the first
-variable, as in \code{MASS::loglm()}.
+A formula.
 }
 \description{
-Translate shortcut strings to formulas
+The \code{expected} argument of \code{\link[=geom_mosaic]{geom_mosaic()}}, \code{\link[=geom_mosaic_text]{geom_mosaic_text()}},
+\code{\link[=geom_mosaic_jitter]{geom_mosaic_jitter()}} and \code{\link[=mosaic_settings]{mosaic_settings()}} names the loglinear model
+whose expected frequencies are used for residual shading (or, with
+\code{area = "expected"}, for the cell areas). Instead of a formula, it can be
+one of four shortcut strings. \code{shortcut_to_formula()} is the internal
+helper that turns a shortcut into the model formula fitted, as a Poisson
+GLM, to the cell counts of the mosaic. Users don't need to call it; it is
+documented to show what each shortcut means.
+}
+\details{
+The formulas are model formulas for the cell frequencies, in the
+notation of \code{\link[MASS:loglm]{MASS::loglm()}}: \code{+} joins terms and \code{A:B} is the association
+between \code{A} and \code{B}. A model fits its terms' margins exactly, and the
+residuals show the association it leaves out. With mosaic variables
+\code{A} and \code{B} (\code{x = product(A, B)}) and a conditioning variable \code{C}
+(\code{conds = product(C)}):\tabular{lll}{
+   Shortcut \tab Formula \tab Model \cr
+   \code{"independence"} \tab \code{~ A + B + C} \tab mutual independence: main effects only, no association \cr
+   \code{"conditional"} \tab \code{~ A + B + C + A:C + B:C} \tab \code{A} and \code{B} independent within each level of \code{C} \cr
+   \code{"saturated"} \tab \code{~ A * B * C} \tab all terms; fits exactly, so all residuals are 0 \cr
+   \code{"equal"} \tab \code{~ 1} (intercept only) \tab the same expected frequency in every cell \cr
+}
+
+
+The shortcuts are not case sensitive and may be abbreviated (\code{"indep"}).
+\code{"conditional"} needs at least one \code{conds} variable. For other models,
+give the formula itself, e.g. \code{expected = ~ A*C + B} (joint independence
+of \code{B} from \code{A} and \code{C}), or \code{expected = ~ .^2} (all two-way
+associations).
+
+The formula for \code{"equal"} is \code{~ 1} in the GLM sense, an intercept only,
+and is used only internally. In a formula a user gives as \code{expected},
+\code{~ 1} means the first variable, as in \code{\link[MASS:loglm]{MASS::loglm()}}.
+}
+\examples{
+vars <- c("Hair", "Eye")
+ggmosaic2:::shortcut_to_formula("independence", vars)
+ggmosaic2:::shortcut_to_formula("saturated", vars)
+ggmosaic2:::shortcut_to_formula("conditional", vars, conds = "Sex")
+ggmosaic2:::shortcut_to_formula("equal", vars)
+
+# In a plot: Hair and Eye independent within each Sex
+library(ggplot2)
+hec <- as.data.frame(HairEyeColor)
+ggplot(hec) +
+  geom_mosaic(aes(x = product(Eye, Hair), conds = product(Sex),
+                  weight = Freq),
+              expected = "conditional") +
+  scale_fill_residual()
+}
+\seealso{
+\code{\link[=geom_mosaic]{geom_mosaic()}} for formulas and tables as \code{expected};
+\code{\link[=ipf_steps]{ipf_steps()}} to fit such a model step by step.
 }
 \keyword{internal}
