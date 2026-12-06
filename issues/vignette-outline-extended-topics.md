@@ -2,6 +2,14 @@
 
 This document outlines additional topics that could be developed for the "ggmosaic and Loglinear Models" vignette.
 
+MF: There's already a lot in the "ggmosaic ..." vignette. These topics call for a new vignette,
+"Fitting and visualizing loglinear models with ggmosaic2"
+Not everything listed below should be included--- that could take a book (like DDAR). The emphasis should be on
+how ggmosaic2 (AND: vcdExtra) could help in this.
+Before actually writing the vignette, write a new file, `vignette-outline-extended-revised.md` giving another
+pass on this topic.
+
+
 ## 1. Statistical Testing and Inference
 
 ### 1.1 Goodness-of-Fit Tests

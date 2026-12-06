@@ -22,4 +22,4 @@
 ^\.claude$
 ^CRAN-SUBMISSION$
 ^[^/]*\.gif$
-^vignettes/fig/ipf-hec\.gif$
+^vignettes/fig/ipf-hec.*\.gif$

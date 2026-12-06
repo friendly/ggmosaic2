@@ -47,6 +47,7 @@ On another machine:
   - Depend on vcdExtra (Suggests), or write the few small helpers here?
   - Check that formulas like `~ Hair:Eye + Sex` (no main effects) give the same fit in
     `expected` as in `loglm()`.
+    
 - [ ] `residuals_type = "rpearson"` (standardized *Pearson*, i.e. adjusted residuals as in
   Agresti/Haberman), if wanted; `"rstandard"` follows vcdExtra and is deviance-based.
 
@@ -55,10 +56,13 @@ On another machine:
 - [ ] `ipf_gif()` as a wrapper around `mosaic_animate()` (keeping its G² captions via `label`):
   only once `mosaic_animate()` is shown to handle everything `ipf_gif()` does (compare with
   `dev/mosaic-animate-demo.R`, which writes both versions of the IPF animation).
+  
 - [ ] Static counterpart `+ facet_wrap(~ by)`: product-axis labels are placed from one panel
   (haleyjeppson/ggmosaic#78); needs `facet_mosaic_grid()` or a wrap version.
+  
 - [ ] `jitter_scale` (one point per *k* observations, as in `vcdExtra::labeling_points(scale = )`)
   for large tables; zero cells / tiny expected counts not handled specially yet.
+  
 - [ ] Symbol order follows factor levels (HairEyeColor: Black, Brown, Red, Blond); the paper
   started with Blond.
 
