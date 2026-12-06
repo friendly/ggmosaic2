@@ -92,15 +92,29 @@ natural tenson, by strings that had only to obey the laws of gravity,
 you also got the main examples of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>1</mn></msub><annotation encoding="application/x-tex">L_1</annotation></semantics></math>
 estimation using a <a href="https://friendly.github.io/ggsprings/articles/least-absolute-deviations.html" class="external-link">least
-absolute deviation</a> criterion, rather than least square. Hey– what
-about categorical data, which consists only of a table of frequencies of
-observations cross-classified by several factors?</p>
+absolute deviation</a> criterion, rather than least square.</p>
+<p>Hey– what about <strong>categorical data</strong>, which consists
+only of a table of frequencies of observations, cross-classified by
+several factors? The implementation of the ideas described below has
+taken me over 30 years.</p>
 </div>
 <div class="section level2">
 <h2 id="the-categorical-idea-pressure-and-energy">The categorical idea: pressure and energy<a class="anchor" aria-label="anchor" href="#the-categorical-idea-pressure-and-energy"></a>
 </h2>
 <p>Friendly <span class="citation">(1995, 1998)</span>, following <span class="citation">Sall (1991)</span>, gives categorical data a physical
-model. Take the 71 people with red hair in <code>HairEyeColor</code> and
+model, in which in which observations are molecules in a set of gas
+chambers that obey laws relating frequency to pressure and energy. With
+<code>ggmosaic2</code> you can see this by drawing a number of points
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi><mi>…</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sim n_{ijk\dots}</annotation></semantics></math>
+to visualized the frequency in each cell of the table, as a different
+attribute than what is shown by the area of the cell in a mosaic plot.
+So, the physical analog motto for frequency data is:</p>
+<blockquote>
+<p>_Just sort your observations into containers of size proportional to
+those in your model. Let pressure and energy do their work. Bingo! You
+get the the answer.</p>
+</blockquote>
+<p>Take the 71 people with red hair in <code>HairEyeColor</code> and
 think of them as molecules of an ideal gas in a cylinder of height 1,
 closed by a movable piston. A chamber of height 1 stands for probability
 1: if everyone had red hair, seeing one more red-haired person would

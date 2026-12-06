@@ -30,19 +30,32 @@ doubly nice, because if you replaced the springs, with a natural tenson,
 by strings that had only to obey the laws of gravity, you also got the
 main examples of $`L_1`$ estimation using a [least absolute
 deviation](https://friendly.github.io/ggsprings/articles/least-absolute-deviations.html)
-criterion, rather than least square. Hey– what about categorical data,
-which consists only of a table of frequencies of observations
-cross-classified by several factors?
+criterion, rather than least square.
+
+Hey– what about **categorical data**, which consists only of a table of
+frequencies of observations, cross-classified by several factors? The
+implementation of the ideas described below has taken me over 30 years.
 
 ## The categorical idea: pressure and energy
 
 Friendly (1995, 1998), following Sall (1991), gives categorical data a
-physical model. Take the 71 people with red hair in `HairEyeColor` and
-think of them as molecules of an ideal gas in a cylinder of height 1,
-closed by a movable piston. A chamber of height 1 stands for probability
-1: if everyone had red hair, seeing one more red-haired person would
-tell us nothing, and the gas is at ambient pressure, with no force on
-the piston.
+physical model, in which in which observations are molecules in a set of
+gas chambers that obey laws relating frequency to pressure and energy.
+With `ggmosaic2` you can see this by drawing a number of points
+$`\sim n_{ijk\dots}`$ to visualized the frequency in each cell of the
+table, as a different attribute than what is shown by the area of the
+cell in a mosaic plot. So, the physical analog motto for frequency data
+is:
+
+> \_Just sort your observations into containers of size proportional to
+> those in your model. Let pressure and energy do their work. Bingo! You
+> get the the answer.
+
+Take the 71 people with red hair in `HairEyeColor` and think of them as
+molecules of an ideal gas in a cylinder of height 1, closed by a movable
+piston. A chamber of height 1 stands for probability 1: if everyone had
+red hair, seeing one more red-haired person would tell us nothing, and
+the gas is at ambient pressure, with no force on the piston.
 
 If the probability of red hair is *p*, the same 71 molecules are
 squeezed into a chamber of height *p*. By Boyle’s law (pressure × volume
