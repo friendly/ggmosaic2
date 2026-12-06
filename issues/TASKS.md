@@ -30,8 +30,8 @@ On another machine:
    there will overwrite edits when saved.
 
 Decided (2026-12-05): no gganimate. Instead `mosaic_animate(plot, by = <variable>)`, animating
-any mosaic over a variable; prototype in `dev/mosaic-animate.R`, checks and examples in
-`dev/mosaic-animate-demo.R`. See "mosaic_animate()" below.
+any mosaic over a variable; now in the package (`R/mosaic-animate.R`, tests in
+`tests/mosaic-animate.R`, examples in `dev/mosaic-animate-demo.R`). See "mosaic_animate()" below.
 
 Before release: `R CMD check --as-cran`, review the vignette text, and decide whether the
 per-frame-delay GIF (magick) is worth it (the GIF is not in the tarball, 2.3 MB).
@@ -236,7 +236,7 @@ Version bumped to 0.5.1.9100, then released as 0.6.0 (2026-12-05). All merged to
   facet_wrap(~ step)`, with the data repeated per step, already draws one mosaic per step
   (each panel exactly its step's fit).
 
-### mosaic_animate() (prototype in `dev/`, 2026-12-05)
+### mosaic_animate() (prototype 2026-12-05; in `R/` 2026-12-06)
 
 `mosaic_animate(plot, by, states = NULL, file = NULL, fps, pause, move, ease = TRUE, label)`:
 one state per level of `by` (a column of the plot's data). Between states the *frequencies* are
@@ -248,10 +248,12 @@ a held frame equals the plain plot of that state's data; the caller's plot is un
 are stable; IPF through it reproduces each step's fit.
 
 Findings to carry into `R/`:
-- [ ] Stable points: draw each cell's jitter from its own streams (one for x, one for y), so a
-  cell keeping k points keeps their positions and points only appear/disappear. The prototype
-  patches `mosaic_jitter_points()` for the session (`stable_cell_uniforms()`). Changes the point
-  layout of every jittered plot (new seeds), so the vignette GIF and figures would be redrawn.
+- [X] Stable points: each cell's jitter comes from its own streams (one for x, one for y),
+  seeded from `seed` and the cell's key (panel + label), in both `geom_mosaic(jitter = TRUE)` and
+  `geom_mosaic_jitter()` (`cell_uniforms()` in `R/utilities.R`). A cell keeping k points keeps
+  their positions; cells don't depend on each other (absent zero cells don't shift others);
+  facet panels get different patterns. Point layout changed for every jittered plot: redrew
+  `vignettes/fig/ipf-hec.gif` (`dev/make-ipf-gif.R`) and the README jitter figure; NEWS says so.
 - [X] "node stack overflow" when copying a layer with `ggproto(NULL, p$layers[[i]])`: not a
   ggmosaic2 or ggplot2 bug. `ggproto()` keeps its parent as an unevaluated expression,
   re-evaluated in the caller's frame on each inherited lookup; after `p$layers[[i]] <- <child>`
@@ -265,8 +267,13 @@ Findings to carry into `R/`:
   warnings pass); test in `tests/expected-area.R`.
 - [X] MP4 tested (R 4.6.2, av 0.9.6): UCB by Dept, 20 s, 161 frames, H.264 672x576, 0.88 MB
   vs 1.93 MB for the GIF.
-- [ ] Then: move to `R/` (exported, documented, tested); `ipf_gif()` as a wrapper (keep its
-  G² captions via `label`); av in Suggests.
+- [X] Moved to `R/`: exported, documented (`?mosaic_animate`), tested (holds = plain plots,
+  interpolated moves, `states`/`label`/errors, weight in layer or none, `expected` tables with a
+  `by` dimension directly and via `mosaic_settings()`, stable points, GIF and MP4 files); av in
+  Suggests; pkgdown reference section "Animation"; NEWS.
+- [ ] `ipf_gif()` as a wrapper around `mosaic_animate()` (keeping its G² captions via `label`):
+  only once `mosaic_animate()` is shown to handle everything `ipf_gif()` does (compare with
+  `dev/mosaic-animate-demo.R`, which writes both versions of the IPF animation).
 - [ ] Static counterpart `+ facet_wrap(~ by)`: product-axis labels are placed from one panel
   (haleyjeppson/ggmosaic#78); needs `facet_mosaic_grid()` or a wrap version.
 - [ ] Vignette polish: maybe MP4 via `av` instead of GIF; review the text. (Overlapping Sex

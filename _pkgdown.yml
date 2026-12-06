@@ -63,6 +63,11 @@ reference:
       - build_model_formula
       - shortcut_to_formula
 
+  - title: Animation
+    desc: Animate a mosaic over the levels of a variable
+    contents:
+      - mosaic_animate
+
   - title: Partitioning & layout
     desc: >
       Divider functions that control how a mosaic recursively splits

@@ -669,6 +669,35 @@ is.waive <- function(x) inherits(x, "waiver")
 
 
 ## copied from ggplot2
+# Uniform positions for jittered points: `n[i]` points in cell i, each cell
+# identified by `key[i]` (its panel and label). With a seed, every cell has
+# its own random streams (one for x, one for y), derived from the seed and
+# the cell's key. So a cell's points do not depend on the other cells, and a
+# cell keeping k points keeps the same k positions when its count changes
+# (as in mosaic_animate()): points only appear or disappear. Without a seed
+# (NULL), plain draws. Returns list(x, y), cell by cell.
+cell_uniforms <- function(n, key, seed = NULL) {
+  n <- as.integer(n)
+  if (is.null(seed)) {
+    total <- sum(n)
+    return(list(x = stats::runif(total), y = stats::runif(total)))
+  }
+  modulus <- 2147483647  # .Machine$integer.max, the largest valid seed
+  base <- as.numeric(seed) %% modulus
+  hash <- vapply(as.character(key), function(k) {
+    h <- 0
+    for (code in utf8ToInt(k)) h <- (h * 31 + code) %% modulus
+    h
+  }, numeric(1), USE.NAMES = FALSE)
+  draw <- function(offset) {
+    unlist(lapply(seq_along(n), function(i) {
+      if (n[i] <= 0) return(numeric(0))
+      withr::with_seed((base + 2 * hash[i] + offset) %% modulus, stats::runif(n[i]))
+    }))
+  }
+  list(x = draw(0), y = draw(1))
+}
+
 with_seed_null <- function(seed, code) {
   if (is.null(seed)) {
     code

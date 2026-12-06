@@ -444,10 +444,8 @@ mosaic_jitter_points <- function(data, cell_fill, seed = NULL, shape = "first",
   }
   cell <- rep(seq_len(nrow(data)), n)
 
-  u <- with_seed_null(seed, list(
-    x = stats::runif(length(cell)),
-    y = stats::runif(length(cell))
-  ))
+  # one random stream per cell, so points stay put when counts change
+  u <- cell_uniforms(n, paste(data$PANEL, data$label), seed)
 
   dx <- grid::convertX(grid::unit(ggplot2::.pt, "points"), "npc", valueOnly = TRUE)
   dy <- grid::convertY(grid::unit(ggplot2::.pt, "points"), "npc", valueOnly = TRUE)

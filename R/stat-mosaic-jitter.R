@@ -215,17 +215,20 @@ StatMosaicJitter <- ggplot2::ggproto(
     # geom_mosaic(jitter = TRUE); runif() alone would truncate them.
     points <- subset(sub, round(sub$.n) >= 1)
     points <- tidyr::nest(points, data = -label)
-    points <- with_seed_null(seed,
-      dplyr::mutate(
-        points,
-        coords = purrr::map(data, .f = function(d) {
-          data.frame(
-            x = runif(round(d$.n), min = 0, max = 1),
-            y = runif(round(d$.n), min = 0, max = 1),
-            dplyr::select(d, -x, -y)
-          )
-        })
-      ))
+    # One random stream per cell (keyed by panel and label), so a cell's
+    # points do not depend on the other cells and stay put when its count
+    # changes, e.g. in mosaic_animate().
+    n <- vapply(points$data, function(d) round(sum(d$.n)), numeric(1))
+    u <- cell_uniforms(n, paste(unique(data$PANEL)[1], points$label), seed)
+    cell <- rep(seq_along(n), n)
+    points$coords <- lapply(seq_along(n), function(i) {
+      d <- points$data[[i]]
+      data.frame(
+        x = u$x[cell == i],
+        y = u$y[cell == i],
+        dplyr::select(d, -x, -y)
+      )
+    })
 
     points <- tidyr::unnest(points, coords)
     # browser()
