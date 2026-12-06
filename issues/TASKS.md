@@ -4,11 +4,11 @@ Broken out from the cross-package working list in `C:\Dropbox\R\TASKS-all.md` (2
 Sections: where things stand, what is left for the 0.6.0 release, what is for later, and what
 is done (newest first). Tick items `[X]` when done and move them to "Done" from time to time.
 
-## Pick up here (2026-12-06)
+## Pick up here (2026-12-06, evening)
 
-Version 0.6.0 (DESCRIPTION `Date: 2026-12-05`), all on `master` and pushed; `R CMD check`
-0/0/0 and all 17 test files pass. The new features for 0.6.0 are finished; what is left is the
-"0.6.0 release" list below.
+**0.6.0 submitted to CRAN on 2026-12-06** (submission e-mail confirmed), from commit 9bb87af
+(`CRAN-SUBMISSION` records it). `R CMD check --as-cran` locally and win-builder R-devel and
+R-release: all OK, 0 notes. Waiting for CRAN.
 
 On another machine:
 
@@ -21,15 +21,14 @@ On another machine:
 3. Close the pressure-model vignette in RStudio on the other machine first: an unsaved buffer
    there will overwrite edits when saved.
 
-## For the 0.6.0 release
+## After CRAN accepts 0.6.0
 
-- [ ] `R CMD check --as-cran` (plain `devtools::check()` is clean), and update DESCRIPTION
-  `Date:` on release.
-- [ ] Review the pressure-model vignette text.
-- [ ] Vignette: keep the GIF (1.5 MB, `vignettes/fig/ipf-hec.gif`, not in the tarball) or use an
-  MP4 via `mosaic_animate()`/av (about half the size).
-- [ ] Maybe: per-frame GIF delays (magick) so pauses are one frame each, for much smaller files.
-- [ ] NEWS 0.6.0: re-read the summary and bullets once the release contents are final.
+- [ ] Tag the release (`git tag v0.6.0`, or `usethis::use_github_release()`, which reads
+  `CRAN-SUBMISSION`) and make a GitHub release with the NEWS 0.6.0 text.
+- [ ] Bump the version to `0.6.0.9000`, with a `## Version 0.6.0.9000` heading in NEWS (pkgdown
+  drops NEWS sections without a version number).
+- [ ] If CRAN asks for changes instead: fix, update `cran-comments.md` ("Resubmission"),
+  re-run win-builder.
 
 ## Future (after 0.6.0)
 
@@ -53,6 +52,9 @@ On another machine:
 
 ### Animation and the pressure display
 
+- [ ] Smaller vignette animations: per-frame GIF delays (magick) so pauses are one frame each,
+  or MP4 via `mosaic_animate()`/av (about half the size). 0.6.0 shipped the GIFs, linked from
+  GitHub outside pkgdown.
 - [ ] `ipf_gif()` as a wrapper around `mosaic_animate()` (keeping its G² captions via `label`):
   only once `mosaic_animate()` is shown to handle everything `ipf_gif()` does (compare with
   `dev/mosaic-animate-demo.R`, which writes both versions of the IPF animation).
@@ -113,6 +115,16 @@ reviewed 2026-08-01 (those fixed are under "Done").
 
 Motivated by Friendly (1995), "Conceptual and visual models for categorical data"
 (`https://friendly.github.io/papers/amstat95.pdf`) and the notes in `dev/pressure-model.md`.
+
+**Release (2026-12-06)**
+
+- [X] `R CMD check --as-cran` (with remote CRAN-incoming checks and the manual): 0/0/0;
+  win-builder R-devel (2026-11-17 r90926) and R-release (4.6.2): Status OK.
+- [X] DESCRIPTION `Date: 2026-12-06`; `cran-comments.md` for the update from 0.5.1 (no reverse
+  dependencies); pressure-model vignette introduction revised (MF) and typos fixed.
+- [X] Last fixes: user-supplied `sec.axis` in `scale_*_productlist()` (ggmosaic #26); note on the
+  `vcd::mosaic()` clash in `?mosaic`; mutual-independence IPF animation added to the vignette.
+- [X] Submitted to CRAN, 2026-12-06.
 
 **Residuals, docs, README (2026-12-06)**
 
