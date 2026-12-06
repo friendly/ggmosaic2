@@ -178,11 +178,21 @@ anim_frame_data <- function(tab, vars, by, from, to, t) {
 }
 
 # A copy of a layer that can be changed without changing the original.
-# Layers are environments (ggproto objects). ggproto(NULL, layer) would make a
-# *child* of the layer, but building a plot with a child of a LayerMosaic
-# overflows the stack ("node stack overflow"); a sibling with the same fields
-# (env_clone) works. Fields are copied shallowly: replace them (as below), do
-# not modify environments they hold.
+# Layers are environments (ggproto objects), so they must be copied, not
+# modified. A sibling with the same fields (env_clone) has no link to the
+# original. Fields are copied shallowly: replace them (as below), do not
+# modify environments they hold.
+#
+# Not ggproto(NULL, p$layers[[i]]): ggproto() keeps its parent as the
+# *expression* `p$layers[[i]]` and re-evaluates it in the caller's frame on
+# every inherited field lookup. After `p$layers[[i]] <- <the child>` that
+# expression gives the child itself, so the child is its own parent and the
+# first lookup that climbs the chain (ggplot2's `layer$constructor`) recurses
+# until "node stack overflow". This happens with any ggplot2 layer
+# (geom_point() too), not just mosaic layers. A child made inside a function
+# (`function(layer) ggproto(NULL, layer)`) is safe, since its parent is that
+# call's own `layer`; a loop variable shared by several children is not (all
+# would get the last value as parent).
 copy_layer <- function(layer) {
   new <- rlang::env_clone(layer)
   class(new) <- class(layer)

@@ -252,10 +252,13 @@ Findings to carry into `R/`:
   cell keeping k points keeps their positions and points only appear/disappear. The prototype
   patches `mosaic_jitter_points()` for the session (`stable_cell_uniforms()`). Changes the point
   layout of every jittered plot (new seeds), so the vignette GIF and figures would be redrawn.
-- [ ] Copying a mosaic layer with `ggproto(NULL, layer)` (a child) and building the plot gives
-  "node stack overflow"; a sibling copy (`rlang::env_clone()` + class) works. Worth
-  understanding before release: other code (extensions, ggplot2 internals) may make children of
-  layers. Reproducer in the prototype's `copy_layer()` comment.
+- [X] "node stack overflow" when copying a layer with `ggproto(NULL, p$layers[[i]])`: not a
+  ggmosaic2 or ggplot2 bug. `ggproto()` keeps its parent as an unevaluated expression,
+  re-evaluated in the caller's frame on each inherited lookup; after `p$layers[[i]] <- <child>`
+  that expression returns the child, which becomes its own parent, and ggplot2's
+  `layer$constructor` lookup recurses forever. Same with `geom_point()`. Nothing to fix for
+  release; `copy_layer()` in the prototype uses `env_clone()` (or a child made inside a
+  function would do). Explained in `copy_layer()`'s comment.
 - [X] Non-integer counts with a model in `expected` (Poisson `glm()`): `dpois()` warned
   "non-integer x" for every cell (AIC only; the fit is fine), also for users with non-integer
   weights. Now dropped in `fit_loglinear_model()` (`muffle_noninteger_warnings()`, other
