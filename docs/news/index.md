@@ -55,6 +55,28 @@
   `type = c("mosaic", "panels", "trace")`. The help page describes how
   to use them with your own data.
 
+- New
+  [`mosaic_animate()`](https://friendly.github.io/ggmosaic2/reference/mosaic_animate.md)
+  animates any mosaic over the levels of a variable
+  (`mosaic_animate(p, by = Dept, file = "ucb.gif")`), as an animated GIF
+  (needs gifski), an MP4 video (needs av, much smaller), or a list of
+  frames, e.g. for knitr’s `fig.show = "animate"`. Between states the
+  cell frequencies are interpolated, so every frame is an exact mosaic,
+  and a table of expected frequencies with a dimension for the states is
+  interpolated too.
+
+- Jittered points (`geom_mosaic(jitter = TRUE)`,
+  [`geom_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md))
+  now come from a separate random stream for each cell, so a cell’s
+  points do not depend on the other cells and stay in place when its
+  count changes (only appearing or disappearing). With the same `seed`,
+  point positions therefore differ from earlier versions.
+
+- Non-integer counts with a model in `expected` (from non-integer
+  weights) no longer give a “non-integer x” warning from
+  [`glm()`](https://rdrr.io/r/stats/glm.html) for every cell; the fit
+  was not affected.
+
 - New vignette, “Visualizing loglinear models: the pressure model”, on
   expected-area mosaics with jittered observations (Friendly, 1995),
   including an animation of iterative proportional fitting.

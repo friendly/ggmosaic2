@@ -305,6 +305,13 @@ Fitting the models behind residual/expected-value shading
 - [`shortcut_to_formula()`](https://friendly.github.io/ggmosaic2/reference/shortcut_to_formula.md)
   : Translate shortcut strings to formulas
 
+## Animation
+
+Animate a mosaic over the levels of a variable
+
+- [`mosaic_animate()`](https://friendly.github.io/ggmosaic2/reference/mosaic_animate.md)
+  : Animate a mosaic over a variable
+
 ## Partitioning & layout
 
 Divider functions that control how a mosaic recursively splits into
