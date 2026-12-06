@@ -1,7 +1,10 @@
-# Diverging color scale for Pearson residuals
+# Diverging color scale for residuals
 
 Provides a red-white-blue color scale centered at 0 for visualizing
-Pearson residuals from loglinear models. Designed for use with
+residuals from loglinear models (Pearson residuals by default; see
+`residuals_type` in
+[`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)).
+Designed for use with
 [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
 when a model is supplied through the layer's `expected` argument or
 through
@@ -17,7 +20,7 @@ scale_fill_residual(
   high = "darkblue",
   midpoint = 0,
   limits = NULL,
-  name = "Pearson\nResidual"
+  name = ggplot2::waiver()
 )
 
 scale_fill_residuals(
@@ -27,7 +30,7 @@ scale_fill_residuals(
   high = "darkblue",
   midpoint = 0,
   limits = NULL,
-  name = "Pearson\nResidual"
+  name = ggplot2::waiver()
 )
 ```
 
@@ -61,7 +64,9 @@ scale_fill_residuals(
 
 - name:
 
-  Legend title
+  Legend title. By default it names the kind of residuals shown, from
+  the mosaic layers' `residuals_type`: "Pearson Residual", "Deviance
+  Residual" or "Standardized Residual" (or "Residual" if layers differ).
 
 ## Value
 

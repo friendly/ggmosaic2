@@ -24,6 +24,7 @@ geom_mosaic_text(
   expected = NULL,
   auto_contrast = TRUE,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   ...
 )
 ```
@@ -168,9 +169,10 @@ geom_mosaic_text(
 
   Character string specifying what values to display in cells. Options:
   "label" (default, factor labels), "observed" (observed counts),
-  "expected" (expected values from model), "residual" (Pearson
-  residuals). "expected" and "residual" require a model supplied
-  directly through `expected` or inherited from
+  "expected" (expected values from model), "residual" (residuals of the
+  type set by `residuals_type`, Pearson by default). "expected" and
+  "residual" require a model supplied directly through `expected` or
+  inherited from
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
 
 - format_digits:
@@ -212,6 +214,16 @@ geom_mosaic_text(
   [`geom_mosaic`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)).
   Give labels the same `area` as the mosaic layer, or set it once in
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+
+- residuals_type:
+
+  `"pearson"` (default), `"deviance"` or `"rstandard"`: the residuals
+  shown by `display_values = "residual"` and used for the label colors
+  (same as in
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)).
+  Give labels the same `residuals_type` as the mosaic layer, or set it
+  once in
+  [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
 
 - ...:
 

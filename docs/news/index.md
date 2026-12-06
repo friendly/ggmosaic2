@@ -2,6 +2,30 @@
 
 ## Version 0.6.0
 
+This is a major release. A mosaic can now show a loglinear model by the
+areas of its tiles as well as by their shading: with `area = "expected"`
+the tiles have the sizes the model expects, and `jitter = TRUE` fills
+them with one point per observation, so that cells crowded with points
+hold more observations than the model expects (the “pressure” display of
+Friendly, 1995).
+
+The new
+[`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md)
+follows iterative proportional fitting step by step, and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html),
+[`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+and
+[`ipf_gif()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md)
+draw or animate how the fit develops;
+[`mosaic_animate()`](https://friendly.github.io/ggmosaic2/reference/mosaic_animate.md)
+animates any mosaic over the levels of a variable. `expected` also
+accepts a table of fitted frequencies, and its formulas are read as
+[`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html) reads them. A
+new vignette, “Visualizing loglinear models: the pressure model”,
+describes these displays.
+
+### Expected-area mosaics and the pressure model
+
 - Expected-area mosaics:
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
   [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md),
@@ -24,6 +48,19 @@
   `"fill"` uses the cell’s fill); see also `jitter_size` (default 1.5),
   `jitter_alpha` (default 1) and `seed`. The point color can be given as
   `jitter_color` or `jitter_colour`.
+
+- Jittered points (`geom_mosaic(jitter = TRUE)`,
+  [`geom_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md))
+  now come from a separate random stream for each cell, so a cell’s
+  points do not depend on the other cells and stay in place when its
+  count changes (only appearing or disappearing). With the same `seed`,
+  point positions therefore differ from earlier versions.
+
+- New vignette, “Visualizing loglinear models: the pressure model”, on
+  expected-area mosaics with jittered observations (Friendly, 1995),
+  including an animation of iterative proportional fitting.
+
+### Iterative proportional fitting
 
 - New
   [`ipf_steps()`](https://friendly.github.io/ggmosaic2/reference/ipf_steps.md)
@@ -55,6 +92,8 @@
   `type = c("mosaic", "panels", "trace")`. The help page describes how
   to use them with your own data.
 
+### Animation
+
 - New
   [`mosaic_animate()`](https://friendly.github.io/ggmosaic2/reference/mosaic_animate.md)
   animates any mosaic over the levels of a variable
@@ -65,32 +104,13 @@
   and a table of expected frequencies with a dimension for the states is
   interpolated too.
 
-- Jittered points (`geom_mosaic(jitter = TRUE)`,
-  [`geom_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md))
-  now come from a separate random stream for each cell, so a cell’s
-  points do not depend on the other cells and stay in place when its
-  count changes (only appearing or disappearing). With the same `seed`,
-  point positions therefore differ from earlier versions.
-
-- Non-integer counts with a model in `expected` (from non-integer
-  weights) no longer give a “non-integer x” warning from
-  [`glm()`](https://rdrr.io/r/stats/glm.html) for every cell; the fit
-  was not affected.
-
-- New vignette, “Visualizing loglinear models: the pressure model”, on
-  expected-area mosaics with jittered observations (Friendly, 1995),
-  including an animation of iterative proportional fitting.
+### Loglinear models in `expected`
 
 - `expected` can also be a table of expected frequencies,
   e.g. `fitted(MASS::loglm(...))` or a step of iterative proportional
   fitting, as in `vcd::mosaic(expected = )`. Its dimensions are matched
   to the mosaic variables by name; others are summed over. With facets,
   each panel uses its own slice of the table.
-
-- `scale_fill_residual(breaks = )`: numeric breaks now set the legend’s
-  labeled values exactly, instead of being replaced by -4, 0, 4 and the
-  observed extremes. This keeps the legend fixed across plots,
-  e.g. animation frames.
 
 - `expected` formulas are now read as by
   [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html) and
@@ -117,26 +137,37 @@
   [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md)
   like the other mosaic layers, and accept `shape` mapped to a variable.
 
-- [`geom_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md)
-  now rounds non-integer cell counts (from non-integer weights) to the
-  nearest whole number of points, as `geom_mosaic(jitter = TRUE)` does.
-  Before, it truncated them, so a cell with a count below 1 got no
-  points.
+- The internal helpers behind `expected`,
+  [`shortcut_to_formula()`](https://friendly.github.io/ggmosaic2/reference/shortcut_to_formula.md),
+  [`build_model_formula()`](https://friendly.github.io/ggmosaic2/reference/build_model_formula.md)
+  and
+  [`fit_loglinear_model()`](https://friendly.github.io/ggmosaic2/reference/fit_loglinear_model.md),
+  are now documented, with examples: what each shortcut means, how an
+  `expected` formula is read, and how the model is fitted.
 
-- Residual outline colors no longer interfere with a color scale in
-  another layer. Before, `geom_mosaic(expected = ...)` with, e.g.,
-  `geom_mosaic_jitter(aes(color = Hair))` recolored the outlines and
-  added “darkblue”/“darkred” levels to the points’ color scale.
+### Residual shading and labels
 
-- `geom_mosaic(expected = ...)` without a fill mapping no longer fails
-  to draw when
+- New `residuals_type` argument in
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
+  [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md),
+  their `stat_*()` versions and
+  [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md),
+  as in
+  [`vcdExtra::mosaic.glm()`](https://friendly.github.io/vcdExtra/reference/mosaic.glm.html):
+  `"pearson"` (the default), `"deviance"` (whose squares sum to G²) or
+  `"rstandard"` (standardized deviance residuals, adjusted for each
+  cell’s leverage, so all have variance close to 1). They are used for
+  the shading and for `geom_mosaic_text(display_values = "residual")`,
+  and the legend title of
   [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
-  is not added: the residual scale is supplied automatically. As a
-  result,
-  [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md)
-  labels on such plots now get their `auto_contrast` color. A fixed fill
-  (e.g. `fill = "white"`) is kept, with no residual fill scale or
-  legend.
+  now names them (“Pearson Residual”, “Deviance Residual”, “Standardized
+  Residual”). `"rstandard"` needs a fitted model, so it is not available
+  when `expected` is a table.
+
+- `scale_fill_residual(breaks = )`: numeric breaks now set the legend’s
+  labeled values exactly, instead of being replaced by -4, 0, 4 and the
+  observed extremes. This keeps the legend fixed across plots,
+  e.g. animation frames.
 
 - [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md)
   gains `auto_contrast` (default `TRUE`): labels are drawn in black or
@@ -154,12 +185,40 @@
   [`after_stat()`](https://ggplot2.tidyverse.org/reference/aes_eval.html)
   still takes effect.
 
+- Residual outline colors no longer interfere with a color scale in
+  another layer. Before, `geom_mosaic(expected = ...)` with, e.g.,
+  `geom_mosaic_jitter(aes(color = Hair))` recolored the outlines and
+  added “darkblue”/“darkred” levels to the points’ color scale.
+
+- `geom_mosaic(expected = ...)` without a fill mapping no longer fails
+  to draw when
+  [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
+  is not added: the residual scale is supplied automatically. As a
+  result,
+  [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md)
+  labels on such plots now get their `auto_contrast` color. A fixed fill
+  (e.g. `fill = "white"`) is kept, with no residual fill scale or
+  legend.
+
 - [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)’s
   legend no longer labels an observed minimum or maximum that would
   print the same as a reference value or supplied limit. Previously, a
   mosaic with no association (O = E) showed a stray “-0.0” beside “0.0”,
   and an extreme just past a limit (e.g. 4.03 with `limits = c(-4, 4)`)
   showed a second “+4.0”.
+
+### Minor changes and bug fixes
+
+- Non-integer counts with a model in `expected` (from non-integer
+  weights) no longer give a “non-integer x” warning from
+  [`glm()`](https://rdrr.io/r/stats/glm.html) for every cell; the fit
+  was not affected.
+
+- [`geom_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md)
+  now rounds non-integer cell counts (from non-integer weights) to the
+  nearest whole number of points, as `geom_mosaic(jitter = TRUE)` does.
+  Before, it truncated them, so a cell with a count below 1 got no
+  points.
 
 ## Version 0.5.1
 

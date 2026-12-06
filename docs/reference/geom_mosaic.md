@@ -19,6 +19,7 @@ geom_mosaic(
   inherit.aes = TRUE,
   expected = NULL,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   jitter = FALSE,
   jitter_shape = "first",
   jitter_colour = "black",
@@ -41,6 +42,7 @@ stat_mosaic_text(
   offset = 0.01,
   expected = NULL,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   ...
 )
 
@@ -56,6 +58,7 @@ stat_mosaic(
   offset = 0.01,
   expected = NULL,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   ...
 )
 ```
@@ -205,8 +208,9 @@ stat_mosaic(
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
   An explicitly supplied layer value takes priority; in particular,
   `expected = NULL` turns off a plot-level model for that layer. When
-  specified, Pearson residuals are calculated and automatically mapped
-  to fill (unless fill aesthetic is explicitly set). Use with
+  specified, residuals (see `residuals_type`) are calculated and
+  automatically mapped to fill (unless fill aesthetic is explicitly
+  set). Use with
   [`scale_fill_residual`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
   for a diverging color scale. Positive residuals receive a solid dark
   blue outline and negative residuals a dashed dark red outline by
@@ -225,6 +229,23 @@ stat_mosaic(
   predicts, against which observed counts (`jitter = TRUE`) or residual
   shading can be judged. When omitted, the value can be inherited from
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+
+- residuals_type:
+
+  The residuals used for shading (and for
+  `geom_mosaic_text(display_values = "residual")`), as in
+  [`vcdExtra::mosaic.glm()`](https://friendly.github.io/vcdExtra/reference/mosaic.glm.html):
+  `"pearson"` (the default), \\(n - m) / \sqrt{m}\\ for observed count
+  \\n\\ and expected frequency \\m\\; `"deviance"`, whose squares sum to
+  the likelihood-ratio \\G^2\\; or `"rstandard"`, standardized deviance
+  residuals, adjusted for each cell's leverage so that all have variance
+  close to 1. `"rstandard"` needs a model fitted to the data, so it
+  cannot be used when `expected` is a table. The legend title of
+  [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
+  follows the type. See
+  [`fit_loglinear_model()`](https://friendly.github.io/ggmosaic2/reference/fit_loglinear_model.md)
+  for the formulas. When omitted, the value can be inherited from
+  [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
 
 - jitter:
 
@@ -333,7 +354,7 @@ and `alpha`, mapped to a variable (see Details).
 - `fill`:
 
   Tile color. Default `"grey55"`; with `expected` and no mapping, the
-  Pearson residuals (see
+  residuals (Pearson by default, see `residuals_type` and
   [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)).
 
 - `alpha`:

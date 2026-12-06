@@ -7,7 +7,7 @@ takes priority.
 ## Usage
 
 ``` r
-mosaic_settings(divider, offset, expected, area)
+mosaic_settings(divider, offset, expected, area, residuals_type)
 ```
 
 ## Arguments
@@ -40,6 +40,12 @@ mosaic_settings(divider, offset, expected, area)
   `"expected"` (the frequencies fitted by the `expected` model, which
   must then be set as well).
 
+- residuals_type:
+
+  The residuals for shading and labels: `"pearson"`, `"deviance"` or
+  `"rstandard"` (see
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)).
+
 ## Value
 
 An object of class `"ggmosaic_settings"` that can be added to a ggplot
@@ -52,9 +58,9 @@ omitted. Settings are resolved in this order: an explicitly supplied
 layer argument (including `expected = NULL`), the plot's
 `mosaic_settings()` value, and the layer default
 ([`mosaic()`](https://friendly.github.io/ggmosaic2/reference/mosaic.md),
-`0.01`, `NULL`, or `"observed"`).
+`0.01`, `NULL`, `"observed"`, or `"pearson"`).
 
-All four settings are inherited by
+All the settings except `residuals_type` are inherited by
 [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
 [`stat_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
 [`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md),
@@ -64,7 +70,13 @@ and
 [`stat_mosaic_jitter()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.md).
 Setting `expected` and `area` here is the simplest way to keep the
 tiles, labels, and jittered points of an expected-area mosaic in the
-same cells.
+same cells. `residuals_type` is inherited by
+[`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
+[`stat_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
+[`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md)
+and
+[`stat_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
+(points do not use residuals).
 
 The position of `mosaic_settings()` among the layers in a plot has no
 effect. If it is added more than once, the last supplied value for each

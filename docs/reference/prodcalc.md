@@ -15,7 +15,8 @@ prodcalc(
   offset = 0.01,
   expected = NULL,
   variable_labels = NULL,
-  area = c("observed", "expected")
+  area = c("observed", "expected"),
+  residuals_type = "pearson"
 )
 ```
 
@@ -81,6 +82,13 @@ prodcalc(
   observed frequencies; `"expected"` uses the frequencies fitted by the
   `expected` model, which must then be supplied. Observed counts (`.n`)
   and residuals do not depend on `area`.
+
+- residuals_type:
+
+  The residuals computed when `expected` is given: `"pearson"`
+  (default), `"deviance"` or `"rstandard"` (standardized deviance
+  residuals, not available when `expected` is a table). See
+  [`fit_loglinear_model()`](https://friendly.github.io/ggmosaic2/reference/fit_loglinear_model.md).
 
 ## Value
 
