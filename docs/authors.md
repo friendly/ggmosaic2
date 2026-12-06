@@ -48,3 +48,19 @@ ggplot2 Framework", The R Journal, 2023
       issn = {2073-4859},
       pages = {50-78},
     }
+
+Friendly, M. (1994). Mosaic Displays for Multi-Way Contingency Tables.
+Journal of the American Statistical Association, 89(425), 190-200.
+doi:10.1080/01621459.1994.10476460
+
+    @Article{,
+      title = {Mosaic Displays for Multi-Way Contingency Tables},
+      author = {Michael Friendly},
+      journal = {Journal of the American Statistical Association},
+      year = {1994},
+      volume = {89},
+      number = {425},
+      pages = {190--200},
+      doi = {10.1080/01621459.1994.10476460},
+      url = {https://friendly.github.io/papers/jasa94-mosaics.pdf},
+    }

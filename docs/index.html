@@ -56,10 +56,32 @@
 <img src="logo.png" class="logo" alt=""><h1 id="ggmosaic2-">ggmosaic2 <a class="anchor" aria-label="anchor" href="#ggmosaic2-"></a>
 </h1>
 </div>
-<p><em>Version 0.6.0, built 2026-12-05</em></p>
+<p><em>Version 0.6.0, built 2026-12-06</em></p>
 <p><code>ggmosaic2</code> is a standalone continuation of the <code>ggmosaic</code> package, which was removed from CRAN around November 2025 and appeared unmaintained (a <a href="https://github.com/haleyjeppson/ggmosaic/pull/86" class="external-link">pull request</a> adding residual-based shading went unanswered). Rather than fork under the original name, <code>ggmosaic2</code> is developed independently, building on <code>ggmosaic</code>’s original authors (Haley Jeppson, Heike Hofmann, Di Cook; credited as authors in <code>DESCRIPTION</code>). <code>ggmosaic</code> was designed to create visualizations of categorical data and is capable of producing bar charts, stacked bar charts, mosaic plots, and double decker plots.</p>
 <p><code>ggmosaic2</code> extends this with support for fitted loglinear models to show patterns of association among variables in frequency tables via residual-based shading, which was its original intention, as opposed to the “fill by factor levels” (Marimekko shading) of the original <code>ggmosaic</code> package. It also adds jittered-point overlays showing individual observations, reflecting non-independence as variation in point density, a physical analog for departures from independence (Friendly, 1995). Additional improvements include improved spacing, theme appearance, and proper faceting.</p>
 <p>See Friendly (1994, 1999) for the theory of mosaic displays and Jeppson &amp; Hofmann (2023) for the description of the original <code>ggplot2</code> implementation. Full citations are in <a href="#references">References</a> below.</p>
+<div class="section level2">
+<h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a>
+</h2>
+<ul>
+<li>
+<strong>Mosaic plots as <code>ggplot2</code> layers</strong>: <a href="https://friendly.github.io/ggmosaic2/reference/geom_mosaic.html"><code>geom_mosaic()</code></a> draws mosaic plots, spine plots, bar charts and double-decker plots, with variables given by <code>x = product(...)</code> and <code>conds</code>, and the direction of each split set by a <code>divider</code> such as <a href="https://friendly.github.io/ggmosaic2/reference/mosaic.html"><code>mosaic()</code></a> or <a href="https://friendly.github.io/ggmosaic2/reference/ddecker.html"><code>ddecker()</code></a>.</li>
+<li>
+<strong>Residual shading for loglinear models</strong>: <code>expected =</code> takes a model formula, as for <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code> (<code>~ Hair + Eye</code>, <code>~ .^2</code>), a shortcut (<code>"independence"</code>, <code>"conditional"</code>, <code>"saturated"</code>, <code>"equal"</code>) or a table of fitted frequencies. Cells are shaded by their Pearson, deviance or standardized residuals (<code>residuals_type</code>), with the diverging scale and legend of <a href="https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.html"><code>scale_fill_residual()</code></a>.</li>
+<li>
+<strong>Expected-area mosaics and the “pressure” display</strong>: with <code>area = "expected"</code>, tiles have the sizes the model expects, and <code>jitter = TRUE</code> fills them with one point per observation, so departures from the model show as crowded or sparse cells (Friendly, 1995). See also <a href="https://friendly.github.io/ggmosaic2/reference/geom_mosaic_jitter.html"><code>geom_mosaic_jitter()</code></a>.</li>
+<li>
+<strong>Cell labels</strong>: <a href="https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.html"><code>geom_mosaic_text()</code></a> labels cells with their categories, observed or expected counts, or residuals, in black or white for contrast.</li>
+<li>
+<strong>Iterative proportional fitting, step by step</strong>: <a href="https://friendly.github.io/ggmosaic2/reference/ipf_steps.html"><code>ipf_steps()</code></a> keeps every step of the fit, and <a href="https://friendly.github.io/ggmosaic2/reference/ipf_plot.html"><code>plot()</code>, <code>ipf_plot()</code> and <code>ipf_gif()</code></a> show it developing, as static mosaics, small multiples or an animation.</li>
+<li>
+<strong>Animation</strong>: <a href="https://friendly.github.io/ggmosaic2/reference/mosaic_animate.html"><code>mosaic_animate()</code></a> animates any mosaic over the levels of a variable, as a GIF or MP4.</li>
+<li>
+<strong>Layout and appearance</strong>: <a href="https://friendly.github.io/ggmosaic2/reference/mosaic_settings.html"><code>mosaic_settings()</code></a> shares the model, dividers and spacing among layers; <a href="https://friendly.github.io/ggmosaic2/reference/facet_mosaic_grid.html"><code>facet_mosaic_grid()</code></a> gives facets with their own mosaic axes; <a href="https://friendly.github.io/ggmosaic2/reference/theme_mosaic.html"><code>theme_mosaic()</code></a> is a clean theme.</li>
+<li>
+<strong>Vignettes</strong> on <a href="https://friendly.github.io/ggmosaic2/articles/loglinear-models.html">loglinear models</a>, <a href="https://friendly.github.io/ggmosaic2/articles/frequency-table-forms.html">forms of frequency data</a> and <a href="https://friendly.github.io/ggmosaic2/articles/pressure-model.html">the pressure model</a>.</li>
+</ul>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -244,6 +266,7 @@ GK: Folded this into the above (see paragraph "Data must be in ..."). Feel free 
 <li><a href="https://friendly.r-universe.dev" class="external-link"><img src="https://friendly.r-universe.dev/badges/ggmosaic2" alt="R_Universe"></a></li>
 <li><a href="https://github.com/friendly/ggmosaic2/" class="external-link"><img src="https://img.shields.io/github/last-commit/friendly/ggmosaic2" alt="Last Commit"></a></li>
 <li><a href="https://friendly.github.io/ggmosaic2/"><img src="https://img.shields.io/badge/pkgdown%20site-blue" alt="Docs"></a></li>
+<li><a href="https://cran.r-project.org/package=ggmosaic2" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/ggmosaic2" alt="Downloads"></a></li>
 </ul>
 </div>
 
