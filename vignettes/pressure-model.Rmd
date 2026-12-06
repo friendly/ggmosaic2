@@ -61,12 +61,12 @@ Hey-- what about **categorical data**, which consists only of a table of frequen
 
 Friendly [-@Friendly:95; -@Friendly:97], following @Sall:91b, gives
 categorical data a physical model, in which
-in which observations are molecules in a set of gas chambers that obey laws relating frequency
+observations are molecules in a set of gas chambers that obey laws relating frequency
 to pressure and energy. With `ggmosaic2` you can see this by drawing a number of points $\sim n_{ijk\dots}$
-to visualized the frequency in each cell of the table, as a different attribute than what is shown by
+to visualize the frequency in each cell of the table, as a different attribute than what is shown by
 the area of the cell in a mosaic plot. So, the physical analog motto for frequency data is:
 
-> _Just sort your observations into containers of size proportional to those in your model. Let pressure and energy do their work. Bingo! You get the the answer.
+> _Just sort your observations into containers of size proportional to those in your model. Let pressure and energy do their work. Bingo! You get the answer._
  
 
 Take the 71 people with red hair in `HairEyeColor` and think of them
