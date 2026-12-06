@@ -58,7 +58,7 @@ Fitting the models behind residual/expected-value shading
 - [`build_model_formula()`](https://friendly.github.io/ggmosaic2/reference/build_model_formula.md)
   : Build model formula from user specification
 - [`shortcut_to_formula()`](https://friendly.github.io/ggmosaic2/reference/shortcut_to_formula.md)
-  : Translate shortcut strings to formulas
+  : Translate a model shortcut to a loglinear model formula
 
 ## Animation
 
