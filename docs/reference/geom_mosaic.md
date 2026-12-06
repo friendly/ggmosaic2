@@ -571,6 +571,14 @@ ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
   geom_mosaic(expected = ~ Class + Sex) +
   scale_fill_residual()
 
+
+# Standardized residuals, adjusted for each cell's leverage: survival
+# jointly independent of class and sex
+ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
+  geom_mosaic(expected = ~ Class * Sex + Survived,
+              residuals_type = "rstandard") +
+  scale_fill_residual(limits = c(-4, 4))
+
 # } # end of donttest
 
 # Expected-area mosaic with one point per observation (Friendly, 1995,

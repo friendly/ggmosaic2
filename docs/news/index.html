@@ -73,7 +73,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="minor-changes-and-bug-fixes-0-6-0">Minor changes and bug fixes<a class="anchor" aria-label="anchor" href="#minor-changes-and-bug-fixes-0-6-0"></a></h3>
-<ul><li><p>Non-integer counts with a model in <code>expected</code> (from non-integer weights) no longer give a “non-integer x” warning from <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> for every cell; the fit was not affected.</p></li>
+<ul><li><p><code><a href="../reference/scale_x_productlist.html">scale_x_productlist()</a></code> and <code><a href="../reference/scale_x_productlist.html">scale_y_productlist()</a></code> accept a user-supplied secondary axis again (<code>sec.axis = sec_axis(...)</code> or a formula); with ggplot2 4.x any <code>sec.axis</code> gave an error (haleyjeppson/ggmosaic#26).</p></li>
+<li><p>Non-integer counts with a model in <code>expected</code> (from non-integer weights) no longer give a “non-integer x” warning from <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> for every cell; the fit was not affected.</p></li>
 <li><p><code><a href="../reference/geom_mosaic_jitter.html">geom_mosaic_jitter()</a></code> now rounds non-integer cell counts (from non-integer weights) to the nearest whole number of points, as <code>geom_mosaic(jitter = TRUE)</code> does. Before, it truncated them, so a cell with a count below 1 got no points.</p></li>
 </ul></div>
 </div>

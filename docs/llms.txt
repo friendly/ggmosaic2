@@ -376,8 +376,7 @@ Divider functions that control how a mosaic recursively splits into
 rectangles, and the lower-level layout calculations behind them
 
 - [`mosaic()`](https://friendly.github.io/ggmosaic2/reference/mosaic.md)
-  : Template for a mosaic plot. A mosaic plot is composed of spines in
-  alternating directions.
+  : Template for a mosaic plot
 - [`hbar()`](https://friendly.github.io/ggmosaic2/reference/hbar.md) :
   Horizontal bar partition: width constant, height varies.
 - [`hspine()`](https://friendly.github.io/ggmosaic2/reference/hspine.md)

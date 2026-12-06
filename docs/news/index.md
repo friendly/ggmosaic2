@@ -209,6 +209,13 @@ describes these displays.
 
 ### Minor changes and bug fixes
 
+- [`scale_x_productlist()`](https://friendly.github.io/ggmosaic2/reference/scale_x_productlist.md)
+  and
+  [`scale_y_productlist()`](https://friendly.github.io/ggmosaic2/reference/scale_x_productlist.md)
+  accept a user-supplied secondary axis again
+  (`sec.axis = sec_axis(...)` or a formula); with ggplot2 4.x any
+  `sec.axis` gave an error (haleyjeppson/ggmosaic#26).
+
 - Non-integer counts with a model in `expected` (from non-integer
   weights) no longer give a “non-integer x” warning from
   [`glm()`](https://rdrr.io/r/stats/glm.html) for every cell; the fit
