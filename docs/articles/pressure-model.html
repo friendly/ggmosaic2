@@ -77,26 +77,26 @@ Friendly</h4>
 <p>Visual understanding of data depends on an appropriate visual scheme
 for mapping numbers into things you can see in a graph or diagram:
 length in a bar chart, 2D position in a scatterplot, etc. For
-quanitative data, there are also <strong>physical</strong> analogs that
+quantitative data, there are also <strong>physical</strong> analogs that
 can be used to provide some intuition about a <em>model</em>. For
-example, least-squares estimation. in finding the mean, regression,
+example, least-squares estimation in finding the mean, regression,
 principal components analysis and network diagrams can all be understood
-as physical system of objects connected to the model prediction by
+as physical systems of objects connected to the model prediction by
 springs, as implemented in <a href="https://friendly.github.io/ggsprings/" class="external-link"><code>ggsprings</code></a>.</p>
 <p>The conceptual idea here was: <em>Just connect your observations to
 what you want to estimate with springs, and bingo!, let the springs give
 the answer.</em> This is nice and also provides a framework for
 animating a statistical method, so you can actually see how it works.
-This was doubly nice, because if you replaced the springs, with a
-natural tenson, by strings that had only to obey the laws of gravity,
+This was doubly nice, because if you replaced the springs, which have a
+natural tension, by strings that had only to obey the laws of gravity,
 you also got the main examples of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>1</mn></msub><annotation encoding="application/x-tex">L_1</annotation></semantics></math>
 estimation using a <a href="https://friendly.github.io/ggsprings/articles/least-absolute-deviations.html" class="external-link">least
-absolute deviation</a> criterion, rather than least square.</p>
-<p>Hey– what about <strong>categorical data</strong>, which consists
-only of a table of frequencies of observations, cross-classified by
-several factors? The implementation of the ideas described below has
-taken me over 30 years.</p>
+absolute deviation</a> criterion, rather than least squares.</p>
+<p>Hey– what about <strong>categorical data</strong>, which consist only
+of a table of frequencies of observations, cross-classified by several
+factors? The implementation of the ideas described below has taken me
+over 30 years.</p>
 </div>
 <div class="section level2">
 <h2 id="the-categorical-idea-pressure-and-energy">The categorical idea: pressure and energy<a class="anchor" aria-label="anchor" href="#the-categorical-idea-pressure-and-energy"></a>

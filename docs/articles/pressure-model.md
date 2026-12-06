@@ -14,11 +14,11 @@ theme_set(theme_mosaic(base_size = 12))
 
 Visual understanding of data depends on an appropriate visual scheme for
 mapping numbers into things you can see in a graph or diagram: length in
-a bar chart, 2D position in a scatterplot, etc. For quanitative data,
+a bar chart, 2D position in a scatterplot, etc. For quantitative data,
 there are also **physical** analogs that can be used to provide some
-intuition about a *model*. For example, least-squares estimation. in
+intuition about a *model*. For example, least-squares estimation in
 finding the mean, regression, principal components analysis and network
-diagrams can all be understood as physical system of objects connected
+diagrams can all be understood as physical systems of objects connected
 to the model prediction by springs, as implemented in
 [`ggsprings`](https://friendly.github.io/ggsprings/).
 
@@ -26,13 +26,13 @@ The conceptual idea here was: *Just connect your observations to what
 you want to estimate with springs, and bingo!, let the springs give the
 answer.* This is nice and also provides a framework for animating a
 statistical method, so you can actually see how it works. This was
-doubly nice, because if you replaced the springs, with a natural tenson,
-by strings that had only to obey the laws of gravity, you also got the
-main examples of $`L_1`$ estimation using a [least absolute
+doubly nice, because if you replaced the springs, which have a natural
+tension, by strings that had only to obey the laws of gravity, you also
+got the main examples of $`L_1`$ estimation using a [least absolute
 deviation](https://friendly.github.io/ggsprings/articles/least-absolute-deviations.html)
-criterion, rather than least square.
+criterion, rather than least squares.
 
-Hey– what about **categorical data**, which consists only of a table of
+Hey– what about **categorical data**, which consist only of a table of
 frequencies of observations, cross-classified by several factors? The
 implementation of the ideas described below has taken me over 30 years.
 
