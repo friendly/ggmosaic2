@@ -1,7 +1,8 @@
-#' Diverging color scale for Pearson residuals
+#' Diverging color scale for residuals
 #'
 #' Provides a red-white-blue color scale centered at 0 for visualizing
-#' Pearson residuals from loglinear models. Designed for use with
+#' residuals from loglinear models (Pearson residuals by default; see
+#' `residuals_type` in [geom_mosaic()]). Designed for use with
 #' \code{geom_mosaic()} when a model is supplied through the layer's
 #' \code{expected} argument or through \code{\link{mosaic_settings}}.
 #'
@@ -12,7 +13,10 @@
 #' @param midpoint Center point for color scale (default: 0)
 #' @param limits Range used for the color gradient. Values beyond supplied
 #'   limits receive the corresponding endpoint color.
-#' @param name Legend title
+#' @param name Legend title. By default it names the kind of residuals
+#'   shown, from the mosaic layers' `residuals_type`: "Pearson Residual",
+#'   "Deviance Residual" or "Standardized Residual" (or "Residual" if
+#'   layers differ).
 #'
 #' @details The default legend always labels -4, 0, and 4. It also labels
 #'   supplied limits and the observed minimum and maximum when those differ
@@ -59,7 +63,11 @@ scale_fill_residual <- function(...,
                                 high = "darkblue",
                                 midpoint = 0,
                                 limits = NULL,
-                                name = "Pearson\nResidual") {
+                                name = ggplot2::waiver()) {
+  # the default title names the residuals shown; it is set by the guide,
+  # which sees the layers (GuideResidual$process_layers())
+  auto_title <- inherits(name, "waiver")
+  if (auto_title) name <- residual_legend_title("pearson")
   dots <- rlang::list2(...)
   if (!"oob" %in% names(dots)) {
     dots$oob <- scales::squish
@@ -79,6 +87,7 @@ scale_fill_residual <- function(...,
   if (identical(scale$guide, "colourbar")) {
     scale$guide <- guide_residual()
   }
+  scale$residual_auto_title <- auto_title
 
   scale
 }
@@ -100,7 +109,7 @@ guide_residual <- function() {
     NULL,
     GuideResidual,
     available_aes = guide$available_aes,
-    params = guide$params
+    params = c(guide$params, list(residual_auto_title = FALSE))
   )
 }
 
@@ -230,6 +239,14 @@ GuideResidual <- ggplot2::ggproto(
       !hidden && has_residuals
     }, logical(1))
 
+    if (isTRUE(params$residual_auto_title) && any(include)) {
+      types <- vapply(layers[include], function(layer) {
+        type <- layer$mosaic_resolved_settings$residuals_type
+        if (is.character(type) && length(type) == 1L) type else "pearson"
+      }, character(1))
+      params$title <- residual_legend_title(types)
+    }
+
     # Both color and colour are normalised to colour in aes_params. With
     # multiple residual layers, retain the sign key unless every contributing
     # layer explicitly disables its cell outlines.
@@ -286,6 +303,9 @@ GuideResidual <- ggplot2::ggproto(
   },
 
   extract_params = function(scale, params, title = ggplot2::waiver(), ...) {
+    # Is the title the scale's default? Then process_layers() replaces it
+    # with one naming the layers' kind of residuals.
+    auto <- isTRUE(scale$residual_auto_title) && inherits(params$title, "waiver")
     params <- ggplot2::GuideColourbar$extract_params(
       scale = scale,
       params = params,
@@ -297,6 +317,7 @@ GuideResidual <- ggplot2::ggproto(
     params$zero <- scales::rescale(0, from = endpoints)
     params$zero_colour <- residual_legend_colours(scale, 0)
     params$positive_at_high_end <- endpoints[2] > endpoints[1]
+    params$residual_auto_title <- auto
     params
   },
 

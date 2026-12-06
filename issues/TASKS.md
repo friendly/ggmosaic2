@@ -72,10 +72,15 @@ Verified against current `R/` source, not just the docs' own claims.
 
 ## Open / not yet done
 
-- [ ] `loglinear-residual-shading-plan.md`'s `residuals_type` option
-  (`c("pearson", "deviance", "rstandard")`, matching `vcdExtra::mosaic.glm()`) — only Pearson
-  residuals are implemented; the note in `PULL_REQUEST.md` flags the others as "could be added
-  later."
+- [X] `loglinear-residual-shading-plan.md`'s `residuals_type` option
+  (`c("pearson", "deviance", "rstandard")`, matching `vcdExtra::mosaic.glm()`). Done
+  2026-12-06: in `geom_mosaic()`, `geom_mosaic_text()`, their stats and `mosaic_settings()`;
+  "rstandard" is `rstandard()` of the Poisson GLM (deviance-based, as in vcdExtra) and errors
+  with a table as `expected`; the legend title names the type. Tests in
+  `tests/residuals-type.R`.
+- [ ] Convenience functions from vcdExtra for specifying and fitting loglinear models (e.g.
+  `joint()`, `conditional()`, `mutual()`, `saturated()`, `loglin2formula()`): which would help
+  here, for `expected` and `ipf_steps()`?
   
 - [X] Deprecation warnings noted in `check-fixes.md`'s "Future Enhancements": `continuous_scale()`
   `scale_name`/`trans` args in `R/scale-product.R` (should be `transform`). Confirmed fixed: both

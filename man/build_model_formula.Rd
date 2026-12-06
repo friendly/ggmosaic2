@@ -2,24 +2,78 @@
 % Please edit documentation in R/loglinear.R
 \name{build_model_formula}
 \alias{build_model_formula}
-\title{Build model formula from user specification}
+\title{Turn the \code{expected} argument into a model formula}
 \usage{
 build_model_formula(expected, vars, conds = NULL, variable_labels = NULL)
 }
 \arguments{
-\item{expected}{Formula, character shortcut, or NULL}
+\item{expected}{A formula, a shortcut string (\code{"independence"},
+\code{"conditional"}, \code{"saturated"}, \code{"equal"}), or \code{NULL}.}
 
-\item{vars}{Character vector of margin variable names (with prefixes like x__Class)}
+\item{vars}{Character vector of the internal names of the \code{product()}
+variables. (Older-style names such as \code{"x__Class"}, from direct
+\code{\link[=prodcalc]{prodcalc()}} calls, have their prefix stripped when there are no
+\code{variable_labels}.)}
 
-\item{conds}{Character vector of conditioning variable names (optional, with prefixes)}
+\item{conds}{Character vector of the internal names of the \code{conds}
+variables (optional).}
 
-\item{variable_labels}{Optional named character vector mapping internal
-variable names to their original expressions.}
+\item{variable_labels}{Optional named character vector mapping the
+internal names to the names or expressions in the user's mapping.}
 }
 \value{
-Formula object or NULL
+A formula in the internal variable names, or \code{NULL}.
 }
 \description{
-Build model formula from user specification
+Internal step of the mosaic layers (via \code{\link[=prodcalc]{prodcalc()}}): when \code{expected} is
+a formula or a shortcut string, \code{build_model_formula()} turns it into the
+loglinear model formula that \code{\link[=fit_loglinear_model]{fit_loglinear_model()}} then fits to the
+mosaic's cell counts. Users give \code{expected} to \code{\link[=geom_mosaic]{geom_mosaic()}} and the
+other mosaic layers, and don't need to call this; it is documented to show
+how an \code{expected} formula is read.
+}
+\details{
+Inside the layer, the mosaic variables have internal names
+(\code{.mosaic_x1}, \code{.mosaic_x2}, ... for the \code{product()} variables in \code{x}, and
+similar names for \code{conds}), and \code{variable_labels} maps these to the names
+or expressions the user wrote (\code{Hair}, \code{cut(mpg, 3)}). The user's formula
+is a loglinear model in the notation of \code{\link[MASS:loglm]{MASS::loglm()}}, with the terms
+read as follows:
+\itemize{
+\item A variable can be named as in the plot's mapping (\code{~ Hair + Eye}), or
+by its position (\code{~ 1 + 2}). Positions count the \code{product()} variables
+in order, then the \code{conds} variables. So \code{~ 1} is the first variable,
+not an intercept, as in \code{loglm()}.
+\item \code{.} stands for all the variables, as in \code{\link[=glm]{glm()}}: \code{~ .} is mutual
+independence, \code{~ .^2} has all two-way associations and \code{~ . - Hair}
+leaves a variable out.
+\item \code{A:B} is the association of \code{A} and \code{B}; \code{A*B} is \code{A + B + A:B}.
+}
+
+The result is the same formula in the internal names, with its terms
+expanded (\code{~ .mosaic_x1 + .mosaic_x2 + .mosaic_x1:.mosaic_x2}). A formula
+with no terms, or naming a variable not in the mosaic, is an error.
+A shortcut string is passed to \code{\link[=shortcut_to_formula]{shortcut_to_formula()}}, and \code{NULL} (no
+model) gives \code{NULL}. Tables of expected frequencies are handled
+elsewhere, without a formula.
+}
+\examples{
+# As inside geom_mosaic(aes(x = product(Hair, Eye), conds = product(Sex)))
+vars <- c(".mosaic_x1", ".mosaic_x2")
+labels <- c(.mosaic_x1 = "Hair", .mosaic_x2 = "Eye", .mosaic_cond1 = "Sex")
+build <- function(expected) {
+  f <- ggmosaic2:::build_model_formula(expected, vars, ".mosaic_cond1",
+                                       variable_labels = labels)
+  print(f, showEnv = FALSE)
+}
+build(~ Hair + Eye + Sex)    # by name
+build(~ 1 + 2 + 3)           # by position: the same model
+build(~ Hair*Sex + Eye)      # Eye jointly independent of Hair and Sex
+build(~ .^2)                 # all two-way associations
+build("conditional")         # a shortcut
+}
+\seealso{
+\code{\link[=shortcut_to_formula]{shortcut_to_formula()}}, \code{\link[=fit_loglinear_model]{fit_loglinear_model()}},
+\code{\link[=geom_mosaic]{geom_mosaic()}} for all the forms \code{expected} can take.
 }
 \keyword{internal}

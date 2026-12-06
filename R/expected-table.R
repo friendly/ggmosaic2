@@ -31,7 +31,14 @@ as_expected_table <- function(expected) {
 # and add `.expected` and `.residual`, like fit_loglinear_model().
 # Dimensions of the table are matched to the mosaic variables by name; any
 # dimension not in the mosaic is summed over.
-expected_from_table <- function(finest, vars, expected, variable_labels = NULL) {
+expected_from_table <- function(finest, vars, expected, variable_labels = NULL,
+                                residuals_type = "pearson") {
+  if (residuals_type == "rstandard") {
+    stop('`residuals_type = "rstandard"` needs a model fitted to the data, ',
+         "for the leverages, so it cannot be used when `expected` is a table. ",
+         'Use "pearson" or "deviance", or give the model as a formula.',
+         call. = FALSE)
+  }
   expected <- as_expected_table(expected)
   dims <- names(dimnames(expected))
 
@@ -98,8 +105,7 @@ expected_from_table <- function(finest, vars, expected, variable_labels = NULL) 
   }
 
   finest$.expected <- value
-  expected_safe <- pmax(finest$.expected, .Machine$double.eps)
-  finest$.residual <- (finest$.n - expected_safe) / sqrt(expected_safe)
+  finest$.residual <- cell_residuals(finest$.n, finest$.expected, residuals_type)
   finest$.residual[unused] <- 0
   # nothing observed and nothing expected: no residual (not an epsilon)
   finest$.residual[!is.na(finest$.n) & finest$.n == 0 & finest$.expected == 0] <- 0

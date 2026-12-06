@@ -96,14 +96,65 @@ shortcut_to_formula <- function(shortcut, vars, conds = NULL) {
 }
 
 
-#' Build model formula from user specification
+#' Turn the `expected` argument into a model formula
 #'
-#' @param expected Formula, character shortcut, or NULL
-#' @param vars Character vector of margin variable names (with prefixes like x__Class)
-#' @param conds Character vector of conditioning variable names (optional, with prefixes)
-#' @param variable_labels Optional named character vector mapping internal
-#'   variable names to their original expressions.
-#' @return Formula object or NULL
+#' Internal step of the mosaic layers (via [prodcalc()]): when `expected` is
+#' a formula or a shortcut string, `build_model_formula()` turns it into the
+#' loglinear model formula that [fit_loglinear_model()] then fits to the
+#' mosaic's cell counts. Users give `expected` to [geom_mosaic()] and the
+#' other mosaic layers, and don't need to call this; it is documented to show
+#' how an `expected` formula is read.
+#'
+#' Inside the layer, the mosaic variables have internal names
+#' (`.mosaic_x1`, `.mosaic_x2`, ... for the `product()` variables in `x`, and
+#' similar names for `conds`), and `variable_labels` maps these to the names
+#' or expressions the user wrote (`Hair`, `cut(mpg, 3)`). The user's formula
+#' is a loglinear model in the notation of [MASS::loglm()], with the terms
+#' read as follows:
+#'
+#' * A variable can be named as in the plot's mapping (`~ Hair + Eye`), or
+#'   by its position (`~ 1 + 2`). Positions count the `product()` variables
+#'   in order, then the `conds` variables. So `~ 1` is the first variable,
+#'   not an intercept, as in `loglm()`.
+#' * `.` stands for all the variables, as in [glm()]: `~ .` is mutual
+#'   independence, `~ .^2` has all two-way associations and `~ . - Hair`
+#'   leaves a variable out.
+#' * `A:B` is the association of `A` and `B`; `A*B` is `A + B + A:B`.
+#'
+#' The result is the same formula in the internal names, with its terms
+#' expanded (`~ .mosaic_x1 + .mosaic_x2 + .mosaic_x1:.mosaic_x2`). A formula
+#' with no terms, or naming a variable not in the mosaic, is an error.
+#' A shortcut string is passed to [shortcut_to_formula()], and `NULL` (no
+#' model) gives `NULL`. Tables of expected frequencies are handled
+#' elsewhere, without a formula.
+#'
+#' @param expected A formula, a shortcut string (`"independence"`,
+#'   `"conditional"`, `"saturated"`, `"equal"`), or `NULL`.
+#' @param vars Character vector of the internal names of the `product()`
+#'   variables. (Older-style names such as `"x__Class"`, from direct
+#'   [prodcalc()] calls, have their prefix stripped when there are no
+#'   `variable_labels`.)
+#' @param conds Character vector of the internal names of the `conds`
+#'   variables (optional).
+#' @param variable_labels Optional named character vector mapping the
+#'   internal names to the names or expressions in the user's mapping.
+#' @return A formula in the internal variable names, or `NULL`.
+#' @seealso [shortcut_to_formula()], [fit_loglinear_model()],
+#'   [geom_mosaic()] for all the forms `expected` can take.
+#' @examples
+#' # As inside geom_mosaic(aes(x = product(Hair, Eye), conds = product(Sex)))
+#' vars <- c(".mosaic_x1", ".mosaic_x2")
+#' labels <- c(.mosaic_x1 = "Hair", .mosaic_x2 = "Eye", .mosaic_cond1 = "Sex")
+#' build <- function(expected) {
+#'   f <- ggmosaic2:::build_model_formula(expected, vars, ".mosaic_cond1",
+#'                                        variable_labels = labels)
+#'   print(f, showEnv = FALSE)
+#' }
+#' build(~ Hair + Eye + Sex)    # by name
+#' build(~ 1 + 2 + 3)           # by position: the same model
+#' build(~ Hair*Sex + Eye)      # Eye jointly independent of Hair and Sex
+#' build(~ .^2)                 # all two-way associations
+#' build("conditional")         # a shortcut
 #' @importFrom stats  as.formula glm poisson predict reformulate setNames terms
 #' @keywords internal
 build_model_formula <- function(expected, vars, conds = NULL,
@@ -172,15 +223,77 @@ build_model_formula <- function(expected, vars, conds = NULL,
 }
 
 
-#' Fit Poisson GLM and calculate Pearson residuals
+#' Fit a loglinear model to the cell counts and compute residuals
 #'
-#' @param data Data frame with .n column (observed counts)
-#' @param vars Character vector of all variable names (margins + conds)
-#' @param model_formula Formula for the GLM
-#' @return Data frame with added .expected and .residual columns
+#' Internal step of the mosaic layers (via [prodcalc()]): it fits the model
+#' given by `expected` to the mosaic's frequency table and adds the expected
+#' frequencies and residuals that drive residual shading
+#' ([scale_fill_residual()]) and, with `area = "expected"`, the cell areas.
+#' Users give `expected` to [geom_mosaic()] and the other mosaic layers, and
+#' don't need to call this.
+#'
+#' `data` is the table in frequency form: one row per combination of the
+#' variables, with the observed count in `.n`. The model is fitted as a
+#' Poisson GLM, `glm(.n ~ <terms of model_formula>, family = poisson)`,
+#' which gives the same expected frequencies as [MASS::loglm()] or
+#' [loglin()] for the same model. Counts need not be whole numbers (from
+#' non-integer weights, or frames of an animation).
+#'
+#' For observed count \eqn{n} and expected frequency \eqn{m}, the residual
+#' of a cell is, by `residuals_type` (as in `vcdExtra::mosaic.glm()`):
+#'
+#' * `"pearson"`: \eqn{(n - m) / \sqrt{m}}{(n - m) / sqrt(m)}. The squares
+#'   sum to Pearson's \eqn{X^2}{X^2}.
+#' * `"deviance"`: \eqn{\mathrm{sign}(n - m) \sqrt{2 [n \log(n/m) - (n - m)]}}{sign(n - m) * sqrt(2 * (n * log(n / m) - (n - m)))}.
+#'   The squares sum to the likelihood-ratio \eqn{G^2}{G^2}.
+#' * `"rstandard"`: standardized deviance residuals, [rstandard()] of the
+#'   GLM: the deviance residual divided by \eqn{\sqrt{1 - h}}{sqrt(1 - h)},
+#'   where \eqn{h} is the cell's leverage. These have variance close to 1,
+#'   so \eqn{\pm 2}{+/- 2} is a fair yardstick in every cell. A cell fitted
+#'   exactly (\eqn{h = 1}) gets 0.
+#'
+#' If the fit fails, it warns and returns the data with `.expected` equal to
+#' `.n` and all residuals 0, so the plot is drawn without shading.
+#'
+#' @param data Data frame in frequency form: a column for each variable in
+#'   `vars` and the observed counts in `.n`.
+#' @param vars Character vector of the variable names: the `product()`
+#'   variables, then the `conds` variables.
+#' @param model_formula A one-sided model formula in these names, as from
+#'   [build_model_formula()] (e.g. `~ Hair + Eye`), or `~ 1` for equal
+#'   expected frequencies.
+#' @param residuals_type The residuals to compute: `"pearson"` (default),
+#'   `"deviance"` or `"rstandard"`.
+#' @return `data`, with columns `.expected` (expected frequencies under
+#'   the model) and `.residual` (residuals of the type asked for) added.
+#' @seealso [build_model_formula()], [shortcut_to_formula()],
+#'   [scale_fill_residual()].
+#' @examples
+#' # Hair and eye color: observed counts and independence
+#' hec <- as.data.frame(margin.table(HairEyeColor, 1:2))
+#' names(hec)[3] <- ".n"
+#' fit <- ggmosaic2:::fit_loglinear_model(hec, c("Hair", "Eye"), ~ Hair + Eye)
+#' head(fit)
+#'
+#' # The same expected frequencies as loglm()
+#' fit_tab <- xtabs(.expected ~ Hair + Eye, data = fit)
+#' all.equal(c(fit_tab),
+#'           c(fitted(MASS::loglm(~ Hair + Eye, margin.table(HairEyeColor, 1:2)))))
+#'
+#' # The same Pearson chi-square
+#' sum(fit$.residual^2)
+#' chisq.test(margin.table(HairEyeColor, 1:2))$statistic
+#'
+#' # Deviance residuals: their squares sum to G^2
+#' dev <- ggmosaic2:::fit_loglinear_model(hec, c("Hair", "Eye"), ~ Hair + Eye,
+#'                                        residuals_type = "deviance")
+#' sum(dev$.residual^2)
+#' MASS::loglm(~ Hair + Eye, margin.table(HairEyeColor, 1:2))$lrt
 #' @keywords internal
 #' @importFrom dplyr select all_of distinct left_join
-fit_loglinear_model <- function(data, vars, model_formula) {
+fit_loglinear_model <- function(data, vars, model_formula,
+                                residuals_type = "pearson") {
+  residuals_type <- validate_residuals_type(residuals_type)
   # Check for reserved column names
   if (any(c(".expected", ".residual") %in% names(data))) {
     warning("Data contains reserved column names (.expected, .residual). ",
@@ -207,17 +320,23 @@ fit_loglinear_model <- function(data, vars, model_formula) {
     # glm()'s AIC calls dpois(), which warns "non-integer x" for every such
     # cell; the AIC is not used here.
     model <- muffle_noninteger_warnings(
-      glm(glm_formula, data = mod_data, family = poisson())
+      glm(glm_formula, data = mod_data, family = poisson(),
+          na.action = stats::na.exclude)
     )
 
     # Calculate expected values (fitted values from the model)
     # Use newdata to ensure we get predictions for all rows, even if some were dropped during fitting
     mod_data$.expected <- predict(model, newdata = mod_data, type = "response")
 
-    # Calculate Pearson residuals with protection against zero expected values
-    # Use machine epsilon as minimum to avoid division by zero
-    expected_safe <- pmax(mod_data$.expected, .Machine$double.eps)
-    mod_data$.residual <- (mod_data$.n - expected_safe) / sqrt(expected_safe)
+    mod_data$.residual <- if (residuals_type == "rstandard") {
+      # leverages come from the fit; na.exclude keeps rows aligned. A cell
+      # fitted exactly has h = 1, giving 0/0 or n/0: no residual.
+      res <- suppressWarnings(stats::rstandard(model))
+      res[!is.finite(res)] <- 0
+      unname(res)
+    } else {
+      cell_residuals(mod_data$.n, mod_data$.expected, residuals_type)
+    }
 
     # Join the expected values and residuals back to original data
     # Important: Only add .expected and .residual columns, don't modify existing vars
@@ -254,6 +373,51 @@ muffle_noninteger_warnings <- function(expr) {
       invokeRestart("muffleWarning")
     }
   })
+}
+
+# Kinds of residuals for shading and labels (`residuals_type`), as in
+# vcdExtra::mosaic.glm()
+mosaic_residual_types <- c("pearson", "deviance", "rstandard")
+
+validate_residuals_type <- function(residuals_type) {
+  if (!is.character(residuals_type) || length(residuals_type) != 1L ||
+      is.na(residuals_type) ||
+      !tolower(residuals_type) %in% mosaic_residual_types) {
+    stop("`residuals_type` must be one of ",
+         paste(sprintf('"%s"', mosaic_residual_types), collapse = ", "), ".",
+         call. = FALSE)
+  }
+  tolower(residuals_type)
+}
+
+# `residuals_type` argument of the layer constructors: inherit from
+# mosaic_settings() when omitted, otherwise validate the value supplied.
+mosaic_residuals_type_param <- function(residuals_type, missing_type) {
+  if (missing_type) .mosaic_inherit_setting else validate_residuals_type(residuals_type)
+}
+
+# Residuals of observed counts `n` from expected frequencies `m`, computed
+# from the two alone: "pearson" or "deviance" (as residuals.glm() gives for a
+# Poisson model). Expected frequencies are kept from zero by machine epsilon.
+cell_residuals <- function(n, m, type = "pearson") {
+  m <- pmax(m, .Machine$double.eps)
+  if (type == "pearson") {
+    return((n - m) / sqrt(m))
+  }
+  # n log(n / m) is 0 when n is 0
+  nlog <- ifelse(n > 0, n * log(pmax(n, .Machine$double.eps) / m), 0)
+  sign(n - m) * sqrt(pmax(2 * (nlog - (n - m)), 0))
+}
+
+# Legend title for each kind of residual (scale_fill_residual())
+residual_legend_title <- function(types) {
+  types <- unique(types)
+  if (length(types) != 1L) return("Residual")
+  switch(types,
+         pearson = "Pearson\nResidual",
+         deviance = "Deviance\nResidual",
+         rstandard = "Standardized\nResidual",
+         "Residual")
 }
 
 # Character shortcuts accepted by `expected` (layers and mosaic_settings())

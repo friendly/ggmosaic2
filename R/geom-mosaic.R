@@ -26,7 +26,8 @@
 #' `alpha`, mapped to a variable (see Details).
 #' \describe{
 #'   \item{`fill`}{Tile color. Default `"grey55"`; with `expected` and no
-#'     mapping, the Pearson residuals (see [scale_fill_residual()]).}
+#'     mapping, the residuals (Pearson by default, see `residuals_type` and
+#'     [scale_fill_residual()]).}
 #'   \item{`alpha`}{Tile transparency, default `0.8`. It applies to the tile
 #'     fill and, when `color` is not set, to the outline, which is then drawn
 #'     in the fill color. It does not apply to residual outlines or to the
@@ -80,7 +81,7 @@
 #'   When omitted, the value can be inherited from \code{\link{mosaic_settings}}.
 #'   An explicitly supplied layer value takes priority; in particular,
 #'   \code{expected = NULL} turns off a plot-level model for that layer.
-#'   When specified, Pearson residuals are calculated and automatically mapped to fill
+#'   When specified, residuals (see \code{residuals_type}) are calculated and automatically mapped to fill
 #'   (unless fill aesthetic is explicitly set). Use with \code{\link{scale_fill_residual}}
 #'   for a diverging color scale. Positive residuals receive a solid dark blue
 #'   outline and negative residuals a dashed dark red outline by default.
@@ -96,6 +97,18 @@
 #'   model predicts, against which observed counts (\code{jitter = TRUE}) or
 #'   residual shading can be judged. When omitted, the value can be inherited
 #'   from \code{\link{mosaic_settings}}.
+#' @param residuals_type The residuals used for shading (and for
+#'   `geom_mosaic_text(display_values = "residual")`), as in
+#'   `vcdExtra::mosaic.glm()`: `"pearson"` (the default),
+#'   \eqn{(n - m) / \sqrt{m}}{(n - m) / sqrt(m)} for observed count \eqn{n} and
+#'   expected frequency \eqn{m}; `"deviance"`, whose squares sum to the
+#'   likelihood-ratio \eqn{G^2}{G^2}; or `"rstandard"`, standardized deviance
+#'   residuals, adjusted for each cell's leverage so that all have variance
+#'   close to 1. `"rstandard"` needs a model fitted to the data, so it cannot
+#'   be used when `expected` is a table. The legend title of
+#'   [scale_fill_residual()] follows the type. See [fit_loglinear_model()] for
+#'   the formulas. When omitted, the value can be inherited from
+#'   [mosaic_settings()].
 #' @param jitter If \code{TRUE}, draw one point for each observation, scattered
 #'   uniformly within its cell. With \code{area = "expected"} this shows the
 #'   observed counts against the space the model allots them: crowded cells have
@@ -259,6 +272,13 @@
 #' ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
 #'   geom_mosaic(expected = ~ Class + Sex) +
 #'   scale_fill_residual()
+#'
+#' # Standardized residuals, adjusted for each cell's leverage: survival
+#' # jointly independent of class and sex
+#' ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
+#'   geom_mosaic(expected = ~ Class * Sex + Survived,
+#'               residuals_type = "rstandard") +
+#'   scale_fill_residual(limits = c(-4, 4))
 #' } # end of donttest
 #'
 #' # Expected-area mosaic with one point per observation (Friendly, 1995,
@@ -286,6 +306,7 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
                         position = "identity", na.rm = FALSE,  divider = mosaic(), offset = 0.01,
                         show.legend = NA, inherit.aes = TRUE, expected = NULL,
                         area = c("observed", "expected"),
+                        residuals_type = c("pearson", "deviance", "rstandard"),
                         jitter = FALSE, jitter_shape = "first",
                         jitter_colour = "black", jitter_size = 1.5,
                         jitter_alpha = 1, seed = NA, jitter_color = NULL, ...)
@@ -295,6 +316,7 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
   offset_missing <- missing(offset)
   expected_missing <- missing(expected)
   area <- mosaic_area_param(area, missing(area))
+  residuals_type <- mosaic_residuals_type_param(residuals_type, missing(residuals_type))
 
   if (!is.logical(jitter) || length(jitter) != 1 || is.na(jitter)) {
     stop("`jitter` must be TRUE or FALSE.", call. = FALSE)
@@ -321,6 +343,7 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
       offset = if (offset_missing) .mosaic_inherit_setting else offset,
       expected = if (expected_missing) .mosaic_inherit_setting else expected,
       area = area,
+      residuals_type = residuals_type,
       jitter = jitter,
       jitter_shape = jitter_shape,
       jitter_colour = jitter_colour,
@@ -333,7 +356,8 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
       divider = mosaic(),
       offset = 0.01,
       expected = NULL,
-      area = "observed"
+      area = "observed",
+      residuals_type = "pearson"
     )
   )
 }

@@ -16,18 +16,22 @@
 #' @param area Which frequencies determine the cell areas: `"observed"` or
 #'   `"expected"` (the frequencies fitted by the `expected` model, which must
 #'   then be set as well).
+#' @param residuals_type The residuals for shading and labels: `"pearson"`,
+#'   `"deviance"` or `"rstandard"` (see [geom_mosaic()]).
 #'
 #' @details
 #' A layer inherits a setting only when its corresponding argument is omitted.
 #' Settings are resolved in this order: an explicitly supplied layer argument
 #' (including `expected = NULL`), the plot's `mosaic_settings()` value, and the
-#' layer default (`mosaic()`, `0.01`, `NULL`, or `"observed"`).
+#' layer default (`mosaic()`, `0.01`, `NULL`, `"observed"`, or `"pearson"`).
 #'
-#' All four settings are inherited by [geom_mosaic()], [stat_mosaic()],
+#' All the settings except `residuals_type` are inherited by [geom_mosaic()], [stat_mosaic()],
 #' [geom_mosaic_text()], [stat_mosaic_text()], [geom_mosaic_jitter()], and
 #' [stat_mosaic_jitter()]. Setting `expected` and `area` here is the simplest
 #' way to keep the tiles, labels, and jittered points of an expected-area
-#' mosaic in the same cells.
+#' mosaic in the same cells. `residuals_type` is inherited by [geom_mosaic()],
+#' [stat_mosaic()], [geom_mosaic_text()] and [stat_mosaic_text()] (points do
+#' not use residuals).
 #'
 #' The position of `mosaic_settings()` among the layers in a plot has no
 #' effect. If it is added more than once, the last supplied value for each
@@ -74,7 +78,7 @@
 #'   theme_mosaic()
 #'
 
-mosaic_settings <- function(divider, offset, expected, area) {
+mosaic_settings <- function(divider, offset, expected, area, residuals_type) {
   values <- list()
 
   if (!missing(divider)) {
@@ -91,6 +95,9 @@ mosaic_settings <- function(divider, offset, expected, area) {
   }
   if (!missing(area)) {
     values["area"] <- list(validate_mosaic_area(area))
+  }
+  if (!missing(residuals_type)) {
+    values["residuals_type"] <- list(validate_residuals_type(residuals_type))
   }
 
   structure(

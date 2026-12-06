@@ -3,7 +3,7 @@
 \name{scale_fill_residual}
 \alias{scale_fill_residual}
 \alias{scale_fill_residuals}
-\title{Diverging color scale for Pearson residuals}
+\title{Diverging color scale for residuals}
 \usage{
 scale_fill_residual(
   ...,
@@ -12,7 +12,7 @@ scale_fill_residual(
   high = "darkblue",
   midpoint = 0,
   limits = NULL,
-  name = "Pearson\\nResidual"
+  name = ggplot2::waiver()
 )
 
 scale_fill_residuals(
@@ -22,7 +22,7 @@ scale_fill_residuals(
   high = "darkblue",
   midpoint = 0,
   limits = NULL,
-  name = "Pearson\\nResidual"
+  name = ggplot2::waiver()
 )
 }
 \arguments{
@@ -39,14 +39,18 @@ scale_fill_residuals(
 \item{limits}{Range used for the color gradient. Values beyond supplied
 limits receive the corresponding endpoint color.}
 
-\item{name}{Legend title}
+\item{name}{Legend title. By default it names the kind of residuals
+shown, from the mosaic layers' \code{residuals_type}: "Pearson Residual",
+"Deviance Residual" or "Standardized Residual" (or "Residual" if
+layers differ).}
 }
 \value{
 A \code{ggplot2} fill scale that can be added to a plot.
 }
 \description{
 Provides a red-white-blue color scale centered at 0 for visualizing
-Pearson residuals from loglinear models. Designed for use with
+residuals from loglinear models (Pearson residuals by default; see
+\code{residuals_type} in \code{\link[=geom_mosaic]{geom_mosaic()}}). Designed for use with
 \code{geom_mosaic()} when a model is supplied through the layer's
 \code{expected} argument or through \code{\link{mosaic_settings}}.
 }

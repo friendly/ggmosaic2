@@ -23,6 +23,7 @@ geom_mosaic_text(
   expected = NULL,
   auto_contrast = TRUE,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   ...
 )
 }
@@ -114,7 +115,8 @@ column before calling \code{geom_label()} or \code{geom_text()}.}
 
 \item{display_values}{Character string specifying what values to display in cells.
 Options: "label" (default, factor labels), "observed" (observed counts),
-"expected" (expected values from model), "residual" (Pearson residuals).
+"expected" (expected values from model), "residual" (residuals of the
+type set by \code{residuals_type}, Pearson by default).
 "expected" and "residual" require a model supplied directly through
 \code{expected} or inherited from \code{\link{mosaic_settings}}.}
 
@@ -143,6 +145,12 @@ layer with an \code{expected} model are chosen against that fill.}
 \item{area}{\code{"observed"} or \code{"expected"} cell areas (same as in
 \code{\link{geom_mosaic}}). Give labels the same \code{area} as the
 mosaic layer, or set it once in \code{\link{mosaic_settings}}.}
+
+\item{residuals_type}{\code{"pearson"} (default), \code{"deviance"} or
+\code{"rstandard"}: the residuals shown by \code{display_values = "residual"} and
+used for the label colors (same as in \code{\link[=geom_mosaic]{geom_mosaic()}}). Give labels the
+same \code{residuals_type} as the mosaic layer, or set it once in
+\code{\link[=mosaic_settings]{mosaic_settings()}}.}
 
 \item{...}{other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}.
 Text aesthetics that can be controlled include: \code{size} (default: 2.7), \code{color} (or \code{colour}), \code{fontface} ('plain', 'bold', 'italic', 'bold.italic'),

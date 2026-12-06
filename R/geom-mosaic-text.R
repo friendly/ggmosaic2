@@ -28,7 +28,8 @@
 #'   column before calling `geom_label()` or `geom_text()`.
 #' @param display_values Character string specifying what values to display in cells.
 #'   Options: "label" (default, factor labels), "observed" (observed counts),
-#'   "expected" (expected values from model), "residual" (Pearson residuals).
+#'   "expected" (expected values from model), "residual" (residuals of the
+#'   type set by `residuals_type`, Pearson by default).
 #'   "expected" and "residual" require a model supplied directly through
 #'   \code{expected} or inherited from \code{\link{mosaic_settings}}.
 #' @param format_digits Number of decimal places for formatting numeric values (default: 1).
@@ -46,6 +47,11 @@
 #' @param area \code{"observed"} or \code{"expected"} cell areas (same as in
 #'   \code{\link{geom_mosaic}}). Give labels the same \code{area} as the
 #'   mosaic layer, or set it once in \code{\link{mosaic_settings}}.
+#' @param residuals_type `"pearson"` (default), `"deviance"` or
+#'   `"rstandard"`: the residuals shown by `display_values = "residual"` and
+#'   used for the label colors (same as in [geom_mosaic()]). Give labels the
+#'   same `residuals_type` as the mosaic layer, or set it once in
+#'   [mosaic_settings()].
 #' @param auto_contrast If \code{TRUE} (the default), labels are drawn in
 #'   black or white, whichever is easier to read against their cell. If
 #'   \code{FALSE}, labels are black. Setting \code{color} overrides this. The
@@ -120,12 +126,14 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
                              display_values = "label", format_digits = 1,
                              expected = NULL, auto_contrast = TRUE,
                              area = c("observed", "expected"),
+                             residuals_type = c("pearson", "deviance", "rstandard"),
                              ...)
 {
   divider_missing <- missing(divider)
   offset_missing <- missing(offset)
   expected_missing <- missing(expected)
   area <- mosaic_area_param(area, missing(area))
+  residuals_type <- mosaic_residuals_type_param(residuals_type, missing(residuals_type))
 
   if (!is.logical(auto_contrast) || length(auto_contrast) != 1 || is.na(auto_contrast)) {
     stop("`auto_contrast` must be TRUE or FALSE.", call. = FALSE)
@@ -153,13 +161,15 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
       expected = if (expected_missing) .mosaic_inherit_setting else expected,
       auto_contrast = auto_contrast,
       area = area,
+      residuals_type = residuals_type,
       ...
     ),
     setting_defaults = list(
       divider = mosaic(),
       offset = 0.01,
       expected = NULL,
-      area = "observed"
+      area = "observed",
+      residuals_type = "pearson"
     )
   )
 }

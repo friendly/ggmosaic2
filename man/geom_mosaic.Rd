@@ -19,6 +19,7 @@ geom_mosaic(
   inherit.aes = TRUE,
   expected = NULL,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   jitter = FALSE,
   jitter_shape = "first",
   jitter_colour = "black",
@@ -41,6 +42,7 @@ stat_mosaic_text(
   offset = 0.01,
   expected = NULL,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   ...
 )
 
@@ -56,6 +58,7 @@ stat_mosaic(
   offset = 0.01,
   expected = NULL,
   area = c("observed", "expected"),
+  residuals_type = c("pearson", "deviance", "rstandard"),
   ...
 )
 }
@@ -160,7 +163,7 @@ each panel.
 When omitted, the value can be inherited from \code{\link{mosaic_settings}}.
 An explicitly supplied layer value takes priority; in particular,
 \code{expected = NULL} turns off a plot-level model for that layer.
-When specified, Pearson residuals are calculated and automatically mapped to fill
+When specified, residuals (see \code{residuals_type}) are calculated and automatically mapped to fill
 (unless fill aesthetic is explicitly set). Use with \code{\link{scale_fill_residual}}
 for a diverging color scale. Positive residuals receive a solid dark blue
 outline and negative residuals a dashed dark red outline by default.
@@ -177,6 +180,19 @@ as in \code{vcd::mosaic(type = "expected")}: the display of what the
 model predicts, against which observed counts (\code{jitter = TRUE}) or
 residual shading can be judged. When omitted, the value can be inherited
 from \code{\link{mosaic_settings}}.}
+
+\item{residuals_type}{The residuals used for shading (and for
+\code{geom_mosaic_text(display_values = "residual")}), as in
+\code{vcdExtra::mosaic.glm()}: \code{"pearson"} (the default),
+\eqn{(n - m) / \sqrt{m}}{(n - m) / sqrt(m)} for observed count \eqn{n} and
+expected frequency \eqn{m}; \code{"deviance"}, whose squares sum to the
+likelihood-ratio \eqn{G^2}{G^2}; or \code{"rstandard"}, standardized deviance
+residuals, adjusted for each cell's leverage so that all have variance
+close to 1. \code{"rstandard"} needs a model fitted to the data, so it cannot
+be used when \code{expected} is a table. The legend title of
+\code{\link[=scale_fill_residual]{scale_fill_residual()}} follows the type. See \code{\link[=fit_loglinear_model]{fit_loglinear_model()}} for
+the formulas. When omitted, the value can be inherited from
+\code{\link[=mosaic_settings]{mosaic_settings()}}.}
 
 \item{jitter}{If \code{TRUE}, draw one point for each observation, scattered
 uniformly within its cell. With \code{area = "expected"} this shows the
@@ -256,7 +272,8 @@ set to a fixed value in the layer (e.g. \code{alpha = 0.3}) or, for \code{fill} 
 \code{alpha}, mapped to a variable (see Details).
 \describe{
 \item{\code{fill}}{Tile color. Default \code{"grey55"}; with \code{expected} and no
-mapping, the Pearson residuals (see \code{\link[=scale_fill_residual]{scale_fill_residual()}}).}
+mapping, the residuals (Pearson by default, see \code{residuals_type} and
+\code{\link[=scale_fill_residual]{scale_fill_residual()}}).}
 \item{\code{alpha}}{Tile transparency, default \code{0.8}. It applies to the tile
 fill and, when \code{color} is not set, to the outline, which is then drawn
 in the fill color. It does not apply to residual outlines or to the

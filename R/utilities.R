@@ -250,6 +250,11 @@ LayerMosaic <- ggplot2::ggproto(
     # variables that the layer's own data has are used, as ggplot2 decides
     # (it repeats the data of a layer that lacks one in every panel).
     if (is_expected_table(resolved_params$expected)) {
+      # checked here, where an error stops the plot (in the stat, ggplot2
+      # would turn it into a warning and drop the layer)
+      if (identical(resolved_params$residuals_type, "rstandard")) {
+        expected_from_table(NULL, NULL, NULL, residuals_type = "rstandard")
+      }
       present <- facet_vars_in_data(
         layout$facet, facet_data$data, layout$facet_params$.possible_columns,
         facet_data$have

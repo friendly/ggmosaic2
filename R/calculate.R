@@ -30,6 +30,10 @@
 #'   frequencies fitted by the \code{expected} model, which must then be
 #'   supplied. Observed counts (\code{.n}) and residuals do not depend on
 #'   \code{area}.
+#' @param residuals_type The residuals computed when `expected` is given:
+#'   `"pearson"` (default), `"deviance"` or `"rstandard"` (standardized
+#'   deviance residuals, not available when `expected` is a table). See
+#'   [fit_loglinear_model()].
 #' @return A data frame giving rectangle boundaries (\code{l}, \code{r},
 #'   \code{b}, \code{t}) and computed frequencies for each partition/cell,
 #'   plus \code{.expected}/\code{.residual} columns when \code{expected} is
@@ -47,9 +51,11 @@
 prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max = TRUE,
                      na.rm = FALSE, offset = 0.01, expected = NULL,
                      variable_labels = NULL,
-                     area = c("observed", "expected")) {
+                     area = c("observed", "expected"),
+                     residuals_type = "pearson") {
 
   area <- match.arg(area)
+  residuals_type <- validate_residuals_type(residuals_type)
   if (area == "expected" && is.null(expected)) {
     stop("`area = \"expected\"` requires a model: supply `expected` ",
          "(a formula or \"independence\", \"conditional\", \"saturated\", \"equal\").",
@@ -76,11 +82,13 @@ prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max =
   if (is_expected_table(expected)) {
     # expected frequencies supplied directly (e.g. one step of IPF)
     fitted <- expected_from_table(finest, all_vars, expected,
-                                  variable_labels = variable_labels)
+                                  variable_labels = variable_labels,
+                                  residuals_type = residuals_type)
   } else if (!is.null(expected)) {
     model_formula <- build_model_formula(expected, vars$marg, vars$cond,
                                          variable_labels = variable_labels)
-    fitted <- fit_loglinear_model(finest, all_vars, model_formula)
+    fitted <- fit_loglinear_model(finest, all_vars, model_formula,
+                                  residuals_type = residuals_type)
   }
 
   # margin() aggregates whatever `.wt` it is given, so every nested split of

@@ -11,12 +11,14 @@
 stat_mosaic <- function(mapping = NULL, data = NULL, geom = "mosaic",
                         position = "identity", na.rm = FALSE,  divider = mosaic(),
                         show.legend = NA, inherit.aes = TRUE, offset = 0.01,
-                        expected = NULL, area = c("observed", "expected"), ...)
+                        expected = NULL, area = c("observed", "expected"),
+                        residuals_type = c("pearson", "deviance", "rstandard"), ...)
 {
   divider_missing <- missing(divider)
   offset_missing <- missing(offset)
   expected_missing <- missing(expected)
   area <- mosaic_area_param(area, missing(area))
+  residuals_type <- mosaic_residuals_type_param(residuals_type, missing(residuals_type))
 
   mosaic_layer(
     data = data,
@@ -33,13 +35,15 @@ stat_mosaic <- function(mapping = NULL, data = NULL, geom = "mosaic",
       offset = if (offset_missing) .mosaic_inherit_setting else offset,
       expected = if (expected_missing) .mosaic_inherit_setting else expected,
       area = area,
+      residuals_type = residuals_type,
       ...
     ),
     setting_defaults = list(
       divider = mosaic(),
       offset = 0.01,
       expected = NULL,
-      area = "observed"
+      area = "observed",
+      residuals_type = "pearson"
     )
   )
 }
@@ -96,7 +100,7 @@ StatMosaic <- ggplot2::ggproto(
 
   compute_panel = function(self, data, scales, na.rm=FALSE, divider, offset,
                            expected = NULL, area = "observed",
-                           mosaic_spec = NULL) {
+                           residuals_type = "pearson", mosaic_spec = NULL) {
 #    cat("compute_panel from StatMosaic\n")
 #       browser()
 
@@ -123,7 +127,8 @@ StatMosaic <- ggplot2::ggproto(
     res <- prodcalc(df, formula=formula,
                     divider = divider, cascade=0, scale_max = TRUE,
                     na.rm = na.rm, offset = offset, expected = expected,
-                    variable_labels = mosaic_spec$labels, area = area)
+                    variable_labels = mosaic_spec$labels, area = area,
+                    residuals_type = residuals_type)
 
 
     # need to set x variable - I'd rather set the scales here.

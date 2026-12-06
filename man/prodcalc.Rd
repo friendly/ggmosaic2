@@ -14,7 +14,8 @@ prodcalc(
   offset = 0.01,
   expected = NULL,
   variable_labels = NULL,
-  area = c("observed", "expected")
+  area = c("observed", "expected"),
+  residuals_type = "pearson"
 )
 }
 \arguments{
@@ -57,6 +58,11 @@ ggplot2 layer wrappers.}
 frequencies fitted by the \code{expected} model, which must then be
 supplied. Observed counts (\code{.n}) and residuals do not depend on
 \code{area}.}
+
+\item{residuals_type}{The residuals computed when \code{expected} is given:
+\code{"pearson"} (default), \code{"deviance"} or \code{"rstandard"} (standardized
+deviance residuals, not available when \code{expected} is a table). See
+\code{\link[=fit_loglinear_model]{fit_loglinear_model()}}.}
 }
 \value{
 A data frame giving rectangle boundaries (\code{l}, \code{r},

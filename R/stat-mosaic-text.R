@@ -9,12 +9,14 @@
 stat_mosaic_text <- function(mapping = NULL, data = NULL, geom = "Text",
                         position = "identity", na.rm = FALSE,  divider = mosaic(),
                         show.legend = NA, inherit.aes = TRUE, offset = 0.01,
-                        expected = NULL, area = c("observed", "expected"), ...)
+                        expected = NULL, area = c("observed", "expected"),
+                        residuals_type = c("pearson", "deviance", "rstandard"), ...)
 {
   divider_missing <- missing(divider)
   offset_missing <- missing(offset)
   expected_missing <- missing(expected)
   area <- mosaic_area_param(area, missing(area))
+  residuals_type <- mosaic_residuals_type_param(residuals_type, missing(residuals_type))
 
   mosaic_layer(
     data = data,
@@ -31,13 +33,15 @@ stat_mosaic_text <- function(mapping = NULL, data = NULL, geom = "Text",
       offset = if (offset_missing) .mosaic_inherit_setting else offset,
       expected = if (expected_missing) .mosaic_inherit_setting else expected,
       area = area,
+      residuals_type = residuals_type,
       ...
     ),
     setting_defaults = list(
       divider = mosaic(),
       offset = 0.01,
       expected = NULL,
-      area = "observed"
+      area = "observed",
+      residuals_type = "pearson"
     )
   )
 }
@@ -74,11 +78,12 @@ StatMosaicText <- ggplot2::ggproto(
 
   compute_panel = function(self, data, scales, na.rm=FALSE, divider, offset,
                            expected = NULL, area = "observed",
-                           mosaic_spec = NULL) {
+                           residuals_type = "pearson", mosaic_spec = NULL) {
 
     first_stage <- StatMosaic$compute_panel(
       data, scales, na.rm = na.rm, divider = divider, offset = offset,
-      expected = expected, area = area, mosaic_spec = mosaic_spec
+      expected = expected, area = area, residuals_type = residuals_type,
+      mosaic_spec = mosaic_spec
     )
 
      # if (all(is.na(first_stage$colour)))

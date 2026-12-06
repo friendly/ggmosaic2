@@ -2,21 +2,85 @@
 % Please edit documentation in R/loglinear.R
 \name{fit_loglinear_model}
 \alias{fit_loglinear_model}
-\title{Fit Poisson GLM and calculate Pearson residuals}
+\title{Fit a loglinear model to the cell counts and compute residuals}
 \usage{
-fit_loglinear_model(data, vars, model_formula)
+fit_loglinear_model(data, vars, model_formula, residuals_type = "pearson")
 }
 \arguments{
-\item{data}{Data frame with .n column (observed counts)}
+\item{data}{Data frame in frequency form: a column for each variable in
+\code{vars} and the observed counts in \code{.n}.}
 
-\item{vars}{Character vector of all variable names (margins + conds)}
+\item{vars}{Character vector of the variable names: the \code{product()}
+variables, then the \code{conds} variables.}
 
-\item{model_formula}{Formula for the GLM}
+\item{model_formula}{A one-sided model formula in these names, as from
+\code{\link[=build_model_formula]{build_model_formula()}} (e.g. \code{~ Hair + Eye}), or \code{~ 1} for equal
+expected frequencies.}
+
+\item{residuals_type}{The residuals to compute: \code{"pearson"} (default),
+\code{"deviance"} or \code{"rstandard"}.}
 }
 \value{
-Data frame with added .expected and .residual columns
+\code{data}, with columns \code{.expected} (expected frequencies under
+the model) and \code{.residual} (residuals of the type asked for) added.
 }
 \description{
-Fit Poisson GLM and calculate Pearson residuals
+Internal step of the mosaic layers (via \code{\link[=prodcalc]{prodcalc()}}): it fits the model
+given by \code{expected} to the mosaic's frequency table and adds the expected
+frequencies and residuals that drive residual shading
+(\code{\link[=scale_fill_residual]{scale_fill_residual()}}) and, with \code{area = "expected"}, the cell areas.
+Users give \code{expected} to \code{\link[=geom_mosaic]{geom_mosaic()}} and the other mosaic layers, and
+don't need to call this.
+}
+\details{
+\code{data} is the table in frequency form: one row per combination of the
+variables, with the observed count in \code{.n}. The model is fitted as a
+Poisson GLM, \verb{glm(.n ~ <terms of model_formula>, family = poisson)},
+which gives the same expected frequencies as \code{\link[MASS:loglm]{MASS::loglm()}} or
+\code{\link[=loglin]{loglin()}} for the same model. Counts need not be whole numbers (from
+non-integer weights, or frames of an animation).
+
+For observed count \eqn{n} and expected frequency \eqn{m}, the residual
+of a cell is, by \code{residuals_type} (as in \code{vcdExtra::mosaic.glm()}):
+\itemize{
+\item \code{"pearson"}: \eqn{(n - m) / \sqrt{m}}{(n - m) / sqrt(m)}. The squares
+sum to Pearson's \eqn{X^2}{X^2}.
+\item \code{"deviance"}: \eqn{\mathrm{sign}(n - m) \sqrt{2 [n \log(n/m) - (n - m)]}}{sign(n - m) * sqrt(2 * (n * log(n / m) - (n - m)))}.
+The squares sum to the likelihood-ratio \eqn{G^2}{G^2}.
+\item \code{"rstandard"}: standardized deviance residuals, \code{\link[=rstandard]{rstandard()}} of the
+GLM: the deviance residual divided by \eqn{\sqrt{1 - h}}{sqrt(1 - h)},
+where \eqn{h} is the cell's leverage. These have variance close to 1,
+so \eqn{\pm 2}{+/- 2} is a fair yardstick in every cell. A cell fitted
+exactly (\eqn{h = 1}) gets 0.
+}
+
+If the fit fails, it warns and returns the data with \code{.expected} equal to
+\code{.n} and all residuals 0, so the plot is drawn without shading.
+}
+\examples{
+# Hair and eye color: observed counts and independence
+hec <- as.data.frame(margin.table(HairEyeColor, 1:2))
+names(hec)[3] <- ".n"
+fit <- ggmosaic2:::fit_loglinear_model(hec, c("Hair", "Eye"), ~ Hair + Eye)
+head(fit)
+
+# The same expected frequencies as loglm()
+fit_tab <- xtabs(.expected ~ Hair + Eye, data = fit)
+all.equal(c(fit_tab),
+          c(fitted(MASS::loglm(~ Hair + Eye, margin.table(HairEyeColor, 1:2)))))
+
+# The same Pearson chi-square
+sum(fit$.residual^2)
+chisq.test(margin.table(HairEyeColor, 1:2))$statistic
+
+# Deviance residuals: their squares sum to G^2
+dev <- ggmosaic2:::fit_loglinear_model(hec, c("Hair", "Eye"), ~ Hair + Eye,
+                                       residuals_type = "deviance")
+sum(dev$.residual^2)
+MASS::loglm(~ Hair + Eye, margin.table(HairEyeColor, 1:2))$lrt
+}
+\seealso{
+\code{\link[=build_model_formula]{build_model_formula()}}, \code{\link[=shortcut_to_formula]{shortcut_to_formula()}},
+\code{\link[=scale_fill_residual]{scale_fill_residual()}}.
 }
 \keyword{internal}

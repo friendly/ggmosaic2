@@ -4,7 +4,7 @@
 \alias{mosaic_settings}
 \title{Settings for mosaic plot layers}
 \usage{
-mosaic_settings(divider, offset, expected, area)
+mosaic_settings(divider, offset, expected, area, residuals_type)
 }
 \arguments{
 \item{divider}{A divider function, a character vector naming divider
@@ -23,6 +23,9 @@ including a model set by an earlier call to \code{mosaic_settings()}.}
 \item{area}{Which frequencies determine the cell areas: \code{"observed"} or
 \code{"expected"} (the frequencies fitted by the \code{expected} model, which must
 then be set as well).}
+
+\item{residuals_type}{The residuals for shading and labels: \code{"pearson"},
+\code{"deviance"} or \code{"rstandard"} (see \code{\link[=geom_mosaic]{geom_mosaic()}}).}
 }
 \value{
 An object of class \code{"ggmosaic_settings"} that can be added to a
@@ -36,13 +39,15 @@ for mosaic layers in a plot. A value set directly in a layer takes priority.
 A layer inherits a setting only when its corresponding argument is omitted.
 Settings are resolved in this order: an explicitly supplied layer argument
 (including \code{expected = NULL}), the plot's \code{mosaic_settings()} value, and the
-layer default (\code{mosaic()}, \code{0.01}, \code{NULL}, or \code{"observed"}).
+layer default (\code{mosaic()}, \code{0.01}, \code{NULL}, \code{"observed"}, or \code{"pearson"}).
 
-All four settings are inherited by \code{\link[=geom_mosaic]{geom_mosaic()}}, \code{\link[=stat_mosaic]{stat_mosaic()}},
+All the settings except \code{residuals_type} are inherited by \code{\link[=geom_mosaic]{geom_mosaic()}}, \code{\link[=stat_mosaic]{stat_mosaic()}},
 \code{\link[=geom_mosaic_text]{geom_mosaic_text()}}, \code{\link[=stat_mosaic_text]{stat_mosaic_text()}}, \code{\link[=geom_mosaic_jitter]{geom_mosaic_jitter()}}, and
 \code{\link[=stat_mosaic_jitter]{stat_mosaic_jitter()}}. Setting \code{expected} and \code{area} here is the simplest
 way to keep the tiles, labels, and jittered points of an expected-area
-mosaic in the same cells.
+mosaic in the same cells. \code{residuals_type} is inherited by \code{\link[=geom_mosaic]{geom_mosaic()}},
+\code{\link[=stat_mosaic]{stat_mosaic()}}, \code{\link[=geom_mosaic_text]{geom_mosaic_text()}} and \code{\link[=stat_mosaic_text]{stat_mosaic_text()}} (points do
+not use residuals).
 
 The position of \code{mosaic_settings()} among the layers in a plot has no
 effect. If it is added more than once, the last supplied value for each
