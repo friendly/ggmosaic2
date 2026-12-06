@@ -2,8 +2,7 @@
 % Please edit documentation in R/divider.R
 \name{mosaic}
 \alias{mosaic}
-\title{Template for a mosaic plot.
-A mosaic plot is composed of spines in alternating directions.}
+\title{Template for a mosaic plot}
 \usage{
 mosaic(direction = "h")
 }
@@ -17,8 +16,15 @@ apply at each split -- suitable for the \code{divider} argument of
 \code{\link[=geom_mosaic]{geom_mosaic()}} and related layers.
 }
 \description{
-Template for a mosaic plot.
 A mosaic plot is composed of spines in alternating directions.
+}
+\details{
+The vcd package also has a function \code{mosaic()}, which draws a
+whole mosaic plot. If vcd is attached after ggmosaic2, \code{mosaic()} finds
+vcd's version, and \code{geom_mosaic(divider = mosaic("v"))} fails; write
+\code{ggmosaic2::mosaic("v")} then. The default \code{divider} of the mosaic layers,
+and a divider given by name (\code{divider = c("vspine", "hspine")}), are not
+affected.
 }
 \examples{
 data(titanic)

@@ -177,8 +177,16 @@ vbar <- function(data, bounds, offset = 0.02, max = NULL) {
 
 .directions <- c("vertical", "horizontal")
 
-#' Template for a mosaic plot.
+#' Template for a mosaic plot
+#'
 #' A mosaic plot is composed of spines in alternating directions.
+#'
+#' @details The vcd package also has a function `mosaic()`, which draws a
+#'   whole mosaic plot. If vcd is attached after ggmosaic2, `mosaic()` finds
+#'   vcd's version, and `geom_mosaic(divider = mosaic("v"))` fails; write
+#'   `ggmosaic2::mosaic("v")` then. The default `divider` of the mosaic layers,
+#'   and a divider given by name (`divider = c("vspine", "hspine")`), are not
+#'   affected.
 #'
 #' @param direction direction of first split
 #' @return A function of one argument, the number of splits `n`, that returns

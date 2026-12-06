@@ -76,8 +76,8 @@ set_product_sec_axis <- function(sc, sec.axis) {
   }
   if (!is.waive(sec.axis)) {
     if (is.formula(sec.axis)) sec.axis <- ggplot2::sec_axis(sec.axis)
-    is.sec_axis <- getFromNamespace("is.sec_axis", "ggplot2")
-    if (!is.sec_axis(sec.axis)) {
+    # (ggplot2's internal is.sec_axis() no longer exists in ggplot2 4.x)
+    if (!inherits(sec.axis, "AxisSecondary")) {
       stop("Secondary axes must be specified using 'sec_axis()' or NULL", call. = FALSE)
     }
     sc$secondary.axis <- sec.axis

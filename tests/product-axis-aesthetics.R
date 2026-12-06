@@ -293,3 +293,16 @@ stopifnot_absent(
   axis_text(paired_build),
   c("is_correct", "Correct prediction", "Incorrect prediction")
 )
+
+# User-supplied secondary axes (haleyjeppson/ggmosaic#26): ggplot2 4.x has no
+# is.sec_axis(), which scale_*_productlist() used to look up
+hec <- as.data.frame(HairEyeColor)
+sec_base <- ggplot2::ggplot(hec, ggplot2::aes(x = product(Hair), weight = Freq)) +
+  geom_mosaic()
+for (sec in list(ggplot2::sec_axis(~ ., name = "Top"), ~ ., NULL)) {
+  invisible(ggplot2::ggplotGrob(sec_base + scale_x_productlist(sec.axis = sec)))
+  invisible(ggplot2::ggplotGrob(sec_base + scale_y_productlist(sec.axis = sec)))
+}
+sec_error <- tryCatch(scale_x_productlist(sec.axis = "top"),
+                      error = function(e) conditionMessage(e))
+stopifnot(grepl("must be specified using 'sec_axis()'", sec_error, fixed = TRUE))

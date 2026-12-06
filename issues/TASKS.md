@@ -71,10 +71,11 @@ On another machine:
 Open issues on [`haleyjeppson/ggmosaic`](https://github.com/haleyjeppson/ggmosaic/issues),
 reviewed 2026-08-01 (those fixed are under "Done").
 
-- [ ] Repair user-supplied secondary axes on `scale_x_productlist()` and
-  `scale_y_productlist()` ([#26](https://github.com/haleyjeppson/ggmosaic/issues/26)). The
-  original reversed test was corrected, but the current code looks up ggplot2's removed internal
-  `is.sec_axis()` and therefore still errors with ggplot2 4.0.3.
+- [X] Repair user-supplied secondary axes on `scale_x_productlist()` and
+  `scale_y_productlist()` ([#26](https://github.com/haleyjeppson/ggmosaic/issues/26)): the code
+  looked up ggplot2's removed internal `is.sec_axis()`, so any `sec.axis` errored; now tests
+  `inherits(sec.axis, "AxisSecondary")` (2026-12-06). Test in
+  `tests/product-axis-aesthetics.R`.
 - [ ] Allow `fill` to color existing tiles without automatically becoming another partitioning
   variable ([#15](https://github.com/haleyjeppson/ggmosaic/issues/15)). Residual shading now has
   a dedicated solution, but arbitrary derived or external fill values can still introduce
@@ -91,14 +92,19 @@ reviewed 2026-08-01 (those fixed are under "Done").
 
 ### Housekeeping and documentation
 
-- [ ] Consider a `Conflicts`-style note in `DESCRIPTION` documenting the `vcd::mosaic()` /
-  `ggmosaic2::mosaic()` name collision (`check-fixes.md` recommendation).
+- [X] Note on the `vcd::mosaic()` / `ggmosaic2::mosaic()` name collision (`check-fixes.md`
+  recommendation): in the details of `?mosaic` rather than DESCRIPTION, which has no such field
+  (2026-12-06).
+  
 - [ ] `vignette-outline-extended-topics.md`: a wishlist of 8 more vignette topics (statistical
   testing, model diagnostics, real-world applications, etc.); none written beyond the outline.
-- [ ] `CLAUDE.md`/`AGENTS.md` for the repo (Gavin's note: write by hand rather than `/init`, or
+  
+- [X] `CLAUDE.md`/`AGENTS.md` for the repo (Gavin's note: write by hand rather than `/init`, or
   use `/init`'s output as a starting point).
+  
 - [ ] Clean up `issues/`: many files are historical and solved; Gavin created `issues/solved/`
   for them. See also "Reference/historical" at the end.
+  
 - [ ] Track work as GitHub issues in the repo, so progress is visible to others (Gavin agrees).
 
 ## Done
