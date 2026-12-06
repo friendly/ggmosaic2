@@ -29,13 +29,9 @@ On another machine:
 3. Close the pressure-model vignette in RStudio on the other machine first: an unsaved buffer
    there will overwrite edits when saved.
 
-Open question (undecided): replace the gganimate item below with cheaper steps (easing in
-`ipf_gif()`, an MP4 option via `av`, and an experiment: does `geom_mosaic(expected = <table with a
-step dimension>) + facet_wrap(~ step)` already give one mosaic per step, via the facet slicing of
-`expected`?), keeping "animate mosaics over a variable with gganimate" as a longer-term idea. The
-point of gganimate would be option (2): `geom_mosaic()` taking its state from a data column, so
-any mosaic could be animated or faceted over a variable, not just IPF steps. `ipf_gif()` already
-does the IPF animation without it.
+Decided (2026-12-05): no gganimate. Instead `mosaic_animate(plot, by = <variable>)`, animating
+any mosaic over a variable; prototype in `dev/mosaic-animate.R`, checks and examples in
+`dev/mosaic-animate-demo.R`. See "mosaic_animate()" below.
 
 Before release: `R CMD check --as-cran`, review the vignette text, and decide whether the
 per-frame-delay GIF (magick) is worth it (the GIF is not in the tarball, 2.3 MB).
@@ -235,9 +231,41 @@ Version bumped to 0.5.1.9100, then released as 0.6.0 (2026-12-05). All merged to
   converged fit; `...` goes to `ipf_plot()`/`ipf_panels()`/`ipf_trace()` (2026-12-05).
 - [X] `geom_mosaic()` default `jitter_color` changed from `"fill"` to `"black"` (2026-12-05).
 - [ ] Maybe: per-frame GIF delays (magick) so pauses are one frame each, for much smaller files.
-- [ ] gganimate version: see `dev/ipf-animation.md` — (1) precompute layer data and animate plain
-  geoms, (2) let `geom_mosaic()` take the IPF step from a data column (one mosaic per step),
-  (3) the same mechanism giving `facet_wrap(~ step)` small multiples. Not started.
+- [X] ~~gganimate version~~ (`dev/ipf-animation.md` options 1–3): dropped for `mosaic_animate()`.
+  The experiment answered option 3: `geom_mosaic(expected = <table with a step dimension>) +
+  facet_wrap(~ step)`, with the data repeated per step, already draws one mosaic per step
+  (each panel exactly its step's fit).
+
+### mosaic_animate() (prototype in `dev/`, 2026-12-05)
+
+`mosaic_animate(plot, by, states = NULL, file = NULL, fps, pause, move, ease = TRUE, label)`:
+one state per level of `by` (a column of the plot's data). Between states the *frequencies* are
+interpolated over the complete table, and so is any `expected` table with a `by` dimension, so
+every frame is an exact mosaic (nested tiles, axis labels move with the cells). `.gif` (gifski) or
+`.mp4` (av); `file = NULL` returns the frames (for knitr `fig.show = "animate"`). Leaving states
+out of `states` glides over them (IPF: key steps, then the converged fit). Checks in the demo:
+a held frame equals the plain plot of that state's data; the caller's plot is unchanged; points
+are stable; IPF through it reproduces each step's fit.
+
+Findings to carry into `R/`:
+- [ ] Stable points: draw each cell's jitter from its own streams (one for x, one for y), so a
+  cell keeping k points keeps their positions and points only appear/disappear. The prototype
+  patches `mosaic_jitter_points()` for the session (`stable_cell_uniforms()`). Changes the point
+  layout of every jittered plot (new seeds), so the vignette GIF and figures would be redrawn.
+- [ ] Copying a mosaic layer with `ggproto(NULL, layer)` (a child) and building the plot gives
+  "node stack overflow"; a sibling copy (`rlang::env_clone()` + class) works. Worth
+  understanding before release: other code (extensions, ggplot2 internals) may make children of
+  layers. Reproducer in the prototype's `copy_layer()` comment.
+- [X] Non-integer counts with a model in `expected` (Poisson `glm()`): `dpois()` warned
+  "non-integer x" for every cell (AIC only; the fit is fine), also for users with non-integer
+  weights. Now dropped in `fit_loglinear_model()` (`muffle_noninteger_warnings()`, other
+  warnings pass); test in `tests/expected-area.R`.
+- [X] MP4 tested (R 4.6.2, av 0.9.6): UCB by Dept, 20 s, 161 frames, H.264 672x576, 0.88 MB
+  vs 1.93 MB for the GIF.
+- [ ] Then: move to `R/` (exported, documented, tested); `ipf_gif()` as a wrapper (keep its
+  G² captions via `label`); av in Suggests.
+- [ ] Static counterpart `+ facet_wrap(~ by)`: product-axis labels are placed from one panel
+  (haleyjeppson/ggmosaic#78); needs `facet_mosaic_grid()` or a wrap version.
 - [ ] Vignette polish: maybe MP4 via `av` instead of GIF; review the text. (Overlapping Sex
   labels fixed by `M`/`F`.)
 - [ ] `jitter_scale` (one point per *k* observations, as in `vcdExtra::labeling_points(scale = )`)

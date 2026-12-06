@@ -298,3 +298,27 @@ stopifnot(all(grDevices::col2rgb(pts_default[[1]]$gp$col) == 0))
 pts_fill <- point_grobs(ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
   geom_mosaic(expected = "independence", jitter = TRUE, jitter_color = "fill", seed = 1))
 stopifnot(length(unique(pts_fill[[1]]$gp$col)) > 1)
+
+# non-integer weights with a model in `expected`: glm()'s "non-integer x"
+# warnings (from dpois() in its AIC) are dropped; the fit is the same as for
+# the integer counts scaled down
+warns <- character()
+ld <- withCallingHandlers(
+  layer_data(ggplot(frac, aes(x = product(Hair, Eye), weight = Freq)) +
+               geom_mosaic(expected = "independence")),
+  warning = function(w) {
+    warns <<- c(warns, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  }
+)
+ld_int <- layer_data(ggplot(as.data.frame(HairEyeColor),
+                            aes(x = product(Hair, Eye), weight = Freq)) +
+                       geom_mosaic(expected = "independence"))
+stopifnot(
+  length(warns) == 0,
+  isTRUE(all.equal(ld$.expected, ld_int$.expected / 3))
+)
+# other warnings still get through
+w_other <- tryCatch(ggmosaic2:::muffle_noninteger_warnings(warning("something else")),
+                    warning = conditionMessage)
+stopifnot(identical(w_other, "something else"))

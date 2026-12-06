@@ -154,8 +154,13 @@ fit_loglinear_model <- function(data, vars, model_formula) {
     }
     glm_formula <- reformulate(model_terms, response = ".n")
 
-    # Fit the model
-    model <- glm(glm_formula, data = mod_data, family = poisson())
+    # Fit the model. Non-integer counts (from non-integer weights, or frames
+    # interpolated between states in an animation) are fine for the fit, but
+    # glm()'s AIC calls dpois(), which warns "non-integer x" for every such
+    # cell; the AIC is not used here.
+    model <- muffle_noninteger_warnings(
+      glm(glm_formula, data = mod_data, family = poisson())
+    )
 
     # Calculate expected values (fitted values from the model)
     # Use newdata to ensure we get predictions for all rows, even if some were dropped during fitting
@@ -192,6 +197,16 @@ fit_loglinear_model <- function(data, vars, model_formula) {
   })
 }
 
+
+# Evaluate `expr`, dropping only the "non-integer x" warnings of dpois() (see
+# fit_loglinear_model()); any other warning still reaches the user.
+muffle_noninteger_warnings <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("non-integer x", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
 
 # Character shortcuts accepted by `expected` (layers and mosaic_settings())
 mosaic_model_shortcuts <- c("independence", "saturated", "conditional", "equal")
