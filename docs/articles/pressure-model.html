@@ -407,6 +407,15 @@ between them, shows the partitions moving and the observations carried
 along with them. The animation steps through the cycles in which G²
 visibly falls, then glides once to the converged fit.</p>
 <p><img src="fig/ipf-hec.gif" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p>For comparison, the model of <strong>mutual independence</strong>,
+<code>~ Hair + Eye + Sex</code>, has a closed form, and IPF reaches it
+in a single cycle: each step balances the margin of one variable, so G²
+falls from 475 to 310 (Hair), 168 (Eye) and 166.3 (Sex), and the second
+cycle changes nothing. What is left is a great deal of pressure, G² =
+166.3 on 24 df: the association of Hair and Eye, which this model does
+not allow (most of the 166.3; joint independence,
+<code>~ Hair*Eye + Sex</code>, leaves G² = 19.9 on 15 df).</p>
+<p><img src="fig/ipf-hec-independence.gif" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 <p>Each frame is an ordinary plot. For a fraction <code>t</code> of the
 way between steps <code>a</code> and <code>b</code>:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
