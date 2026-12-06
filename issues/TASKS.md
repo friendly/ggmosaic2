@@ -6,9 +6,10 @@ is done (newest first). Tick items `[X]` when done and move them to "Done" from 
 
 ## Pick up here (2026-12-06, evening)
 
-**0.6.0 submitted to CRAN on 2026-12-06** (submission e-mail confirmed), from commit 9bb87af
-(`CRAN-SUBMISSION` records it). `R CMD check --as-cran` locally and win-builder R-devel and
-R-release: all OK, 0 notes. Waiting for CRAN.
+**0.6.0 accepted by CRAN on 2026-12-06** ("on its way to CRAN"), from commit 9bb87af. Tagged
+`v0.6.0` and released on GitHub (<https://github.com/friendly/ggmosaic2/releases/tag/v0.6.0>).
+The version stays 0.6.0 until something new is added; then bump to `0.6.0.9000` with a
+`## Version 0.6.0.9000` heading in NEWS (pkgdown drops NEWS sections without a version number).
 
 On another machine:
 
@@ -20,15 +21,6 @@ On another machine:
    `ipf_panels()` needs patchwork.
 3. Close the pressure-model vignette in RStudio on the other machine first: an unsaved buffer
    there will overwrite edits when saved.
-
-## After CRAN accepts 0.6.0
-
-- [ ] Tag the release (`git tag v0.6.0`, or `usethis::use_github_release()`, which reads
-  `CRAN-SUBMISSION`) and make a GitHub release with the NEWS 0.6.0 text.
-- [ ] Bump the version to `0.6.0.9000`, with a `## Version 0.6.0.9000` heading in NEWS (pkgdown
-  drops NEWS sections without a version number).
-- [ ] If CRAN asks for changes instead: fix, update `cran-comments.md` ("Resubmission"),
-  re-run win-builder.
 
 ## Future (after 0.6.0)
 
@@ -110,6 +102,11 @@ reviewed 2026-08-01 (those fixed are under "Done").
 - [ ] Track work as GitHub issues in the repo, so progress is visible to others (Gavin agrees).
 
 ## Done
+
+### After CRAN acceptance of 0.6.0 (2026-12-06)
+
+- [X] Tagged `v0.6.0` (commit 9bb87af) and made the GitHub release with the NEWS 0.6.0 text;
+  removed `CRAN-SUBMISSION`.
 
 ### 0.6.0 (2026-12-04 to 2026-12-06)
 
