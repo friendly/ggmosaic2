@@ -26,10 +26,17 @@ mosaics to see what each model leaves unexplained, until one fits. The division 
 | Compare | vcdExtra `glmlist()`/`loglmlist()` + `LRstats()`, `anova()`, `seq_loglm()` |
 | Visualize | ggmosaic2: `expected` (formula, shortcut or a table of fitted values), `residuals_type`, `area = "expected"`, `jitter`, facets, `mosaic_animate()` |
 
-The theme throughout: **any model R can fit can be drawn**, because `expected` accepts a table of
+The themes throughout: 
+
+* **any model R can fit can be _drawn_**, because `expected` accepts a table of
 fitted frequencies. Hierarchical loglinear models can be given as formulas; everything else
 (quasi-independence, linear-by-linear association, models with structural zeros) as
 `fitted(model)`, cross-tabulated.
+
+* **_how_ that is fit can be understood**, because the main algorithm for fitting these
+models (IPF=iterative proportional fitting) can be shown as a physical model, in which
+observations are molecules in a set of gas chambers that obey laws relating frequency
+to pressure and energy.
 
 Target length: about the size of `pressure-model.Rmd`. Each section: a question, a short
 explanation (with a pointer to DDAR for more), code, a plot, what to see in it.

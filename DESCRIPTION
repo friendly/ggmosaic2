@@ -1,7 +1,7 @@
 Package: ggmosaic2
 Title: Mosaic Plots in the 'ggplot2' Framework, Extended
 Version: 0.6.0
-Date: 2026-12-05
+Date: 2026-12-06
 Authors@R:
     c(person(given = "Michael",
              family = "Friendly",

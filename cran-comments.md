@@ -1,92 +1,54 @@
 
-## Resubmission of ggmosaic2 0.5.1
+## Update: ggmosaic2 0.6.0
 
-Addressed CRAN review feedback: added `\value` documentation to the `GeomMosaic`,
-`GeomMosaicJitter`, `GeomMosaicText`, `StatMosaic`, `StatMosaicJitter`, and `StatMosaicText`
-ggproto objects; fixed a broken `prodcalc()` example (a stray `library(productplots)` call was
-masking its `offset` argument) and unwrapped it; and replaced `\dontrun` with `\donttest` for the
-larger `geom_mosaic()` example block.
+This is an update of ggmosaic2 0.5.1 (on CRAN). It adds a substantial set of new features for
+visualizing loglinear models, described below and in `NEWS.md`.
 
 ## Test environments
-* local Windows 11, R version 4.6.1 (2026-06-24 ucrt)
-* local macOS Tahoe 26.6.2, R version 4.6.1 (2026-06-24) [GK]
-* R-hub `ubuntu-release`: R 4.6.1 (2026-06-24) on Ubuntu 24.04.4 LTS
-* win-builder R Under development (unstable) (2026-09-14 r90539 ucrt)
+
+* local Windows 11, R version 4.6.2 (2026-10-29 ucrt): `R CMD check --as-cran`, including the
+  remote CRAN-incoming checks
+* win-builder R Under development (unstable) (2026-11-17 r90926 ucrt), x86_64-w64-mingw32,
+  2026-12-06: Status OK
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
+0 errors | 0 warnings | 0 notes (local and win-builder R-devel)
 
-* Standard for a "New submission"
+## Reverse dependencies
 
-## Changes
+There are no reverse dependencies on CRAN.
 
-### ggmosaic2 0.5.1
+## Notes for the reviewers
 
-* Added `facet_mosaic_grid()` for mosaic-aware faceting (haleyjeppson/ggmosaic#78): each facet
-  panel gets independent x/y product scales and category axes drawn at panel-specific positions,
-  and it supports multiple mosaic layers, `theme_mosaic()`, `coord_flip()`, manual product scales,
-  margins, and residual shading.
+* The new vignette "Visualizing loglinear models: the pressure model" shows two animated GIFs of
+  iterative proportional fitting. To keep the package small, the GIFs are not included in the
+  package (`.Rbuildignore`); in the built vignette they are linked from the package's GitHub
+  repository (`https://raw.githubusercontent.com/friendly/ggmosaic2/master/vignettes/fig/`).
+  The vignette builds without them. The source tarball is about 2.3 MB.
+* Writing GIF or MP4 files (`ipf_gif()`, `mosaic_animate()`) needs the suggested packages
+  gifski or av; the examples that write files are in `\donttest{}`, run only if the package is
+  installed (`requireNamespace()`), and write to `tempfile()`.
 
-* Mosaic layers (`geom_mosaic()`, `geom_mosaic_text()`, `geom_mosaic_jitter()`) now resolve their
-  plot mapping at build time, like ordinary `ggplot2` layers, so an `aes()` mapping added or
-  changed after a mosaic layer has already been added is now picked up correctly instead of being
-  frozen at the point the layer was added.
+## Changes in 0.6.0
 
-* Added `mosaic_settings()` for sharing `divider`, `offset`, and `expected` across sibling mosaic
-  layers in one plot, so multi-layer plots (e.g. `geom_mosaic()` + `geom_mosaic_text()`) no longer
-  need the same argument repeated on every layer. An explicit layer argument, including
-  `expected = NULL`, still overrides the plot-level setting.
+The main additions (see `NEWS.md` for the full list):
 
-* Improved Pearson residual shading: negative residuals are now dark red and positive residuals
-  dark blue, with matching dashed/solid cell outlines (disable via `colour = NA`, or override
-  colour/linetype/linewidth directly). Added a custom residual legend with signed labels, observed
-  extrema, supplied limits, reference values at -4/0/+4, endpoint colour squishing, and
-  collision-aware ticks/labels, in both vertical and horizontal layouts.
-
-* Fixed mosaic spacing: `offset` is now the fixed gap at the deepest split, with gaps increasing
-  by a factor of 1.5 toward outer splits (previously inconsistent), converted to local rectangle
-  coordinates and safely constrained for very small cells; `offset` is validated as a single
-  finite, non-negative value. **This changes spacing output relative to earlier versions.**
-
-* Fixed namespace-only use (haleyjeppson/ggmosaic#82): calls such as `ggmosaic2::geom_mosaic()`
-  and `ggmosaic2::product()` now work without `library(ggmosaic2)`.
-
-* Variables mapped only to `fill` or `alpha` (and `colour` in `geom_mosaic_jitter()`) remain
-  available to the mosaic calculation and point aesthetics, but are no longer shown on the
-  automatic product axes; only variables mapped through `x` or `conds` are labeled there
-  (haleyjeppson/ggmosaic#39, haleyjeppson/ggmosaic#77). Variables can now be created within
-  `geom_mosaic()`, and factors can be reordered for display.
-
-* `theme_mosaic()` now passes additional arguments through `...` to `ggplot2::theme()`.
-
-* Added the `introducing-ggmosaic2` vignette.
-
-* Lightened the default `geom_mosaic()` tile fill (`grey30` -> `grey55`).
-
-* Fixed `inst/CITATION` for the `ggmosaic2` fork: retitled from `ggmosaic`, authors and year are
-  now pulled from `DESCRIPTION` instead of hardcoded, and a broken multi-URL field is fixed.
-
-* Deprecated `ggmosaic_app()`, kept only for the historical record.
-
-* The `introducing-ggmosaic2` vignette was edited for clarity and detail.
-
-* Fixed stale `ggmosaic::` self-references left over from the rename (`vignettes/ggmosaic.Rmd`,
-  the bundled Shiny apps under `inst/shiny/`), which broke building since `ggmosaic` is no longer
-  on CRAN. Also pointed `_pkgdown.yml` at the new package's own site.
-
-### ggmosaic2 0.5.0
-
-`ggmosaic2` is a standalone continuation of `ggmosaic`, which was removed from CRAN around
-November 2025 and appeared unmaintained (the loglinear-models/residual-shading pull request
-below, https://github.com/haleyjeppson/ggmosaic/pull/86, was never acted on).
-
-Rather than take
-over the original package name, this work continues independently as `ggmosaic2`, maintained by
-Michael Friendly, with original authors Haley Jeppson, Heike Hofmann, and Di Cook retained as
-authors in `DESCRIPTION`.
-
-The version number picks up from the last CRAN/fork release (0.4.1) rather than resetting, since
-this carries forward that code and history rather than starting fresh. Everything below this
-entry is inherited `ggmosaic` history, prior to the fork.
-
+* **Expected-area mosaics** (`area = "expected"`): cell areas show the frequencies fitted by a
+  loglinear model, as in `vcd::mosaic(type = "expected")`.
+* **Jittered observations** (`geom_mosaic(jitter = TRUE)`): one point per observation in each
+  cell; with expected areas this is the "pressure" display of Friendly (1995).
+* **Iterative proportional fitting step by step**: new `ipf_steps()`, with `plot()`,
+  `ipf_plot()`, `ipf_gif()`, `ipf_panels()` and `ipf_trace()` to draw or animate how the fit
+  develops.
+* **Animation**: new `mosaic_animate()` animates any mosaic over the levels of a variable (GIF
+  or MP4).
+* **Models in `expected`**: tables of fitted frequencies are accepted; formulas are read as by
+  `MASS::loglm()`; new `"equal"` shortcut; new `residuals_type` (Pearson, deviance or
+  standardized residuals).
+* **Labels and legends**: `geom_mosaic_text(auto_contrast = )`; fixes to the residual legend and
+  to residual outline colors.
+* **Bug fixes**, including user-supplied secondary axes in `scale_x_productlist()` and
+  `scale_y_productlist()` (haleyjeppson/ggmosaic#26).
+* A new vignette, "Visualizing loglinear models: the pressure model". MASS moved from Suggests
+  to Imports; gifski, ragg and av added to Suggests.
