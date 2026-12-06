@@ -29,3 +29,18 @@ bibentry(
   pages = "50-78",
   textVersion = 'Jeppson & Hofmann, "The R Journal: Generalized Mosaic Plots in the ggplot2 Framework", The R Journal, 2023'
 )
+
+bibentry(
+  bibtype = "Article",
+  header = "To cite the theory of mosaic displays on which this is based, please use:",
+  title = "Mosaic Displays for Multi-Way Contingency Tables",
+  author = person("Michael", "Friendly"),
+  journal = "Journal of the American Statistical Association",
+  year = "1994",
+  volume = "89",
+  number = "425",
+  pages = "190--200",
+  doi = "10.1080/01621459.1994.10476460",
+  url = "https://friendly.github.io/papers/jasa94-mosaics.pdf",
+  textVersion = 'Friendly, M. (1994). Mosaic Displays for Multi-Way Contingency Tables. Journal of the American Statistical Association, 89(425), 190-200. doi:10.1080/01621459.1994.10476460'
+)
