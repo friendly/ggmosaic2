@@ -2,6 +2,8 @@
 
 ## Version 0.6.0
 
+CRAN release: 2026-12-06
+
 This is a major release. A mosaic can now show a loglinear model by the
 areas of its tiles as well as by their shading: with `area = "expected"`
 the tiles have the sizes the model expects, and `jitter = TRUE` fills

@@ -1,6 +1,6 @@
 # ggmosaic2
 
-*Version 0.6.0, built 2026-12-06*
+*Version 0.6.0, built 2026-12-08*
 
 `ggmosaic2` is a standalone continuation of the `ggmosaic` package,
 which was removed from CRAN around November 2025 and appeared
@@ -81,7 +81,7 @@ implementation. Full citations are in [References](#references) below.
 
 ## Installation
 
-Get the released version (0.5.1) from CRAN:
+Get the released version (0.6.0) from CRAN:
 
 ``` r
 

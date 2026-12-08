@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.0" id="version-060">Version 0.6.0<a class="anchor" aria-label="anchor" href="#version-060"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.6.0" id="version-060">Version 0.6.0<a class="anchor" aria-label="anchor" href="#version-060"></a></h2><p class="text-muted">CRAN release: 2026-12-06</p>
 <p>This is a major release. A mosaic can now show a loglinear model by the areas of its tiles as well as by their shading: with <code>area = "expected"</code> the tiles have the sizes the model expects, and <code>jitter = TRUE</code> fills them with one point per observation, so that cells crowded with points hold more observations than the model expects (the “pressure” display of Friendly, 1995).</p>
 <p>The new <code><a href="../reference/ipf_steps.html">ipf_steps()</a></code> follows iterative proportional fitting step by step, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="../reference/ipf_plot.html">ipf_plot()</a></code> and <code><a href="../reference/ipf_plot.html">ipf_gif()</a></code> draw or animate how the fit develops; <code><a href="../reference/mosaic_animate.html">mosaic_animate()</a></code> animates any mosaic over the levels of a variable. <code>expected</code> also accepts a table of fitted frequencies, and its formulas are read as <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code> reads them. A new vignette, “Visualizing loglinear models: the pressure model”, describes these displays.</p>
 <div class="section level3">
