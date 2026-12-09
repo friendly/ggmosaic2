@@ -101,6 +101,12 @@ reviewed 2026-08-01 (those fixed are under "Done").
   
 - [ ] Track work as GitHub issues in the repo, so progress is visible to others (Gavin agrees).
 
+- [ ] Print legibility of dense mosaics (Bluesky reply to the 0.6.0 announcement, 2026-12-06,
+  @alcyonecraft.bsky.social): suggests `cairo_pdf` with `base_size = 10.5` to keep cell labels
+  at least 7 pt at journal width, and points to a "print-pt check" tool at
+  alcyonecraft.github.io/tools.html. Check it out; maybe a note in a vignette or `?geom_mosaic_text`
+  on sizing labels for print.
+
 ## Done
 
 ### After CRAN acceptance of 0.6.0 (2026-12-06)
