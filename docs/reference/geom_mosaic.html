@@ -335,7 +335,7 @@ give the geom as <code>"point"</code>.</p></li>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Variables mapped only to <code>fill</code> or <code>alpha</code> retain their historical
+    <p>Variables mapped only to <code>fill</code>, <code>alpha</code> or <code>color</code> retain their historical
 role as innermost mosaic partitions, but they are not shown on the automatic
 product axes. Position axes label only variables explicitly mapped through
 <code>x</code> or <code>conds</code>. If an aesthetic variable is also included in <code><a href="product.html">product()</a></code>, it
@@ -351,8 +351,8 @@ on the primary x axis.</p>
 
 <p>Besides the mosaic variables (<code>x = product(...)</code>, <code>conds</code>) and <code>weight</code>,
 <code>geom_mosaic()</code> understands these aesthetics for the tiles. Each can be
-set to a fixed value in the layer (e.g. <code>alpha = 0.3</code>) or, for <code>fill</code> and
-<code>alpha</code>, mapped to a variable (see Details).</p><dl><dt><code>fill</code></dt>
+set to a fixed value in the layer (e.g. <code>alpha = 0.3</code>) or, for <code>fill</code>,
+<code>alpha</code> and <code>color</code>, mapped to a variable (see Details).</p><dl><dt><code>fill</code></dt>
 <dd><p>Tile color. Default <code>"grey55"</code>; with <code>expected</code> and no
 mapping, the residuals (Pearson by default, see <code>residuals_type</code> and
 <code><a href="scale_fill_residual.html">scale_fill_residual()</a></code>).</p></dd>
@@ -368,7 +368,11 @@ points of <code>jitter = TRUE</code> (use <code>jitter_alpha</code>).</p></dd>
 the tile's fill color (with <code>alpha</code>), so it blends into the tile. With
 <code>expected</code>, the default is dark blue (solid) for positive and dark red
 (dashed) for negative residuals, and setting <code>color = NA</code> in the layer
-removes these outlines (also from the residual legend).</p></dd>
+removes these outlines (also from the residual legend). A mapped
+<code>color</code> (e.g. <code>aes(color = Hair)</code>; <code>colour</code> works too) colors the
+outlines by that variable, in place of the residual colors; the
+residual linetypes remain. Thin outlines show it poorly: increase
+<code>linewidth</code>.</p></dd>
 
 <dt><code>linetype</code>, <code>linewidth</code></dt>
 <dd><p>Outline type and width; defaults

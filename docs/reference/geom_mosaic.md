@@ -349,10 +349,11 @@ A `ggplot2` layer that can be added to a plot.
 
 ## Details
 
-Variables mapped only to `fill` or `alpha` retain their historical role
-as innermost mosaic partitions, but they are not shown on the automatic
-product axes. Position axes label only variables explicitly mapped
-through `x` or `conds`. If an aesthetic variable is also included in
+Variables mapped only to `fill`, `alpha` or `color` retain their
+historical role as innermost mosaic partitions, but they are not shown
+on the automatic product axes. Position axes label only variables
+explicitly mapped through `x` or `conds`. If an aesthetic variable is
+also included in
 [`product()`](https://friendly.github.io/ggmosaic2/reference/product.md),
 it remains eligible for an axis label.
 
@@ -365,8 +366,8 @@ and vertical roles; for example, `product(predictions, actual)` places
 
 Besides the mosaic variables (`x = product(...)`, `conds`) and `weight`,
 `geom_mosaic()` understands these aesthetics for the tiles. Each can be
-set to a fixed value in the layer (e.g. `alpha = 0.3`) or, for `fill`
-and `alpha`, mapped to a variable (see Details).
+set to a fixed value in the layer (e.g. `alpha = 0.3`) or, for `fill`,
+`alpha` and `color`, mapped to a variable (see Details).
 
 - `fill`:
 
@@ -387,7 +388,10 @@ and `alpha`, mapped to a variable (see Details).
   color (with `alpha`), so it blends into the tile. With `expected`, the
   default is dark blue (solid) for positive and dark red (dashed) for
   negative residuals, and setting `color = NA` in the layer removes
-  these outlines (also from the residual legend).
+  these outlines (also from the residual legend). A mapped `color` (e.g.
+  `aes(color = Hair)`; `colour` works too) colors the outlines by that
+  variable, in place of the residual colors; the residual linetypes
+  remain. Thin outlines show it poorly: increase `linewidth`.
 
 - `linetype`, `linewidth`:
 
