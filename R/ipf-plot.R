@@ -28,7 +28,8 @@
 #'   first variable gives the columns, the second the rows, and so on. A
 #'   mapping that leaves out some variables shows the fit summed over them.
 #' @param ... Other arguments to [geom_mosaic()], for example
-#'   `jitter_color`, `jitter_size`, `jitter_alpha`, `jitter_shape`, `offset`
+#'   `jitter_color`, `jitter_size`, `jitter_alpha`, `jitter_shape`,
+#'   `jitter_fill`, `jitter_stroke`, `offset`
 #'   or `jitter = FALSE`. Unlike in `geom_mosaic()`, `jitter = TRUE` and
 #'   `jitter_size = 1.2` by default. `expected` and `area` are set by these
 #'   functions.

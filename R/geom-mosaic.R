@@ -135,6 +135,15 @@
 #' @param jitter_alpha Point opacity, from 0 (invisible) to 1 (opaque, the
 #'   default). It is separate from the tiles' \code{alpha}: \code{alpha = 0.15}
 #'   fades the tiles but leaves the points opaque.
+#' @param jitter_fill Fill color of the points, used only by the outlined
+#'   shapes 21 to 25, whose border is `jitter_colour`. `NA` (the default)
+#'   draws the usual solid shapes; a color, or `"fill"` for each cell's fill
+#'   color, makes `jitter_shape = "first"` use the outlined square, circle,
+#'   triangle and diamond (22, 21, 24, 23) instead of 15 to 18. A point with a
+#'   white ring, visible on dark and light tiles alike, is
+#'   `jitter_fill = "black", jitter_colour = "white"`.
+#' @param jitter_stroke Width of the points' outline, default 0.5 (as in
+#'   `ggplot2::geom_point()`).
 #' @param seed Random seed for the point positions. The default, \code{NA},
 #'   picks one when the layer is created, so the points do not move when the
 #'   plot is redrawn or resized. It follows \code{set.seed()}, and creating
@@ -309,7 +318,8 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
                         residuals_type = c("pearson", "deviance", "rstandard"),
                         jitter = FALSE, jitter_shape = "first",
                         jitter_colour = "black", jitter_size = 1.5,
-                        jitter_alpha = 1, seed = NA, jitter_color = NULL, ...)
+                        jitter_alpha = 1, jitter_fill = NA, jitter_stroke = 0.5,
+                        seed = NA, jitter_color = NULL, ...)
 {
   if (!is.null(jitter_color)) jitter_colour <- jitter_color
   divider_missing <- missing(divider)
@@ -349,6 +359,8 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
       jitter_colour = jitter_colour,
       jitter_size = jitter_size,
       jitter_alpha = jitter_alpha,
+      jitter_fill = jitter_fill,
+      jitter_stroke = jitter_stroke,
       seed = seed,
       ...
     ),
@@ -403,7 +415,8 @@ GeomMosaic <- ggplot2::ggproto(
 
   draw_panel = function(data, panel_scales, coord, jitter = FALSE,
                         jitter_shape = "first", jitter_colour = "black",
-                        jitter_size = 1.5, jitter_alpha = 1, seed = NULL) {
+                        jitter_size = 1.5, jitter_alpha = 1, jitter_fill = NA,
+                        jitter_stroke = 0.5, seed = NULL) {
     data <- subset(data, level == max(data$level))
     cell_fill <- data$fill  # the scaled fill, before colour is derived from it
 
@@ -417,7 +430,8 @@ GeomMosaic <- ggplot2::ggproto(
 
     points <- mosaic_jitter_points(
       data, cell_fill, seed = seed, shape = jitter_shape,
-      colour = jitter_colour, size = jitter_size, alpha = jitter_alpha
+      colour = jitter_colour, size = jitter_size, alpha = jitter_alpha,
+      fill = jitter_fill, stroke = jitter_stroke
     )
     if (is.null(points)) {
       return(tiles)
@@ -455,12 +469,16 @@ GeomMosaic <- ggplot2::ggproto(
 # diamond), which remain legible at small sizes and in dense cells, then open
 # circle, triangle, diamond, circle-plus, and further distinct shapes.
 mosaic_jitter_shape_palette <- c(15:18, 1, 2, 5, 13, 0, 6, 3, 4, 8)
+# The same, with outlined shapes (a fill and a border) in place of 15:18, for
+# geom_mosaic(jitter_fill = ...).
+mosaic_jitter_shape_palette_filled <- c(22, 21, 24, 23, 1, 2, 5, 13, 0, 6, 3, 4, 8)
 
 # Points for geom_mosaic(jitter = TRUE): one per observation (`.n`) in each
 # cell, uniform within the cell and inset by the point size so points stay
 # inside the outlines. Same scheme as StatMosaicJitter + GeomMosaicJitter.
 mosaic_jitter_points <- function(data, cell_fill, seed = NULL, shape = "first",
-                                 colour = "fill", size = 1.5, alpha = 1) {
+                                 colour = "fill", size = 1.5, alpha = 1,
+                                 fill = NA, stroke = 0.5) {
   n <- round(data$.n)
   n[is.na(n)] <- 0
   if (sum(n) == 0) {
@@ -484,11 +502,11 @@ mosaic_jitter_points <- function(data, cell_fill, seed = NULL, shape = "first",
     x = jitter_within(u$x, data$xmin[cell], data$xmax[cell], dx),
     y = jitter_within(u$y, data$ymin[cell], data$ymax[cell], dy),
     colour = if (identical(colour, "fill")) cell_fill[cell] else colour,
-    fill = NA,
-    shape = mosaic_jitter_shapes(data, shape)[cell],
+    fill = if (identical(fill, "fill")) cell_fill[cell] else fill,
+    shape = mosaic_jitter_shapes(data, shape, filled = !all(is.na(fill)))[cell],
     size = size,
     alpha = alpha,
-    stroke = 0.5,
+    stroke = stroke,
     PANEL = data$PANEL[cell],
     group = -1L
   )
@@ -496,16 +514,17 @@ mosaic_jitter_points <- function(data, cell_fill, seed = NULL, shape = "first",
 
 # One shape per cell: by category of the first product() variable
 # (`.mosaic_x1`) for shape = "first", otherwise the fixed shape given.
-mosaic_jitter_shapes <- function(data, shape) {
+# `filled`: use the outlined shapes 21 to 25, which take a fill.
+mosaic_jitter_shapes <- function(data, shape, filled = FALSE) {
   if (!identical(shape, "first")) {
     return(rep(shape, nrow(data)))
   }
   first <- data[[".mosaic_x1"]]
   if (is.null(first)) {
-    return(rep(19, nrow(data)))
+    return(rep(if (filled) 21 else 19, nrow(data)))
   }
   first <- as.factor(first)
-  palette <- mosaic_jitter_shape_palette
+  palette <- if (filled) mosaic_jitter_shape_palette_filled else mosaic_jitter_shape_palette
   if (nlevels(first) > length(palette)) {
     warning("`jitter_shape = \"first\"` has ", length(palette), " shapes for ",
             nlevels(first), " categories; shapes are reused.", call. = FALSE)

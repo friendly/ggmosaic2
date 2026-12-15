@@ -25,6 +25,8 @@ geom_mosaic(
   jitter_colour = "black",
   jitter_size = 1.5,
   jitter_alpha = 1,
+  jitter_fill = NA,
+  jitter_stroke = 0.5,
   seed = NA,
   jitter_color = NULL,
   ...
@@ -224,6 +226,17 @@ in cells shaded near white (residuals near 0).}
 \item{jitter_alpha}{Point opacity, from 0 (invisible) to 1 (opaque, the
 default). It is separate from the tiles' \code{alpha}: \code{alpha = 0.15}
 fades the tiles but leaves the points opaque.}
+
+\item{jitter_fill}{Fill color of the points, used only by the outlined
+shapes 21 to 25, whose border is \code{jitter_colour}. \code{NA} (the default)
+draws the usual solid shapes; a color, or \code{"fill"} for each cell's fill
+color, makes \code{jitter_shape = "first"} use the outlined square, circle,
+triangle and diamond (22, 21, 24, 23) instead of 15 to 18. A point with a
+white ring, visible on dark and light tiles alike, is
+\verb{jitter_fill = "black", jitter_colour = "white"}.}
+
+\item{jitter_stroke}{Width of the points' outline, default 0.5 (as in
+\code{ggplot2::geom_point()}).}
 
 \item{seed}{Random seed for the point positions. The default, \code{NA},
 picks one when the layer is created, so the points do not move when the

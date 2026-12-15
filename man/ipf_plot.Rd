@@ -57,7 +57,8 @@ first variable gives the columns, the second the rows, and so on. A
 mapping that leaves out some variables shows the fit summed over them.}
 
 \item{...}{Other arguments to \code{\link[=geom_mosaic]{geom_mosaic()}}, for example
-\code{jitter_color}, \code{jitter_size}, \code{jitter_alpha}, \code{jitter_shape}, \code{offset}
+\code{jitter_color}, \code{jitter_size}, \code{jitter_alpha}, \code{jitter_shape},
+\code{jitter_fill}, \code{jitter_stroke}, \code{offset}
 or \code{jitter = FALSE}. Unlike in \code{geom_mosaic()}, \code{jitter = TRUE} and
 \code{jitter_size = 1.2} by default. \code{expected} and \code{area} are set by these
 functions.}

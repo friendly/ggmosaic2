@@ -299,6 +299,29 @@ pts_fill <- point_grobs(ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) 
   geom_mosaic(expected = "independence", jitter = TRUE, jitter_color = "fill", seed = 1))
 stopifnot(length(unique(pts_fill[[1]]$gp$col)) > 1)
 
+# jitter_fill and jitter_stroke: points with a ring. A fill switches
+# jitter_shape = "first" to the outlined shapes 21 to 25.
+ring_plot <- ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", jitter = TRUE, seed = 1,
+              jitter_colour = "white", jitter_fill = "black", jitter_stroke = 0.8)
+pts_ring <- point_grobs(ring_plot)[[1]]
+stopifnot(
+  setequal(unique(pts_ring$pch), ggmosaic2:::mosaic_jitter_shape_palette_filled[1:4]),
+  all(grDevices::col2rgb(pts_ring$gp$fill) == 0),
+  all(grDevices::col2rgb(pts_ring$gp$col) == 255),
+  isTRUE(all.equal(unique(pts_ring$gp$lwd), 0.8 * .stroke / 2)),
+  # same positions as without the fill
+  identical(pts_ring$x, point_grobs(ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+    geom_mosaic(expected = "independence", jitter = TRUE, seed = 1))[[1]]$x)
+)
+# "fill" gives each cell's fill color; ipf_plot() passes jitter_fill on
+pts_cellfill <- point_grobs(ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", jitter = TRUE, jitter_fill = "fill", seed = 1))[[1]]
+stopifnot(length(unique(pts_cellfill$gp$fill)) > 1)
+ipf_ring <- point_grobs(ipf_plot(ipf_steps(HairEyeColor, ~ Hair + Eye + Sex),
+                                 jitter_fill = "black", jitter_color = "white"))[[1]]
+stopifnot(all(ipf_ring$pch %in% 21:25))
+
 # non-integer weights with a model in `expected`: glm()'s "non-integer x"
 # warnings (from dpois() in its AIC) are dropped; the fit is the same as for
 # the integer counts scaled down

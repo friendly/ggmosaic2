@@ -1,3 +1,11 @@
+## Version 0.6.0.9000 (development)
+
+* `geom_mosaic()` (and so `ipf_plot()`, `ipf_panels()`, `ipf_gif()`) gains `jitter_fill` and
+  `jitter_stroke` for the points of `jitter = TRUE`: the fill of the outlined shapes 21 to 25 (a
+  color, or `"fill"` for the cell's fill) and the outline width. With a fill,
+  `jitter_shape = "first"` uses the outlined square, circle, triangle and diamond. Black points
+  with a white ring, `jitter_fill = "black", jitter_colour = "white"`, stay visible on dark tiles.
+
 ## Version 0.6.0
 
 This is a major release. A mosaic can now show a loglinear model by the areas of its tiles as
