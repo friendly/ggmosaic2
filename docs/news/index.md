@@ -1,5 +1,20 @@
 # Changelog
 
+## Version 0.6.0.9000 (development)
+
+- [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
+  (and so
+  [`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
+  [`ipf_panels()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
+  [`ipf_gif()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md))
+  gains `jitter_fill` and `jitter_stroke` for the points of
+  `jitter = TRUE`: the fill of the outlined shapes 21 to 25 (a color, or
+  `"fill"` for the cell’s fill) and the outline width. With a fill,
+  `jitter_shape = "first"` uses the outlined square, circle, triangle
+  and diamond. Black points with a white ring,
+  `jitter_fill = "black", jitter_colour = "white"`, stay visible on dark
+  tiles.
+
 ## Version 0.6.0
 
 CRAN release: 2026-12-06

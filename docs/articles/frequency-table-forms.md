@@ -535,19 +535,19 @@ sessionInfo()
 #> [8] base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.2.1     vcdExtra_0.9.9  gnm_1.1-5       vcd_1.4-14     
-#> [5] ggmosaic2_0.6.0 ggplot2_4.0.5  
+#> [1] dplyr_1.2.1          vcdExtra_0.9.9       gnm_1.1-5           
+#> [4] vcd_1.4-14           ggmosaic2_0.6.0.9000 ggplot2_4.0.5       
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       
 #>  [4] htmlwidgets_1.6.4   websocket_1.4.4     ggrepel_0.9.8      
-#>  [7] processx_3.10.0     lattice_0.23-1      vctrs_0.7.3        
+#>  [7] processx_3.10.0     lattice_0.23-1      vctrs_0.7.4        
 #> [10] tools_4.6.2         ps_1.9.3            generics_0.1.4     
 #> [13] tibble_3.3.1        ca_0.72             pkgconfig_2.0.3    
 #> [16] Matrix_1.7-6        data.table_1.18.6.1 RColorBrewer_1.1-3 
 #> [19] S7_1.0.1            desc_1.4.3          gt_1.4.0           
 #> [22] lifecycle_1.0.5     compiler_4.6.2      farver_2.1.2       
-#> [25] textshaping_1.1.0   chromote_0.5.1      htmltools_0.5.9    
+#> [25] textshaping_1.1.0   chromote_0.6.0      htmltools_0.5.9    
 #> [28] sass_0.5.0          yaml_2.3.12         plotly_4.12.1      
 #> [31] pillar_1.11.1       pkgdown_2.2.1       later_1.4.8        
 #> [34] jquerylib_0.1.4     tidyr_1.3.2         MASS_7.3-66        
@@ -557,10 +557,10 @@ sessionInfo()
 #> [46] cli_3.6.6           magrittr_2.0.5      productplots_0.1.2 
 #> [49] relimp_1.0-5        withr_3.0.3         scales_1.4.0       
 #> [52] promises_1.5.0      rmarkdown_2.32      httr_1.4.9         
-#> [55] otel_0.3.0          nnet_7.3-21         ragg_1.5.2         
+#> [55] otel_0.3.0          nnet_7.3-21         ragg_1.6.0         
 #> [58] zoo_1.9-1           evaluate_1.0.5      knitr_1.52         
 #> [61] lmtest_0.9-40       viridisLite_0.4.3   rlang_1.3.0        
 #> [64] Rcpp_1.1.2          glue_1.8.1          xml2_1.6.0         
 #> [67] jsonlite_2.0.0      R6_2.6.1            plyr_1.8.9         
-#> [70] systemfonts_1.3.5   fs_2.1.0
+#> [70] systemfonts_1.3.6   fs_2.1.0
 ```

@@ -227,6 +227,23 @@ show_grid(plots, 2, 2)
 
 ![](pressure-model_files/figure-html/point-options-1.png)
 
+Black points are hard to see in the dark tiles of large residuals.
+`jitter_fill` gives the points a fill and `jitter_colour` a border, so
+`jitter_fill = "black", jitter_colour = "white"` draws black points with
+a white ring (`jitter_stroke` sets its width), visible on any tile. With
+a fill, `jitter_shape = "first"` uses the outlined shapes 21 to 25.
+
+``` r
+
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", area = "expected", jitter = TRUE,
+              jitter_fill = "black", jitter_colour = "white", seed = 1995) +
+  scale_fill_residual() +
+  labs(title = "Points with a white ring")
+```
+
+![](pressure-model_files/figure-html/point-ring-1.png)
+
 `seed` fixes the point positions. Without it, a seed is taken from the
 current random-number state when the layer is created, without drawing
 from it. The points stay put when the plot is redrawn or resized, and

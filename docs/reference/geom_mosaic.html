@@ -9,7 +9,7 @@ in a contingency table and is composed of spines in alternating directions."><me
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,6 +60,8 @@ in a contingency table and is composed of spines in alternating directions.</p>
 <span>  jitter_colour <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>  jitter_size <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  jitter_alpha <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  jitter_fill <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  jitter_stroke <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  jitter_color <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -286,6 +288,21 @@ in cells shaded near white (residuals near 0).</p></dd>
 <dd><p>Point opacity, from 0 (invisible) to 1 (opaque, the
 default). It is separate from the tiles' <code>alpha</code>: <code>alpha = 0.15</code>
 fades the tiles but leaves the points opaque.</p></dd>
+
+
+<dt id="arg-jitter-fill">jitter_fill<a class="anchor" aria-label="anchor" href="#arg-jitter-fill"></a></dt>
+<dd><p>Fill color of the points, used only by the outlined
+shapes 21 to 25, whose border is <code>jitter_colour</code>. <code>NA</code> (the default)
+draws the usual solid shapes; a color, or <code>"fill"</code> for each cell's fill
+color, makes <code>jitter_shape = "first"</code> use the outlined square, circle,
+triangle and diamond (22, 21, 24, 23) instead of 15 to 18. A point with a
+white ring, visible on dark and light tiles alike, is
+<code>jitter_fill = "black", jitter_colour = "white"</code>.</p></dd>
+
+
+<dt id="arg-jitter-stroke">jitter_stroke<a class="anchor" aria-label="anchor" href="#arg-jitter-stroke"></a></dt>
+<dd><p>Width of the points' outline, default 0.5 (as in
+<code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">ggplot2::geom_point()</a></code>).</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>

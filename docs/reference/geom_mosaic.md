@@ -25,6 +25,8 @@ geom_mosaic(
   jitter_colour = "black",
   jitter_size = 1.5,
   jitter_alpha = 1,
+  jitter_fill = NA,
+  jitter_stroke = 0.5,
   seed = NA,
   jitter_color = NULL,
   ...
@@ -292,6 +294,21 @@ stat_mosaic(
   Point opacity, from 0 (invisible) to 1 (opaque, the default). It is
   separate from the tiles' `alpha`: `alpha = 0.15` fades the tiles but
   leaves the points opaque.
+
+- jitter_fill:
+
+  Fill color of the points, used only by the outlined shapes 21 to 25,
+  whose border is `jitter_colour`. `NA` (the default) draws the usual
+  solid shapes; a color, or `"fill"` for each cell's fill color, makes
+  `jitter_shape = "first"` use the outlined square, circle, triangle and
+  diamond (22, 21, 24, 23) instead of 15 to 18. A point with a white
+  ring, visible on dark and light tiles alike, is
+  `jitter_fill = "black", jitter_colour = "white"`.
+
+- jitter_stroke:
+
+  Width of the points' outline, default 0.5 (as in
+  [`ggplot2::geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)).
 
 - seed:
 

@@ -463,12 +463,12 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.2.1     ggmosaic2_0.6.0 ggplot2_4.0.5  
+#> [1] dplyr_1.2.1          ggmosaic2_0.6.0.9000 ggplot2_4.0.5       
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        jsonlite_2.0.0      compiler_4.6.2     
 #>  [4] Rcpp_1.1.2          tidyselect_1.2.1    tidyr_1.3.2        
-#>  [7] jquerylib_0.1.4     productplots_0.1.2  systemfonts_1.3.5  
+#>  [7] jquerylib_0.1.4     productplots_0.1.2  systemfonts_1.3.6  
 #> [10] scales_1.4.0        textshaping_1.1.0   yaml_2.3.12        
 #> [13] fastmap_1.2.0       plyr_1.8.9          R6_2.6.1           
 #> [16] labeling_0.4.3      generics_0.1.4      knitr_1.52         
@@ -480,8 +480,8 @@ sessionInfo()
 #> [34] viridisLite_0.4.3   plotly_4.12.1       cli_3.6.6          
 #> [37] pkgdown_2.2.1       withr_3.0.3         magrittr_2.0.5     
 #> [40] digest_0.6.39       grid_4.6.2          lifecycle_1.0.5    
-#> [43] vctrs_0.7.3         data.table_1.18.6.1 evaluate_1.0.5     
-#> [46] glue_1.8.1          farver_2.1.2        ragg_1.5.2         
+#> [43] vctrs_0.7.4         data.table_1.18.6.1 evaluate_1.0.5     
+#> [46] glue_1.8.1          farver_2.1.2        ragg_1.6.0         
 #> [49] purrr_1.2.2         httr_1.4.9          rmarkdown_2.32     
 #> [52] tools_4.6.2         pkgconfig_2.0.3     htmltools_0.5.9
 ```

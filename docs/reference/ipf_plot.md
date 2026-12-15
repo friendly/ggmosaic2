@@ -78,7 +78,8 @@ plot(x, type = c("mosaic", "panels", "trace"), ...)
   Other arguments to
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
   for example `jitter_color`, `jitter_size`, `jitter_alpha`,
-  `jitter_shape`, `offset` or `jitter = FALSE`. Unlike in
+  `jitter_shape`, `jitter_fill`, `jitter_stroke`, `offset` or
+  `jitter = FALSE`. Unlike in
   [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
   `jitter = TRUE` and `jitter_size = 1.2` by default. `expected` and
   `area` are set by these functions.
