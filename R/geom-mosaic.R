@@ -8,7 +8,7 @@
 #' in a contingency table and is composed of spines in alternating directions.
 #'
 #' @details
-#' Variables mapped only to `fill` or `alpha` retain their historical
+#' Variables mapped only to `fill`, `alpha` or `color` retain their historical
 #' role as innermost mosaic partitions, but they are not shown on the automatic
 #' product axes. Position axes label only variables explicitly mapped through
 #' `x` or `conds`. If an aesthetic variable is also included in `product()`, it
@@ -22,8 +22,8 @@
 #' @section Aesthetics:
 #' Besides the mosaic variables (`x = product(...)`, `conds`) and `weight`,
 #' `geom_mosaic()` understands these aesthetics for the tiles. Each can be
-#' set to a fixed value in the layer (e.g. `alpha = 0.3`) or, for `fill` and
-#' `alpha`, mapped to a variable (see Details).
+#' set to a fixed value in the layer (e.g. `alpha = 0.3`) or, for `fill`,
+#' `alpha` and `color`, mapped to a variable (see Details).
 #' \describe{
 #'   \item{`fill`}{Tile color. Default `"grey55"`; with `expected` and no
 #'     mapping, the residuals (Pearson by default, see `residuals_type` and
@@ -36,7 +36,11 @@
 #'     the tile's fill color (with `alpha`), so it blends into the tile. With
 #'     `expected`, the default is dark blue (solid) for positive and dark red
 #'     (dashed) for negative residuals, and setting `color = NA` in the layer
-#'     removes these outlines (also from the residual legend).}
+#'     removes these outlines (also from the residual legend). A mapped
+#'     `color` (e.g. `aes(color = Hair)`; `colour` works too) colors the
+#'     outlines by that variable, in place of the residual colors; the
+#'     residual linetypes remain. Thin outlines show it poorly: increase
+#'     `linewidth`.}
 #'   \item{`linetype`, `linewidth`}{Outline type and width; defaults
 #'     `"solid"` and `0.1` (`0.4` for residual outlines).}
 #' }
@@ -346,7 +350,7 @@ geom_mosaic <- function(mapping = NULL, data = NULL, stat = "mosaic",
     position = position,
     show.legend = show.legend,
     inherit.aes = inherit.aes,
-    aesthetics = c("fill", "alpha"),
+    aesthetics = c("fill", "alpha", "colour"),
     params = list(
       na.rm = na.rm,
       divider = if (divider_missing) .mosaic_inherit_setting else divider,

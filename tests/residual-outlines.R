@@ -1,5 +1,26 @@
 library(ggmosaic2)
 
+# A mapped colour reaches the tiles (either spelling, in the layer or in
+# ggplot()), and replaces the residual outline colours
+hec <- as.data.frame(HairEyeColor)
+base <- ggplot(hec, aes(x = product(Hair, Eye), weight = Freq))
+mapped <- layer_data(base + geom_mosaic(aes(color = Hair)))
+stopifnot(
+  nrow(mapped) == 16,
+  length(unique(mapped$colour)) == nlevels(hec$Hair),
+  !anyNA(mapped$colour),
+  identical(mapped$colour, layer_data(base + geom_mosaic(aes(colour = Hair)))$colour),
+  identical(mapped$colour, layer_data(
+    ggplot(hec, aes(x = product(Hair, Eye), weight = Freq, colour = Hair)) +
+      geom_mosaic())$colour),
+  identical(mapped$colour, layer_data(base + stat_mosaic(aes(color = Hair)))$colour)
+)
+mapped_resid <- layer_data(base + geom_mosaic(aes(color = Hair), expected = "independence"))
+stopifnot(
+  identical(sort(unique(mapped_resid$colour)), sort(unique(mapped$colour))),
+  setequal(unique(mapped_resid$linetype), c("solid", "dashed"))
+)
+
 outline_data <- as.data.frame(HairEyeColor)
 
 default_plot <- ggplot(outline_data) +

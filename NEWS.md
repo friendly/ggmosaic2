@@ -5,6 +5,10 @@
   color, or `"fill"` for the cell's fill) and the outline width. With a fill,
   `jitter_shape = "first"` uses the outlined square, circle, triangle and diamond. Black points
   with a white ring, `jitter_fill = "black", jitter_colour = "white"`, stay visible on dark tiles.
+* `geom_mosaic()` and `stat_mosaic()`: `colour` (or `color`) can now be mapped to a variable, as
+  `fill` and `alpha` can, to color the tile outlines; before, the mapping was silently dropped.
+  With `expected`, a mapped colour replaces the residual outline colors (the dashed lines for
+  negative residuals remain).
 
 ## Version 0.6.0
 

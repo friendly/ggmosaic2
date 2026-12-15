@@ -266,7 +266,7 @@ A mosaic plot is a convenient graphical summary of the conditional distributions
 in a contingency table and is composed of spines in alternating directions.
 }
 \details{
-Variables mapped only to \code{fill} or \code{alpha} retain their historical
+Variables mapped only to \code{fill}, \code{alpha} or \code{color} retain their historical
 role as innermost mosaic partitions, but they are not shown on the automatic
 product axes. Position axes label only variables explicitly mapped through
 \code{x} or \code{conds}. If an aesthetic variable is also included in \code{product()}, it
@@ -281,8 +281,8 @@ on the primary x axis.
 
 Besides the mosaic variables (\code{x = product(...)}, \code{conds}) and \code{weight},
 \code{geom_mosaic()} understands these aesthetics for the tiles. Each can be
-set to a fixed value in the layer (e.g. \code{alpha = 0.3}) or, for \code{fill} and
-\code{alpha}, mapped to a variable (see Details).
+set to a fixed value in the layer (e.g. \code{alpha = 0.3}) or, for \code{fill},
+\code{alpha} and \code{color}, mapped to a variable (see Details).
 \describe{
 \item{\code{fill}}{Tile color. Default \code{"grey55"}; with \code{expected} and no
 mapping, the residuals (Pearson by default, see \code{residuals_type} and
@@ -295,7 +295,11 @@ points of \code{jitter = TRUE} (use \code{jitter_alpha}).}
 the tile's fill color (with \code{alpha}), so it blends into the tile. With
 \code{expected}, the default is dark blue (solid) for positive and dark red
 (dashed) for negative residuals, and setting \code{color = NA} in the layer
-removes these outlines (also from the residual legend).}
+removes these outlines (also from the residual legend). A mapped
+\code{color} (e.g. \code{aes(color = Hair)}; \code{colour} works too) colors the
+outlines by that variable, in place of the residual colors; the
+residual linetypes remain. Thin outlines show it poorly: increase
+\code{linewidth}.}
 \item{\code{linetype}, \code{linewidth}}{Outline type and width; defaults
 \code{"solid"} and \code{0.1} (\code{0.4} for residual outlines).}
 }

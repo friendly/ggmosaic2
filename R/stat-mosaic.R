@@ -28,7 +28,7 @@ stat_mosaic <- function(mapping = NULL, data = NULL, geom = "mosaic",
     position = position,
     show.legend = show.legend,
     inherit.aes = inherit.aes,
-    aesthetics = c("fill", "alpha"),
+    aesthetics = c("fill", "alpha", "colour"),
     params = list(
       na.rm = na.rm,
       divider = if (divider_missing) .mosaic_inherit_setting else divider,
@@ -187,6 +187,11 @@ StatMosaic <- ggplot2::ggproto(
     if (!is.null(mapped_alpha) && mapped_alpha %in% names(res)) {
       res$alpha <- res[[mapped_alpha]]
     }
+    # a mapped colour (the tile outlines), e.g. aes(colour = Hair)
+    mapped_colour <- mosaic_spec$aesthetics$colour
+    if (!is.null(mapped_colour) && mapped_colour %in% names(res)) {
+      res$colour <- res[[mapped_colour]]
+    }
 
     # Handle residual-based coloring when expected is specified
     if (!is.null(expected) && ".residual" %in% names(res)) {
@@ -201,7 +206,8 @@ StatMosaic <- ggplot2::ggproto(
       # that scale. GeomMosaic$use_defaults() moves them into place after the
       # scales have been applied; other geoms ignore them.
       outline <- residual_outline_aesthetics(res$.residual)
-      if (!"colour" %in% names(data)) {
+      # a mapped colour replaces the residual outline colours
+      if (!"colour" %in% names(data) && is.null(mapped_colour)) {
         res$.outline_colour <- outline$colour
       }
       if (!"linetype" %in% names(data)) {
