@@ -239,7 +239,11 @@ survival as the response.</p>
 association among the explanatory variables, here [Class Sex]. It is a
 fact about who was on board, not about who survived. The baseline model
 is then joint independence, [Class Sex][Survived], and the others add
-associations with survival:</p>
+associations with survival.</p>
+<p><code><a href="https://friendly.github.io/vcdExtra/reference/glmlist.html" class="external-link">vcdExtra::glmlist()</a></code> lets you fit all of these together
+and keep them as a single, named list of models. Functions such as
+<code><a href="https://friendly.github.io/vcdExtra/reference/LRstats.html" class="external-link">LRstats()</a></code> then work on the whole set, giving one line of
+fit statistics for each model, so they are easy to compare:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">formula</span>, family <span class="op">=</span> <span class="va">poisson</span>, data <span class="op">=</span> <span class="va">titanic3</span><span class="op">)</span></span>
 <span><span class="va">titanic_mods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://friendly.github.io/vcdExtra/reference/glmlist.html" class="external-link">glmlist</a></span><span class="op">(</span></span>

@@ -125,7 +125,14 @@ When one variable is a response, every sensible model includes the
 association among the explanatory variables, here \[Class Sex\]. It is a
 fact about who was on board, not about who survived. The baseline model
 is then joint independence, \[Class Sex\]\[Survived\], and the others
-add associations with survival:
+add associations with survival.
+
+[`vcdExtra::glmlist()`](https://friendly.github.io/vcdExtra/reference/glmlist.html)
+lets you fit all of these together and keep them as a single, named list
+of models. Functions such as
+[`LRstats()`](https://friendly.github.io/vcdExtra/reference/LRstats.html)
+then work on the whole set, giving one line of fit statistics for each
+model, so they are easy to compare:
 
 ``` r
 
