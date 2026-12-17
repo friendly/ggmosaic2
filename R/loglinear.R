@@ -219,7 +219,7 @@ build_model_formula <- function(expected, vars, conds = NULL,
   # Otherwise, invalid input
   stop("'expected' must be a formula, a character shortcut ('independence', ",
        "'saturated', 'conditional', 'equal'), a table of expected ",
-       "frequencies, or NULL", call. = FALSE)
+       "frequencies, a fitted model (glm, gnm or loglm), or NULL", call. = FALSE)
 }
 
 
@@ -246,8 +246,9 @@ build_model_formula <- function(expected, vars, conds = NULL,
 #'   sum to Pearson's \eqn{X^2}{X^2}.
 #' * `"deviance"`: \eqn{\mathrm{sign}(n - m) \sqrt{2 [n \log(n/m) - (n - m)]}}{sign(n - m) * sqrt(2 * (n * log(n / m) - (n - m)))}.
 #'   The squares sum to the likelihood-ratio \eqn{G^2}{G^2}.
-#' * `"rstandard"`: standardized deviance residuals, [rstandard()] of the
-#'   GLM: the deviance residual divided by \eqn{\sqrt{1 - h}}{sqrt(1 - h)},
+#' * `"rstandard"`: standardized Pearson residuals, also called adjusted
+#'   residuals (Haberman, 1973), `rstandard(type = "pearson")` of the GLM: the
+#'   Pearson residual divided by \eqn{\sqrt{1 - h}}{sqrt(1 - h)},
 #'   where \eqn{h} is the cell's leverage. These have variance close to 1,
 #'   so \eqn{\pm 2}{+/- 2} is a fair yardstick in every cell. A cell fitted
 #'   exactly (\eqn{h = 1}) gets 0.
@@ -329,11 +330,8 @@ fit_loglinear_model <- function(data, vars, model_formula,
     mod_data$.expected <- predict(model, newdata = mod_data, type = "response")
 
     mod_data$.residual <- if (residuals_type == "rstandard") {
-      # leverages come from the fit; na.exclude keeps rows aligned. A cell
-      # fitted exactly has h = 1, giving 0/0 or n/0: no residual.
-      res <- suppressWarnings(stats::rstandard(model))
-      res[!is.finite(res)] <- 0
-      unname(res)
+      # leverages come from the fit; na.exclude keeps rows aligned
+      unname(standardized_residuals(model))
     } else {
       cell_residuals(mod_data$.n, mod_data$.expected, residuals_type)
     }

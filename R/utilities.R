@@ -253,7 +253,7 @@ LayerMosaic <- ggplot2::ggproto(
       # checked here, where an error stops the plot (in the stat, ggplot2
       # would turn it into a warning and drop the layer)
       if (identical(resolved_params$residuals_type, "rstandard")) {
-        expected_from_table(NULL, NULL, NULL, residuals_type = "rstandard")
+        check_rstandard_table(resolved_params$expected)
       }
       present <- facet_vars_in_data(
         layout$facet, facet_data$data, layout$facet_params$.possible_columns,

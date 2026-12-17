@@ -37,10 +37,10 @@
 #' @param expected Optional loglinear model specification (same as in
 #'   \code{\link{geom_mosaic}}, which describes the formulas, including
 #'   variables by position and \code{.}, and the tables of expected
-#'   frequencies that are accepted).
+#'   frequencies and fitted models that are accepted).
 #'   An effective model is required when using display_values = "expected" or
-#'   "residual". Supply a formula, a character shortcut or a table of expected
-#'   frequencies directly, or omit the
+#'   "residual". Supply a formula, a character shortcut, a table of expected
+#'   frequencies or a fitted model directly, or omit the
 #'   argument to inherit a model from \code{\link{mosaic_settings}}.
 #'   An explicitly supplied value takes priority, and \code{NULL} turns off a
 #'   plot-level model for this layer.
@@ -158,7 +158,7 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
       check_overlap = check_overlap,
       display_values = display_values,
       format_digits = format_digits,
-      expected = if (expected_missing) .mosaic_inherit_setting else expected,
+      expected = mosaic_expected_param(expected, expected_missing),
       auto_contrast = auto_contrast,
       area = area,
       residuals_type = residuals_type,

@@ -55,7 +55,7 @@
 #'
 #' # Custom limits to highlight strong deviations
 #' ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
-#'   geom_mosaic(expected = ~ Class + Sex) +
+#'   geom_mosaic(expected = ~ Class * Sex + Survived) +
 #'   scale_fill_residual(limits = c(-4, 4))
 scale_fill_residual <- function(...,
                                 low = "darkred",

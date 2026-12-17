@@ -29,7 +29,10 @@ for (type in c("pearson", "deviance")) {
   stopifnot(isTRUE(all.equal(cell_res(p), unname(residuals(g, type = type)))))
 }
 p <- base + geom_mosaic(expected = ~ Hair + Eye, residuals_type = "rstandard")
-stopifnot(isTRUE(all.equal(cell_res(p), unname(rstandard(g)))))
+# standardized Pearson, whatever the default of rstandard() is in this R
+stopifnot(isTRUE(all.equal(cell_res(p),
+                           unname(residuals(g, type = "pearson") / sqrt(1 - hatvalues(g))))))
+stopifnot(isTRUE(all.equal(cell_res(p), unname(rstandard(g, type = "pearson")))))
 
 # default is Pearson; the type is not case sensitive
 p <- base + geom_mosaic(expected = ~ Hair + Eye)

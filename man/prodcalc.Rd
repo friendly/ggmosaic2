@@ -46,6 +46,8 @@ residuals. Can be:
 (e.g., \code{~ A + B} or \code{~ 1 + 2} for independence)
 \item Character: Shortcut - "independence", "saturated", "conditional",
 or "equal"
+\item Table of expected frequencies, or a fitted model: see
+\code{\link[=geom_mosaic]{geom_mosaic()}}
 }
 When specified, adds \code{.expected} and \code{.residual} columns to output.}
 

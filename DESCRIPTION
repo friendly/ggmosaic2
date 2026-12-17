@@ -58,6 +58,7 @@ Imports:
 Suggests:
     av,
     gifski,
+    gnm,
     gridExtra,
     knitr,
     rmarkdown,

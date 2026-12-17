@@ -47,8 +47,9 @@ of a cell is, by \code{residuals_type} (as in \code{vcdExtra::mosaic.glm()}):
 sum to Pearson's \eqn{X^2}{X^2}.
 \item \code{"deviance"}: \eqn{\mathrm{sign}(n - m) \sqrt{2 [n \log(n/m) - (n - m)]}}{sign(n - m) * sqrt(2 * (n * log(n / m) - (n - m)))}.
 The squares sum to the likelihood-ratio \eqn{G^2}{G^2}.
-\item \code{"rstandard"}: standardized deviance residuals, \code{\link[=rstandard]{rstandard()}} of the
-GLM: the deviance residual divided by \eqn{\sqrt{1 - h}}{sqrt(1 - h)},
+\item \code{"rstandard"}: standardized Pearson residuals, also called adjusted
+residuals (Haberman, 1973), \code{rstandard(type = "pearson")} of the GLM: the
+Pearson residual divided by \eqn{\sqrt{1 - h}}{sqrt(1 - h)},
 where \eqn{h} is the cell's leverage. These have variance close to 1,
 so \eqn{\pm 2}{+/- 2} is a fair yardstick in every cell. A cell fitted
 exactly (\eqn{h = 1}) gets 0.

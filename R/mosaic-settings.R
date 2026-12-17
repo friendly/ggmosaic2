@@ -9,8 +9,10 @@
 #'   split. Gaps increase by a factor of 1.5 toward the outermost split.
 #' @param expected The log-linear model used to calculate expected frequencies
 #'   and Pearson residuals. Supply a formula (read as by `MASS::loglm()`:
-#'   variables by name or by position, see [geom_mosaic()]) or one of
-#'   `"independence"`, `"saturated"`, `"conditional"`, or `"equal"`. The
+#'   variables by name or by position, see [geom_mosaic()]), one of
+#'   `"independence"`, `"saturated"`, `"conditional"`, or `"equal"`, a fitted
+#'   model (from `glm()`, `gnm::gnm()` or `MASS::loglm()`), or a table of
+#'   expected frequencies. The
 #'   conditional model requires one or more variables mapped to `conds`. Supply `NULL` to turn off model fitting,
 #'   including a model set by an earlier call to `mosaic_settings()`.
 #' @param area Which frequencies determine the cell areas: `"observed"` or
@@ -90,6 +92,7 @@ mosaic_settings <- function(divider, offset, expected, area, residuals_type) {
     values["offset"] <- list(offset)
   }
   if (!missing(expected)) {
+    expected <- resolve_expected_model(expected)
     validate_mosaic_setting_expected(expected)
     values["expected"] <- list(expected)
   }
@@ -147,7 +150,7 @@ validate_mosaic_setting_expected <- function(expected) {
   if (!valid) {
     stop(
       "`expected` must be NULL, a formula, a table of expected frequencies, ",
-      "or one of ",
+      "a fitted model (glm, gnm or loglm), or one of ",
       paste(sprintf('"%s"', shortcuts), collapse = ", "),
       ".",
       call. = FALSE

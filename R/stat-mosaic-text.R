@@ -31,7 +31,7 @@ stat_mosaic_text <- function(mapping = NULL, data = NULL, geom = "Text",
       na.rm = na.rm,
       divider = if (divider_missing) .mosaic_inherit_setting else divider,
       offset = if (offset_missing) .mosaic_inherit_setting else offset,
-      expected = if (expected_missing) .mosaic_inherit_setting else expected,
+      expected = mosaic_expected_param(expected, expected_missing),
       area = area,
       residuals_type = residuals_type,
       ...

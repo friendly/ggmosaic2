@@ -34,11 +34,9 @@ as_expected_table <- function(expected) {
 expected_from_table <- function(finest, vars, expected, variable_labels = NULL,
                                 residuals_type = "pearson") {
   if (residuals_type == "rstandard") {
-    stop('`residuals_type = "rstandard"` needs a model fitted to the data, ',
-         "for the leverages, so it cannot be used when `expected` is a table. ",
-         'Use "pearson" or "deviance", or give the model as a formula.',
-         call. = FALSE)
+    check_rstandard_table(expected)
   }
+  model_tables <- attr(expected, "ggmosaic_model")  # from a glm
   expected <- as_expected_table(expected)
   dims <- names(dimnames(expected))
 
@@ -57,7 +55,8 @@ expected_from_table <- function(finest, vars, expected, variable_labels = NULL,
   }
 
   # sum over dimensions that are not in the mosaic, in mosaic variable order
-  expected <- margin.table(expected, match(labels, dims))
+  margin <- match(labels, dims)
+  expected <- margin.table(expected, margin)
   levels_in_table <- dimnames(expected)
 
   # Look up each cell by position. (Indexing with a character matrix fails
@@ -105,7 +104,15 @@ expected_from_table <- function(finest, vars, expected, variable_labels = NULL,
   }
 
   finest$.expected <- value
-  finest$.residual <- cell_residuals(finest$.n, finest$.expected, residuals_type)
+  finest$.residual <- if (residuals_type == "rstandard") {
+    res <- numeric(nrow(finest))
+    res[!unused] <- model_rstandard(model_tables, margin,
+                                    index[!unused, , drop = FALSE],
+                                    finest$.n[!unused])
+    res
+  } else {
+    cell_residuals(finest$.n, finest$.expected, residuals_type)
+  }
   finest$.residual[unused] <- 0
   # nothing observed and nothing expected: no residual (not an epsilon)
   finest$.residual[!is.na(finest$.n) & finest$.n == 0 & finest$.expected == 0] <- 0
@@ -338,6 +345,13 @@ slice_expected_table <- function(expected, dims, positions) {
                       positions[[i]])
   }
   expected[!keep] <- 0
+  model_tables <- attr(expected, "ggmosaic_model")
+  if (!is.null(model_tables)) {
+    attr(expected, "ggmosaic_model") <- lapply(model_tables, function(x) {
+      x[!keep] <- 0
+      x
+    })
+  }
   expected
 }
 

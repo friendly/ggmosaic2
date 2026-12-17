@@ -20,6 +20,8 @@
 #'       (e.g., \code{~ A + B} or \code{~ 1 + 2} for independence)
 #'     \item Character: Shortcut - "independence", "saturated", "conditional",
 #'       or "equal"
+#'     \item Table of expected frequencies, or a fitted model: see
+#'       [geom_mosaic()]
 #'   }
 #'   When specified, adds \code{.expected} and \code{.residual} columns to output.
 #' @param variable_labels Optional named character vector mapping internal
@@ -56,6 +58,7 @@ prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max =
 
   area <- match.arg(area)
   residuals_type <- validate_residuals_type(residuals_type)
+  expected <- resolve_expected_model(expected)
   if (area == "expected" && is.null(expected)) {
     stop("`area = \"expected\"` requires a model: supply `expected` ",
          "(a formula or \"independence\", \"conditional\", \"saturated\", \"equal\").",

@@ -34,7 +34,7 @@ stat_mosaic_jitter <- function(mapping = NULL, data = NULL, geom = "mosaic_jitte
       offset = if (offset_missing) .mosaic_inherit_setting else offset,
       drop_level = drop_level,
       seed = seed,
-      expected = if (expected_missing) .mosaic_inherit_setting else expected,
+      expected = mosaic_expected_param(expected, expected_missing),
       area = area,
       ...
     ),

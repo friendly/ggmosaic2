@@ -39,8 +39,6 @@ On another machine:
   - Check that formulas like `~ Hair:Eye + Sex` (no main effects) give the same fit in
     `expected` as in `loglm()`.
     
-- [ ] `residuals_type = "rpearson"` (standardized *Pearson*, i.e. adjusted residuals as in
-  Agresti/Haberman), if wanted; `"rstandard"` follows vcdExtra and is deviance-based.
 
 ### Animation and the pressure display
 
@@ -90,8 +88,24 @@ reviewed 2026-08-01 (those fixed are under "Done").
   recommendation): in the details of `?mosaic` rather than DESCRIPTION, which has no such field
   (2026-12-06).
   
-- [ ] `vignette-outline-extended-topics.md`: a wishlist of 8 more vignette topics (statistical
-  testing, model diagnostics, real-world applications, etc.); none written beyond the outline.
+- [ ] New vignette `vignettes/fitting-loglinear-models.Rmd`, from
+  `vignette-outline-extended-revised.md` (2026-12-17): first draft, for MF to review. Differs from
+  the outline: case studies are worked into sections 3, 5 and 7, no Toxaemia; structural zeros use
+  Titanic (no children in the crew).
+
+- [X] `residuals_type = "rstandard"` is always standardized Pearson residuals (MF, 2026-12-17); it
+  depended on the R version, because `rstandard.glm()`'s default `type` is "deviance" in R 4.5.2 but
+  "pearson" in R 4.6.1.
+- [ ] `vcdExtra::mosaic.glm(residuals_type = "rstandard")` calls `rstandard(x)` without `type` and
+  needs the same fix there.
+
+- [X] `loglinear-models.Rmd`: survival jointly independent of class and sex is now
+  `~ Class * Sex + Survived` (was `~ Class + Sex`, which takes the levels of Survived as equally
+  likely); 2026-12-17.
+
+- [X] `expected` accepts a fitted model: Poisson `glm()`/`gnm()`, or `loglm()`
+  (`R/expected-model.R`, `tests/expected-model.R`; 2026-12-17). A list of margins (vcdExtra's
+  `joint()` etc.) still needs `loglin2formula()`.
   
 - [X] `CLAUDE.md`/`AGENTS.md` for the repo (Gavin's note: write by hand rather than `/init`, or
   use `/init`'s output as a starting point).
