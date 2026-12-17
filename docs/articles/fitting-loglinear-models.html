@@ -79,13 +79,15 @@ it fit better?</p>
 <p>This vignette is about the process of using such plots in an
 <em>analysis</em>, where there is seldom just one model. You specify a
 model, fit it, compare it with others, look at what it fails to explain,
-and revise.</p>
+and revise. However loglinear models require a different set of tools
+than models fit using <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, so it may be useful to see how
+the ones for frequency tables can be used collectively.</p>
 <p><img src="fig/analysis-cycle.png" class="r-plt" alt="Diagram of the steps in an analysis. Specify leads to Fit, and Fit to Compare or directly to Look. Compare leads to Look, asking where the model fails, or back to Specify, to add or drop a term. Look leads back to Specify, asking what is missing." width="95%" style="display: block; margin: auto;"></p>
 <p>As the diagram shows, this is not a fixed sequence. You might look at
-the residuals as soon as you have fitted a model, or go straight from a
-comparison to adding or dropping a term. The path in red is the one
-followed most often here: see where a model fails, and let that suggest
-what is missing.</p>
+the residuals in a table as soon as you have fitted a model, or go
+straight from a comparison to adding or dropping a term. The path in red
+is the one followed most often here: see where a model fails, and let
+that suggest what is missing.</p>
 <p>Test statistics and mosaics do different jobs in this cycle. The
 likelihood-ratio statistic, G², says <em>whether</em> a model fits. The
 mosaic shows <em>where</em> it does not, and often suggests what to try
@@ -93,8 +95,8 @@ next.</p>
 <p>The work is divided between packages that make this work easier:</p>
 <table class="table">
 <colgroup>
-<col width="46%">
-<col width="53%">
+<col width="14%">
+<col width="85%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Task</th>
@@ -200,7 +202,10 @@ there are shortcuts: <code>"independence"</code>,
 <code>"saturated"</code> and <code>"equal"</code>.</p>
 <p>The <code>vcdExtra</code> functions return a list of margins, in the
 style of <code><a href="https://rdrr.io/r/stats/loglin.html" class="external-link">loglin()</a></code>. Turn it into a formula with
-<code><a href="https://friendly.github.io/vcdExtra/reference/loglin-utilities.html" class="external-link">loglin2formula()</a></code>:</p>
+<code><a href="https://friendly.github.io/vcdExtra/reference/loglin-utilities.html" class="external-link">loglin2formula()</a></code>. For example, for the Titanic data
+(discussed below), we can specify a model of joint independence among
+Class, Sex, Survived using the <code>vcdExtra</code> shorthand
+<code><a href="https://friendly.github.io/vcdExtra/reference/loglin-utilities.html" class="external-link">joint()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="op">(</span><span class="va">margins</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://friendly.github.io/vcdExtra/reference/loglin-utilities.html" class="external-link">joint</a></span><span class="op">(</span><span class="fl">3</span>, factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Class"</span>, <span class="st">"Sex"</span>, <span class="st">"Survived"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $term1</span></span>

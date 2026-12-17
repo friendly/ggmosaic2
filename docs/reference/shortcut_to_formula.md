@@ -84,16 +84,16 @@ to fit such a model step by step.
 vars <- c("Hair", "Eye")
 ggmosaic2:::shortcut_to_formula("independence", vars)
 #> ~Hair + Eye
-#> <environment: 0x6331bc433908>
+#> <environment: 0x5a800bb88b68>
 ggmosaic2:::shortcut_to_formula("saturated", vars)
 #> ~Hair * Eye
-#> <environment: 0x6331c2a09138>
+#> <environment: 0x5a8008f2bc30>
 ggmosaic2:::shortcut_to_formula("conditional", vars, conds = "Sex")
 #> ~Hair + Eye + Sex + Hair:Sex + Eye:Sex
-#> <environment: 0x6331bc58e2e8>
+#> <environment: 0x5a8006ee38b0>
 ggmosaic2:::shortcut_to_formula("equal", vars)
 #> ~1
-#> <environment: 0x6331c12786e8>
+#> <environment: 0x5a800c7c1958>
 
 # In a plot: Hair and Eye independent within each Sex
 library(ggplot2)

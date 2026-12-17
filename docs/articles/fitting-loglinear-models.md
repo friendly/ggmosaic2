@@ -19,6 +19,9 @@ better?
 This vignette is about the process of using such plots in an *analysis*,
 where there is seldom just one model. You specify a model, fit it,
 compare it with others, look at what it fails to explain, and revise.
+However loglinear models require a different set of tools than models
+fit using [`lm()`](https://rdrr.io/r/stats/lm.html), so it may be useful
+to see how the ones for frequency tables can be used collectively.
 
 ![Diagram of the steps in an analysis. Specify leads to Fit, and Fit to
 Compare or directly to Look. Compare leads to Look, asking where the
@@ -26,10 +29,10 @@ model fails, or back to Specify, to add or drop a term. Look leads back
 to Specify, asking what is missing.](fig/analysis-cycle.png)
 
 As the diagram shows, this is not a fixed sequence. You might look at
-the residuals as soon as you have fitted a model, or go straight from a
-comparison to adding or dropping a term. The path in red is the one
-followed most often here: see where a model fails, and let that suggest
-what is missing.
+the residuals in a table as soon as you have fitted a model, or go
+straight from a comparison to adding or dropping a term. The path in red
+is the one followed most often here: see where a model fails, and let
+that suggest what is missing.
 
 Test statistics and mosaics do different jobs in this cycle. The
 likelihood-ratio statistic, G², says *whether* a model fits. The mosaic
@@ -77,7 +80,11 @@ For common cases there are shortcuts: `"independence"`, `"conditional"`
 The `vcdExtra` functions return a list of margins, in the style of
 [`loglin()`](https://rdrr.io/r/stats/loglin.html). Turn it into a
 formula with
-[`loglin2formula()`](https://friendly.github.io/vcdExtra/reference/loglin-utilities.html):
+[`loglin2formula()`](https://friendly.github.io/vcdExtra/reference/loglin-utilities.html).
+For example, for the Titanic data (discussed below), we can specify a
+model of joint independence among Class, Sex, Survived using the
+`vcdExtra` shorthand
+[`joint()`](https://friendly.github.io/vcdExtra/reference/loglin-utilities.html):
 
 ``` r
 
