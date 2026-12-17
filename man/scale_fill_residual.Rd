@@ -7,6 +7,7 @@
 \usage{
 scale_fill_residual(
   ...,
+  shading = getOption("ggmosaic2.shading", "graded"),
   low = "darkred",
   mid = "white",
   high = "darkblue",
@@ -17,6 +18,7 @@ scale_fill_residual(
 
 scale_fill_residuals(
   ...,
+  shading = getOption("ggmosaic2.shading", "graded"),
   low = "darkred",
   mid = "white",
   high = "darkblue",
@@ -26,18 +28,23 @@ scale_fill_residuals(
 )
 }
 \arguments{
-\item{...}{Arguments passed to \code{\link[ggplot2]{scale_fill_gradient2}}}
+\item{...}{Arguments passed to \code{\link[ggplot2:continuous_scale]{ggplot2::continuous_scale()}}, or to
+\code{\link[ggplot2:scale_fill_gradient2]{ggplot2::scale_fill_gradient2()}} for \code{shading = "gradient"}, e.g. \code{breaks},
+\code{labels}, \code{guide} or \code{na.value}.}
 
-\item{low}{Color for negative residuals (default: "darkred")}
+\item{shading}{How residuals are turned into colors: \code{"graded"} (the default),
+\code{"friendly"}, \code{"gradient"}, or a function. See \emph{Shading schemes}. The
+default can be changed for a session with, e.g.,
+\code{options(ggmosaic2.shading = "friendly")}.}
 
-\item{mid}{Color for zero residuals (default: "white")}
+\item{low, mid, high}{Colors for negative, zero and positive residuals in the
+\code{"gradient"} scheme (default: \code{"darkred"}, \code{"white"} and \code{"darkblue"}). Giving
+any of these, or \code{midpoint}, selects that scheme.}
 
-\item{high}{Color for positive residuals (default: "darkblue")}
+\item{midpoint}{Center point of the \code{"gradient"} scheme (default: 0).}
 
-\item{midpoint}{Center point for color scale (default: 0)}
-
-\item{limits}{Range used for the color gradient. Values beyond supplied
-limits receive the corresponding endpoint color.}
+\item{limits}{Range of residuals with colors of their own. Values beyond
+supplied limits receive the corresponding endpoint color.}
 
 \item{name}{Legend title. By default it names the kind of residuals
 shown, from the mosaic layers' \code{residuals_type}: "Pearson Residual",
@@ -51,14 +58,19 @@ A \code{ggplot2} fill scale that can be added to a plot.
 Provides a red-white-blue color scale centered at 0 for visualizing
 residuals from loglinear models (Pearson residuals by default; see
 \code{residuals_type} in \code{\link[=geom_mosaic]{geom_mosaic()}}). Designed for use with
-\code{geom_mosaic()} when a model is supplied through the layer's
-\code{expected} argument or through \code{\link{mosaic_settings}}.
+\code{\link[=geom_mosaic]{geom_mosaic()}} when a model is supplied through the layer's
+\code{expected} argument or through \code{\link[=mosaic_settings]{mosaic_settings()}}.
 }
 \details{
-The default legend always labels -4, 0, and 4. It also labels
+The default legend always labels -4, 0, and 4, and, where there is
+room, -2 and 2, and -8 and 8 when there are residuals beyond them (but only -4,
+0, and 4 for the \code{"gradient"} scheme). It also labels
 supplied limits and the observed minimum and maximum when those differ
 from the limits. The legend extends to every labeled value, with solid
-endpoint color beyond supplied limits. When the contributing mosaic cells
+endpoint color beyond supplied limits. Its colors are those seen in the
+cells, which are paler than the scale's own colors when the tiles are
+partly transparent, as they are by default (\code{alpha = 0.8}). When the
+contributing mosaic cells
 have outlines, positive residuals have a solid dark blue outline, negative
 residuals have a dashed dark red outline, and an unoutlined midpoint band
 (white by default) separates them at zero. Setting \code{color = NA} on every
@@ -75,24 +87,52 @@ the legend fixed across plots or animation frames, e.g.
 The legend can be hidden normally with
 \code{theme(legend.position = "none")}.
 }
+\section{Shading schemes}{
+
+\describe{
+\item{\code{"graded"}}{Colors are fixed at residuals of 0, \eqn{\pm}{+/-}1, 2, 4 and
+8, and change smoothly between them: almost white up to 1, clearly
+tinted at 2, a full color at 4, and darker up to 8.}
+\item{\code{"friendly"}}{Flat colors with cuts at 2 and 4, as in
+\code{vcd::shading_Friendly()}: white, light and full.}
+\item{\code{"gradient"}}{An even gradient from \code{low} through \code{mid} to \code{high},
+which reaches the end colors at the largest absolute residual, or at
+\code{limits}. This was the only scheme up to version 0.6.0.}
+\item{a function}{It is given a vector of residuals and returns a color for
+each. Functions from vcd that need only the residuals, such as
+\code{vcd::shading_Friendly}, can be used; only their fill colors are taken.
+\code{vcd::shading_hcl()} and \code{vcd::shading_max()} need the whole table, and cannot
+be used.}
+}
+Except in the \code{"gradient"} scheme, a color always means the same residual,
+whatever the data, so plots can be compared without setting \code{limits}. With
+\code{limits = c(-4, 4)}, the \code{"graded"} colors do not go darker beyond 4.
+}
+
 \examples{
 data(titanic)
 
 # Independence model with residual shading
-ggplot(data = titanic, aes(x = product(Class, Sex))) +
-  geom_mosaic(expected = "independence") +
-  scale_fill_residual()
+p <- ggplot(data = titanic, aes(x = product(Class, Sex))) +
+  geom_mosaic(expected = "independence")
+p + scale_fill_residual()
 
-# Custom colors
-ggplot(data = titanic, aes(x = product(Class, Sex))) +
-  geom_mosaic(expected = "independence") +
-  scale_fill_residual(low = "red", high = "blue")
+# Flat colors, with cuts at 2 and 4
+p + scale_fill_residual(shading = "friendly")
 
-# Custom limits to highlight strong deviations
+# An even gradient between colors of your own
+p + scale_fill_residual(low = "red", high = "blue")
+
+# A function: only the sign, for residuals beyond 2
+p + scale_fill_residual(
+  shading = function(r) ifelse(abs(r) < 2, "white", ifelse(r < 0, "tomato", "skyblue"))
+)
+
+# No darker shades beyond 4
 ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
   geom_mosaic(expected = ~ Class * Sex + Survived) +
   scale_fill_residual(limits = c(-4, 4))
 }
 \author{
-Gavin Klorfine
+Gavin Klorfine, Michael Friendly
 }

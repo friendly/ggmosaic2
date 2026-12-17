@@ -1,0 +1,17 @@
+"alt","side","0-1","1-2","2-3","3-4","4-8","0-4"
+"0  Current, largest = 12","red",8,8,8,8,32,32
+"0  Current, largest = 12","blue",10,10,10,10,40,40
+"A  Current colors, limits 4","red",24,24,25,24,0,97
+"A  Current colors, limits 4","blue",30,30,30,30,0,121
+"B  Lighter, balanced ends","red",23,23,23,23,0,91
+"B  Lighter, balanced ends","blue",18,18,18,18,0,72
+"C1  B + curve, p = 1.5","red",11,21,27,32,0,91
+"C1  B + curve, p = 1.5","blue",9,16,21,25,0,72
+"C2  B + curve, p = 2","red",6,17,28,40,0,91
+"C2  B + curve, p = 2","blue",4,14,23,32,0,72
+"D  Anchors at 1, 2, 4","red",6,27,29,29,0,91
+"D  Anchors at 1, 2, 4","blue",6,21,23,23,0,72
+"D8  Anchors at 1, 2, 4, 8","red",6,27,29,29,31,91
+"D8  Anchors at 1, 2, 4, 8","blue",6,21,23,23,25,72
+"E  Steps at 2, 4","red",0,33,0,58,0,91
+"E  Steps at 2, 4","blue",0,27,0,46,0,72

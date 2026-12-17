@@ -3,25 +3,56 @@
 #' Provides a red-white-blue color scale centered at 0 for visualizing
 #' residuals from loglinear models (Pearson residuals by default; see
 #' `residuals_type` in [geom_mosaic()]). Designed for use with
-#' \code{geom_mosaic()} when a model is supplied through the layer's
-#' \code{expected} argument or through \code{\link{mosaic_settings}}.
+#' [geom_mosaic()] when a model is supplied through the layer's
+#' `expected` argument or through [mosaic_settings()].
 #'
-#' @param ... Arguments passed to \code{\link[ggplot2]{scale_fill_gradient2}}
-#' @param low Color for negative residuals (default: "darkred")
-#' @param mid Color for zero residuals (default: "white")
-#' @param high Color for positive residuals (default: "darkblue")
-#' @param midpoint Center point for color scale (default: 0)
-#' @param limits Range used for the color gradient. Values beyond supplied
-#'   limits receive the corresponding endpoint color.
+#' @param ... Arguments passed to [ggplot2::continuous_scale()], or to
+#'   [ggplot2::scale_fill_gradient2()] for `shading = "gradient"`, e.g. `breaks`,
+#'   `labels`, `guide` or `na.value`.
+#' @param shading How residuals are turned into colors: `"graded"` (the default),
+#'   `"friendly"`, `"gradient"`, or a function. See *Shading schemes*. The
+#'   default can be changed for a session with, e.g.,
+#'   `options(ggmosaic2.shading = "friendly")`.
+#' @param low,mid,high Colors for negative, zero and positive residuals in the
+#'   `"gradient"` scheme (default: `"darkred"`, `"white"` and `"darkblue"`). Giving
+#'   any of these, or `midpoint`, selects that scheme.
+#' @param midpoint Center point of the `"gradient"` scheme (default: 0).
+#' @param limits Range of residuals with colors of their own. Values beyond
+#'   supplied limits receive the corresponding endpoint color.
 #' @param name Legend title. By default it names the kind of residuals
 #'   shown, from the mosaic layers' `residuals_type`: "Pearson Residual",
 #'   "Deviance Residual" or "Standardized Residual" (or "Residual" if
 #'   layers differ).
 #'
-#' @details The default legend always labels -4, 0, and 4. It also labels
+#' @section Shading schemes:
+#' \describe{
+#'   \item{`"graded"`}{Colors are fixed at residuals of 0, \eqn{\pm}{+/-}1, 2, 4 and
+#'     8, and change smoothly between them: almost white up to 1, clearly
+#'     tinted at 2, a full color at 4, and darker up to 8.}
+#'   \item{`"friendly"`}{Flat colors with cuts at 2 and 4, as in
+#'     `vcd::shading_Friendly()`: white, light and full.}
+#'   \item{`"gradient"`}{An even gradient from `low` through `mid` to `high`,
+#'     which reaches the end colors at the largest absolute residual, or at
+#'     `limits`. This was the only scheme up to version 0.6.0.}
+#'   \item{a function}{It is given a vector of residuals and returns a color for
+#'     each. Functions from vcd that need only the residuals, such as
+#'     `vcd::shading_Friendly`, can be used; only their fill colors are taken.
+#'     `vcd::shading_hcl()` and `vcd::shading_max()` need the whole table, and cannot
+#'     be used.}
+#' }
+#' Except in the `"gradient"` scheme, a color always means the same residual,
+#' whatever the data, so plots can be compared without setting `limits`. With
+#' `limits = c(-4, 4)`, the `"graded"` colors do not go darker beyond 4.
+#'
+#' @details The default legend always labels -4, 0, and 4, and, where there is
+#'   room, -2 and 2, and -8 and 8 when there are residuals beyond them (but only -4,
+#'   0, and 4 for the `"gradient"` scheme). It also labels
 #'   supplied limits and the observed minimum and maximum when those differ
 #'   from the limits. The legend extends to every labeled value, with solid
-#'   endpoint color beyond supplied limits. When the contributing mosaic cells
+#'   endpoint color beyond supplied limits. Its colors are those seen in the
+#'   cells, which are paler than the scale's own colors when the tiles are
+#'   partly transparent, as they are by default (`alpha = 0.8`). When the
+#'   contributing mosaic cells
 #'   have outlines, positive residuals have a solid dark blue outline, negative
 #'   residuals have a dashed dark red outline, and an unoutlined midpoint band
 #'   (white by default) separates them at zero. Setting `color = NA` on every
@@ -38,32 +69,55 @@
 #'   The legend can be hidden normally with
 #'   `theme(legend.position = "none")`.
 #' @return A `ggplot2` fill scale that can be added to a plot.
-#' @author Gavin Klorfine
+#' @author Gavin Klorfine, Michael Friendly
 #' @export
 #' @examples
 #' data(titanic)
 #'
 #' # Independence model with residual shading
-#' ggplot(data = titanic, aes(x = product(Class, Sex))) +
-#'   geom_mosaic(expected = "independence") +
-#'   scale_fill_residual()
+#' p <- ggplot(data = titanic, aes(x = product(Class, Sex))) +
+#'   geom_mosaic(expected = "independence")
+#' p + scale_fill_residual()
 #'
-#' # Custom colors
-#' ggplot(data = titanic, aes(x = product(Class, Sex))) +
-#'   geom_mosaic(expected = "independence") +
-#'   scale_fill_residual(low = "red", high = "blue")
+#' # Flat colors, with cuts at 2 and 4
+#' p + scale_fill_residual(shading = "friendly")
 #'
-#' # Custom limits to highlight strong deviations
+#' # An even gradient between colors of your own
+#' p + scale_fill_residual(low = "red", high = "blue")
+#'
+#' # A function: only the sign, for residuals beyond 2
+#' p + scale_fill_residual(
+#'   shading = function(r) ifelse(abs(r) < 2, "white", ifelse(r < 0, "tomato", "skyblue"))
+#' )
+#'
+#' # No darker shades beyond 4
 #' ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
 #'   geom_mosaic(expected = ~ Class * Sex + Survived) +
 #'   scale_fill_residual(limits = c(-4, 4))
 scale_fill_residual <- function(...,
+                                shading = getOption("ggmosaic2.shading", "graded"),
                                 low = "darkred",
                                 mid = "white",
                                 high = "darkblue",
                                 midpoint = 0,
                                 limits = NULL,
                                 name = ggplot2::waiver()) {
+  gradient_args <- c(low = !missing(low), mid = !missing(mid),
+                     high = !missing(high), midpoint = !missing(midpoint))
+  if (missing(shading)) {
+    shade <- if (any(gradient_args)) {
+      NULL
+    } else {
+      resolve_residual_shading(shading, "The option `ggmosaic2.shading`")
+    }
+  } else {
+    shade <- resolve_residual_shading(shading)
+    if (!is.null(shade) && any(gradient_args)) {
+      stop(paste0("`", names(gradient_args)[gradient_args], "`", collapse = ", "),
+           ' can be used only with `shading = "gradient"`.', call. = FALSE)
+    }
+  }
+
   # the default title names the residuals shown; it is set by the guide,
   # which sees the layers (GuideResidual$process_layers())
   auto_title <- inherits(name, "waiver")
@@ -73,21 +127,36 @@ scale_fill_residual <- function(...,
     dots$oob <- scales::squish
   }
 
-  scale <- rlang::exec(
-    ggplot2::scale_fill_gradient2,
-    !!!dots,
-    low = low,
-    mid = mid,
-    high = high,
-    midpoint = midpoint,
-    limits = limits,
-    name = name
-  )
+  if (is.null(shade)) {
+    scale <- rlang::exec(
+      ggplot2::scale_fill_gradient2,
+      !!!dots,
+      low = low,
+      mid = mid,
+      high = high,
+      midpoint = midpoint,
+      limits = limits,
+      name = name
+    )
+  } else {
+    defaults <- list(aesthetics = "fill", na.value = "grey50", guide = "colourbar")
+    dots <- c(dots, defaults[setdiff(names(defaults), names(dots))])
+    scale <- rlang::exec(
+      ggplot2::continuous_scale,
+      !!!dots,
+      palette = residual_shading_palette(shade),
+      # leave the residuals as they are: the palette is a function of them
+      rescaler = function(x, ...) x,
+      limits = limits,
+      name = name
+    )
+  }
 
   if (identical(scale$guide, "colourbar")) {
     scale$guide <- guide_residual()
   }
   scale$residual_auto_title <- auto_title
+  scale$residual_shading <- !is.null(shade)
 
   scale
 }
@@ -118,6 +187,12 @@ guide_residual <- function() {
 # supplied limit (which come first, so they are the ones kept). This covers
 # exact coincidences and near ones, e.g. a floating-point minimum of -1e-14
 # when O = E, which would otherwise add a "-0.0" label beside "0.0".
+#
+# The values -2, 2, -8 and 8 are marked as optional: they are labeled only where
+# there is room (see drop_crowded_breaks()). -8 and 8 are there only when there
+# are residuals beyond them, so a legend is never extended to reach them.
+residual_legend_optional <- c(-8, 8, -2, 2)
+
 residual_legend_breaks <- function(scale) {
   # Breaks supplied to scale_fill_residual(breaks = ) are used as given, so
   # the legend stays fixed when the data change (e.g. animation frames).
@@ -139,7 +214,34 @@ residual_legend_breaks <- function(scale) {
   }
 
   breaks <- c(-4, 0, 4, supplied, observed)
+  if (isTRUE(scale$residual_shading)) {
+    inside <- residual_legend_optional > min(breaks) &
+      residual_legend_optional < max(breaks)
+    # the colors do not change beyond supplied limits
+    if (length(supplied) > 0) {
+      inside <- inside & residual_legend_optional >= min(supplied) &
+        residual_legend_optional <= max(supplied)
+    }
+    breaks <- c(breaks, residual_legend_optional[inside])
+  }
   sort(breaks[!duplicated(round(breaks, 1))])
+}
+
+# Leave out the optional labels that would be too close to another one. `key` has
+# the positions (0 to 1) in `.value`.
+drop_crowded_breaks <- function(key, direction) {
+  if (is.null(key$.optional) || !any(key$.optional)) {
+    return(key)
+  }
+  min_gap <- residual_legend_min_gap(direction)
+  keep <- !key$.optional
+  # -8 and 8 before -2 and 2
+  for (index in order(-abs(key$.residual))) {
+    if (!keep[index]) {
+      keep[index] <- all(abs(key$.value[keep] - key$.value[index]) >= min_gap)
+    }
+  }
+  key[keep, , drop = FALSE]
 }
 
 residual_legend_labels <- function(scale, breaks) {
@@ -158,6 +260,13 @@ residual_legend_labels <- function(scale, breaks) {
 }
 
 residual_legend_colours <- function(scale, values, alpha = NA) {
+  if (isTRUE(scale$residual_shading)) {
+    # the colors do not depend on the range of the data, only on limits given
+    if (!is.null(scale$limits)) {
+      values <- scales::squish(values, range = scale$get_limits())
+    }
+    return(scales::alpha(scale$palette(values), alpha))
+  }
   limits <- scale$get_limits()
   values <- scales::squish(values, range = limits)
   scales::alpha(scale$map(values), alpha)
@@ -193,15 +302,20 @@ spread_residual_legend_labels <- function(position, min_gap) {
   result
 }
 
+# The least distance between labels, as a fraction of the bar
+residual_legend_min_gap <- function(direction) {
+  if (identical(direction, "horizontal")) 0.14 else 0.075
+}
+
 residual_legend_label_positions <- function(position, direction) {
-  min_gap <- if (identical(direction, "horizontal")) 0.14 else 0.075
+  min_gap <- residual_legend_min_gap(direction)
   spread_residual_legend_labels(position, min_gap)
 }
 
 residual_legend_long_ticks <- function(position, direction) {
   label_position <- residual_legend_label_positions(position, direction)
   moved <- abs(label_position - position) > sqrt(.Machine$double.eps)
-  min_gap <- if (identical(direction, "horizontal")) 0.14 else 0.075
+  min_gap <- residual_legend_min_gap(direction)
   vapply(seq_along(position), function(index) {
     !moved[index] && any(moved & abs(position[index] - position) < min_gap)
   }, logical(1))
@@ -256,6 +370,16 @@ GuideResidual <- ggplot2::ggproto(
     }, logical(1))
     params$draw_outline <- !length(outline_disabled) || !all(outline_disabled)
 
+    # show the colors as they are seen in partly transparent tiles
+    alpha <- residual_tile_alpha(layers[include], data[include])
+    if (alpha < 1 && !is.null(params$decor)) {
+      seen <- function(colour) {
+        scales::alpha(mosaic_tile_seen(colour, alpha, NA), 1)
+      }
+      params$decor$colour <- seen(params$decor$colour)
+      params$zero_colour <- seen(params$zero_colour)
+    }
+
     processed <- ggplot2::GuideColourbar$process_layers(
       params = params,
       layers = layers,
@@ -283,6 +407,9 @@ GuideResidual <- ggplot2::ggproto(
     names(key) <- aesthetic
     key$.value <- breaks
     key$.label <- residual_legend_labels(scale, breaks)
+    key$.residual <- breaks
+    key$.optional <- !is.numeric(scale$breaks) &
+      isTRUE(scale$residual_shading) & breaks %in% residual_legend_optional
     key
   },
 
@@ -322,6 +449,7 @@ GuideResidual <- ggplot2::ggproto(
   },
 
   build_ticks = function(key, elements, params, position = params$position) {
+    key <- drop_crowded_breaks(key, params$direction)
     tick_index <- seq_along(key$.value)
     if (!params$draw_lim[1]) {
       tick_index <- tick_index[-1]
@@ -414,6 +542,7 @@ GuideResidual <- ggplot2::ggproto(
   },
 
   build_labels = function(key, elements, params) {
+    key <- drop_crowded_breaks(key, params$direction)
     label_position <- residual_legend_label_positions(
       key$.value,
       params$direction

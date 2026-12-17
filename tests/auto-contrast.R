@@ -145,8 +145,14 @@ label_alpha_cols <- drawn_text_colours(
 )
 stopifnot(any(label_alpha_cols == white))
 
-# Every facet panel gets contrast, not just the first
-facet_build <- ggplotGrob(ac_base + geom_mosaic_text() +
+# Every facet panel gets contrast, not just the first. The residuals
+# within a panel are smaller, so use a scale with dark tiles in both.
+facet_base <- ac_base
+facet_base$scales <- facet_base$scales$clone()
+facet_base <- suppressMessages(
+  facet_base + scale_fill_residual(shading = "gradient", limits = c(-4, 4))
+)
+facet_build <- ggplotGrob(facet_base + geom_mosaic_text() +
                             facet_mosaic_grid(cols = vars(Sex)))
 facet_cols <- character()
 facet_walk <- function(x) {

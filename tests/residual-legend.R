@@ -9,10 +9,10 @@ limited_guide <- limited_scale$guide$train(scale = limited_scale, aesthetic = "f
 
 stopifnot(
   inherits(limited_scale$guide, "GuideResidual"),
-  identical(limited_breaks, c(-6, -4, -3, 0, 4, 5, 8)),
+  identical(limited_breaks, c(-6, -4, -3, -2, 0, 2, 4, 5, 8)),
   identical(
     limited_labels,
-    c("-6.0", "-4.0", "-3.0", "0.0", "+4.0", "+5.0", "+8.0")
+    c("-6.0", "-4.0", "-3.0", "-2.0", "0.0", "+2.0", "+4.0", "+5.0", "+8.0")
   ),
   identical(range(limited_guide$decor$value), c(-6, 8)),
   all(limited_guide$decor$colour[limited_guide$decor$value < -3] == limited_scale$map(-3)),
@@ -27,7 +27,7 @@ automatic_scale$train(c(-6, 8))
 stopifnot(
   identical(
     ggmosaic2:::residual_legend_breaks(automatic_scale),
-    c(-6, -4, 0, 4, 8)
+    c(-6, -4, -2, 0, 2, 4, 8)
   )
 )
 
@@ -36,7 +36,7 @@ coincident_scale$train(c(-4, 4))
 stopifnot(
   identical(
     ggmosaic2:::residual_legend_breaks(coincident_scale),
-    c(-4, 0, 4)
+    c(-4, -2, 0, 2, 4)
   )
 )
 
@@ -47,10 +47,10 @@ near_scale <- scale_fill_residual(limits = c(-4, 4))
 near_scale$train(c(-1.24e-14, 4.03))
 near_breaks <- ggmosaic2:::residual_legend_breaks(near_scale)
 stopifnot(
-  identical(near_breaks, c(-4, 0, 4)),
+  identical(near_breaks, c(-4, -2, 0, 2, 4)),
   identical(
     ggmosaic2:::residual_legend_labels(near_scale, near_breaks),
-    c("-4.0", "0.0", "+4.0")
+    c("-4.0", "-2.0", "0.0", "+2.0", "+4.0")
   )
 )
 
@@ -60,7 +60,7 @@ distinct_scale$train(c(-5.85, 7.05))
 stopifnot(
   identical(
     ggmosaic2:::residual_legend_breaks(distinct_scale),
-    c(-5.85, -4, 0, 4, 7.05)
+    c(-5.85, -4, -2, 0, 2, 4, 7.05)
   )
 )
 
@@ -315,6 +315,7 @@ bottom_guide <- bottom_gtable$grobs[
   )]
 ][[1]]
 bottom_grobs <- collect_grobs(bottom_guide)
+bottom_key <- ggmosaic2:::drop_crowded_breaks(legend_guide$key, "horizontal")
 bottom_lines <- Filter(function(grob) inherits(grob, "polyline"), bottom_grobs)
 bottom_black_lines <- bottom_lines[vapply(
   bottom_lines,
@@ -323,20 +324,20 @@ bottom_black_lines <- bottom_lines[vapply(
 )]
 bottom_ticks <- bottom_black_lines[[which(vapply(
   bottom_black_lines,
-  function(grob) length(grob$x) == 2 * nrow(legend_guide$key),
+  function(grob) length(grob$x) == 2 * nrow(bottom_key),
   logical(1)
 ))[1]]]
 bottom_text <- Filter(function(grob) inherits(grob, "text"), bottom_grobs)
 bottom_numeric_labels <- bottom_text[[which(vapply(
   bottom_text,
-  function(grob) length(grob$label) == nrow(legend_guide$key),
+  function(grob) length(grob$label) == nrow(bottom_key),
   logical(1)
 ))[1]]]
 horizontal_positions <- ggmosaic2:::residual_legend_label_positions(
-  legend_guide$key$.value,
+  bottom_key$.value,
   "horizontal"
 )
-horizontal_moved <- abs(horizontal_positions - legend_guide$key$.value) >
+horizontal_moved <- abs(horizontal_positions - bottom_key$.value) >
   sqrt(.Machine$double.eps)
 bottom_leaders <- bottom_black_lines[[which(vapply(
   bottom_black_lines,
@@ -344,7 +345,7 @@ bottom_leaders <- bottom_black_lines[[which(vapply(
   logical(1)
 ))[1]]]
 horizontal_long_ticks <- ggmosaic2:::residual_legend_long_ticks(
-  legend_guide$key$.value,
+  bottom_key$.value,
   "horizontal"
 )
 bottom_tick_ends <- format(bottom_ticks$y)[

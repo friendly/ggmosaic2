@@ -42,13 +42,20 @@ On another machine:
 
 ### Residual shading
 
-- [ ] **Better default colors in `scale_fill_residual()`** (MF, 2026-12-17). Shades are often hard to
+- [X] **Better default colors in `scale_fill_residual()`** (MF, 2026-12-17). Shades are often hard to
   tell apart: the white section in the middle is very narrow, with little range in the lighter
   shades. Causes: limits that stretch to the largest residual, color that starts too close to 0, and very
   dark end colors. Plan and alternatives in `dev/residual-colors.md`.
-  - [ ] Draw the alternatives for seven test models (`dev/residual-colors.R`).
-  - [ ] Choose a default (MF).
-  - [ ] Implement; redraw README figures and the IPF GIF; NEWS.
+  - [X] Draw the alternatives for seven test models (`dev/residual-colors/residual-colors.R`; pages in
+    `dev/residual-colors/residual-colors.pdf`; 2026-12-17).
+  - [X] Choose a default: D8, colors fixed at 1, 2, 4 and 8 (MF, 2026-12-17).
+  - [X] Implement: `shading` argument and option `ggmosaic2.shading` (`R/residual-shading.R`,
+    `tests/residual-shading.R`); README figures and IPF GIFs redrawn; NEWS (2026-12-17).
+  - [ ] **Reminder for MF: take another look at `ipf_plot()` and `mosaic_animate()`.** They still set
+    `limits = c(-4, 4)` (and `breaks`), so their colors stop at 4: change to 8? MF has used them
+    elsewhere, e.g. in the JDSSV article; here they are in `vignettes/pressure-model.Rmd`,
+    `vignettes/fitting-loglinear-models.Rmd`, `README.Rmd`, `examples/HEC-animation.R`,
+    `dev/make-ipf-gif.R` and `dev/mosaic-animate-demo.R`. Check those figures under the new default.
 
 ### Animation and the pressure display
 

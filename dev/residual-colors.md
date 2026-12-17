@@ -1,6 +1,12 @@
 # A better default color scale for residuals
 
-Plan, 2026-12-17. Nothing here is implemented yet. Task in `issues/TASKS.md`.
+Plan, 2026-12-17. Task in `issues/TASKS.md`.
+
+**Outcome (2026-12-17):** MF chose D8. It is now the default, `shading = "graded"`, in
+`scale_fill_residual()`, with a slightly stronger blue at 4 (`#1F50AA`); E is `shading = "friendly"`, and the
+old colors are `shading = "gradient"`. The pages in `dev/residual-colors/` were drawn *before* this
+change, with the development version of that day, and are kept for reference. Run again now, the script
+would not give the same pages: for alternative 0, use `scale_fill_residual(shading = "gradient")`.
 
 ## The problem
 
@@ -67,7 +73,7 @@ Beyond 4, try D with a slightly darker shade at 8, so very poor fits do not go f
 
 ## How to compare them
 
-1. Write `dev/residual-colors.R`, with each alternative as a function returning a ggplot2 scale. No
+1. Write `dev/residual-colors/residual-colors.R` (done, 2026-12-17), with each alternative as a function returning a ggplot2 scale. No
    changes in `R/` at this stage.
 2. Draw the seven models above under each alternative, as one page of small multiples per
    alternative, and one page per model with the alternatives side by side.
@@ -77,6 +83,15 @@ Beyond 4, try D with a slightly darker shade at 8, so very poor fits do not go f
    a vignette figure, and with `geom_mosaic_text()` labels. The solid and dashed outlines still show the
    sign in grayscale.
 5. MF picks one; then implement.
+
+## Seen in the pictures (2026-12-17)
+
+- Tiles are paler than the legend, because `geom_mosaic()` has `alpha = 0.8` and the legend does not
+  allow for it. This is so for every alternative, and in the current release.
+- In B to E the red is stronger than the blue (Delta E from white at 4: 91 and 72), so "balanced" is not
+  yet right; a slightly darker blue would help.
+- With D, the legend needs labels at -2 and +2, where the color changes pace.
+- In B to E the automatic cell labels are black on the full blue, where contrast is only fair.
 
 ## To watch when implementing
 

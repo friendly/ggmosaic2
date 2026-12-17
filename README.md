@@ -17,7 +17,7 @@ Commit](https://img.shields.io/github/last-commit/friendly/ggmosaic2)](https://g
 
 # ggmosaic2 <img src="man/figures/logo.png" align="right" width="200px" />
 
-*Version 0.6.0, built 2026-12-08*
+*Version 0.6.0.9100, built 2026-12-17*
 
 `ggmosaic2` is a standalone continuation of the `ggmosaic` package,
 which was removed from CRAN around November 2025 and appeared
@@ -102,7 +102,7 @@ Get the released version (0.6.0) from CRAN:
 install.packages("ggmosaic2")
 ```
 
-The current development version (0.6.0) can be installed from
+The current development version (0.6.0.9100) can be installed from
 [R-universe](https://friendly.r-universe.dev/ggmosaic2) or directly from
 the [GitHub repo](https://github.com/friendly/ggmosaic2) via:
 
