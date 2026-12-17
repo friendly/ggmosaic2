@@ -40,6 +40,16 @@ On another machine:
     `expected` as in `loglm()`.
     
 
+### Residual shading
+
+- [ ] **Better default colors in `scale_fill_residual()`** (MF, 2026-12-17). Shades are often hard to
+  tell apart: the white section in the middle is very narrow, with little range in the lighter
+  shades. Causes: limits that stretch to the largest residual, color that starts too close to 0, and very
+  dark end colors. Plan and alternatives in `dev/residual-colors.md`.
+  - [ ] Draw the alternatives for seven test models (`dev/residual-colors.R`).
+  - [ ] Choose a default (MF).
+  - [ ] Implement; redraw README figures and the IPF GIF; NEWS.
+
 ### Animation and the pressure display
 
 - [ ] Smaller vignette animations: per-frame GIF delays (magick) so pauses are one frame each,

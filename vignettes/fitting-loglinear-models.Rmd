@@ -108,7 +108,11 @@ head(titanic3, 4)
 When one variable is a response, every sensible model includes the association among the
 explanatory variables, here [Class Sex]. It is a fact about who was on board, not about who
 survived. The baseline model is then joint independence, [Class Sex][Survived], and the others add
-associations with survival:
+associations with survival.
+
+`vcdExtra::glmlist()` lets you fit all of these together and keep them as a single, named list of
+models. Functions such as `LRstats()` then work on the whole set, giving one line of fit statistics
+for each model, so they are easy to compare:
 
 ```{r titanic-models}
 fit <- function(formula) glm(formula, family = poisson, data = titanic3)
