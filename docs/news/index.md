@@ -1,6 +1,6 @@
 # Changelog
 
-## Version 0.6.0.9000 (development)
+## Version 0.6.0.9100 (development)
 
 - [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
   (and so

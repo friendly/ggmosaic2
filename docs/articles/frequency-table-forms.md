@@ -536,7 +536,7 @@ sessionInfo()
 #> 
 #> other attached packages:
 #> [1] dplyr_1.2.1          vcdExtra_0.9.9       gnm_1.1-5           
-#> [4] vcd_1.4-14           ggmosaic2_0.6.0.9000 ggplot2_4.0.5       
+#> [4] vcd_1.4-14           ggmosaic2_0.6.0.9100 ggplot2_4.0.5       
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       
