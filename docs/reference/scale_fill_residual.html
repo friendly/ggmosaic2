@@ -3,11 +3,11 @@
 residuals from loglinear models (Pearson residuals by default; see
 residuals_type in geom_mosaic()). Designed for use with
 geom_mosaic() when a model is supplied through the layer's
-expected argument or through mosaic_settings."><meta property="og:description" content="Provides a red-white-blue color scale centered at 0 for visualizing
+expected argument or through mosaic_settings()."><meta property="og:description" content="Provides a red-white-blue color scale centered at 0 for visualizing
 residuals from loglinear models (Pearson residuals by default; see
 residuals_type in geom_mosaic()). Designed for use with
 geom_mosaic() when a model is supplied through the layer's
-expected argument or through mosaic_settings."><meta property="og:image" content="https://friendly.github.io/ggmosaic2/logo.png"></head><body>
+expected argument or through mosaic_settings()."><meta property="og:image" content="https://friendly.github.io/ggmosaic2/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ expected argument or through mosaic_settings."><meta property="og:image" content
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9100</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9200</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,13 +46,14 @@ expected argument or through mosaic_settings."><meta property="og:image" content
 residuals from loglinear models (Pearson residuals by default; see
 <code>residuals_type</code> in <code><a href="geom_mosaic.html">geom_mosaic()</a></code>). Designed for use with
 <code><a href="geom_mosaic.html">geom_mosaic()</a></code> when a model is supplied through the layer's
-<code>expected</code> argument or through <code><a href="mosaic_settings.html">mosaic_settings</a></code>.</p>
+<code>expected</code> argument or through <code><a href="mosaic_settings.html">mosaic_settings()</a></code>.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">scale_fill_residual</span><span class="op">(</span></span>
 <span>  <span class="va">...</span>,</span>
+<span>  shading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ggmosaic2.shading"</span>, <span class="st">"graded"</span><span class="op">)</span>,</span>
 <span>  low <span class="op">=</span> <span class="st">"darkred"</span>,</span>
 <span>  mid <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>  high <span class="op">=</span> <span class="st">"darkblue"</span>,</span>
@@ -63,6 +64,7 @@ residuals from loglinear models (Pearson residuals by default; see
 <span></span>
 <span><span class="fu">scale_fill_residuals</span><span class="op">(</span></span>
 <span>  <span class="va">...</span>,</span>
+<span>  shading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ggmosaic2.shading"</span>, <span class="st">"graded"</span><span class="op">)</span>,</span>
 <span>  low <span class="op">=</span> <span class="st">"darkred"</span>,</span>
 <span>  mid <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>  high <span class="op">=</span> <span class="st">"darkblue"</span>,</span>
@@ -77,28 +79,31 @@ residuals from loglinear models (Pearson residuals by default; see
 
 
 <dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Arguments passed to <code><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html" class="external-link">scale_fill_gradient2</a></code></p></dd>
+<dd><p>Arguments passed to <code><a href="https://ggplot2.tidyverse.org/reference/continuous_scale.html" class="external-link">ggplot2::continuous_scale()</a></code>, or to
+<code><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html" class="external-link">ggplot2::scale_fill_gradient2()</a></code> for <code>shading = "gradient"</code>, e.g. <code>breaks</code>,
+<code>labels</code>, <code>guide</code> or <code>na.value</code>.</p></dd>
 
 
-<dt id="arg-low">low<a class="anchor" aria-label="anchor" href="#arg-low"></a></dt>
-<dd><p>Color for negative residuals (default: "darkred")</p></dd>
+<dt id="arg-shading">shading<a class="anchor" aria-label="anchor" href="#arg-shading"></a></dt>
+<dd><p>How residuals are turned into colors: <code>"graded"</code> (the default),
+<code>"friendly"</code>, <code>"gradient"</code>, or a function. See <em>Shading schemes</em>. The
+default can be changed for a session with, e.g.,
+<code>options(ggmosaic2.shading = "friendly")</code>.</p></dd>
 
 
-<dt id="arg-mid">mid<a class="anchor" aria-label="anchor" href="#arg-mid"></a></dt>
-<dd><p>Color for zero residuals (default: "white")</p></dd>
-
-
-<dt id="arg-high">high<a class="anchor" aria-label="anchor" href="#arg-high"></a></dt>
-<dd><p>Color for positive residuals (default: "darkblue")</p></dd>
+<dt id="arg-low-mid-high">low, mid, high<a class="anchor" aria-label="anchor" href="#arg-low-mid-high"></a></dt>
+<dd><p>Colors for negative, zero and positive residuals in the
+<code>"gradient"</code> scheme (default: <code>"darkred"</code>, <code>"white"</code> and <code>"darkblue"</code>). Giving
+any of these, or <code>midpoint</code>, selects that scheme.</p></dd>
 
 
 <dt id="arg-midpoint">midpoint<a class="anchor" aria-label="anchor" href="#arg-midpoint"></a></dt>
-<dd><p>Center point for color scale (default: 0)</p></dd>
+<dd><p>Center point of the <code>"gradient"</code> scheme (default: 0).</p></dd>
 
 
 <dt id="arg-limits">limits<a class="anchor" aria-label="anchor" href="#arg-limits"></a></dt>
-<dd><p>Range used for the color gradient. Values beyond supplied
-limits receive the corresponding endpoint color.</p></dd>
+<dd><p>Range of residuals with colors of their own. Values beyond
+supplied limits receive the corresponding endpoint color.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
@@ -114,10 +119,15 @@ layers differ).</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The default legend always labels -4, 0, and 4. It also labels
+    <p>The default legend always labels -4, 0, and 4, and, where there is
+room, -2 and 2, and -8 and 8 when there are residuals beyond them (but only -4,
+0, and 4 for the <code>"gradient"</code> scheme). It also labels
 supplied limits and the observed minimum and maximum when those differ
 from the limits. The legend extends to every labeled value, with solid
-endpoint color beyond supplied limits. When the contributing mosaic cells
+endpoint color beyond supplied limits. Its colors are those seen in the
+cells, which are paler than the scale's own colors when the tiles are
+partly transparent, as they are by default (<code>alpha = 0.8</code>). When the
+contributing mosaic cells
 have outlines, positive residuals have a solid dark blue outline, negative
 residuals have a dashed dark red outline, and an unoutlined midpoint band
 (white by default) separates them at zero. Setting <code>color = NA</code> on every
@@ -135,8 +145,38 @@ The legend can be hidden normally with
 <code>theme(legend.position = "none")</code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="shading-schemes">Shading schemes<a class="anchor" aria-label="anchor" href="#shading-schemes"></a></h2>
+
+
+<dl><dt><code>"graded"</code></dt>
+<dd><p>Colors are fixed at residuals of 0, \(\pm\)1, 2, 4 and
+8, and change smoothly between them: almost white up to 1, clearly
+tinted at 2, a full color at 4, and darker up to 8.</p></dd>
+
+<dt><code>"friendly"</code></dt>
+<dd><p>Flat colors with cuts at 2 and 4, as in
+<code><a href="https://rdrr.io/pkg/vcd/man/shadings.html" class="external-link">vcd::shading_Friendly()</a></code>: white, light and full.</p></dd>
+
+<dt><code>"gradient"</code></dt>
+<dd><p>An even gradient from <code>low</code> through <code>mid</code> to <code>high</code>,
+which reaches the end colors at the largest absolute residual, or at
+<code>limits</code>. This was the only scheme up to version 0.6.0.</p></dd>
+
+<dt>a function</dt>
+<dd><p>It is given a vector of residuals and returns a color for
+each. Functions from vcd that need only the residuals, such as
+<code><a href="https://rdrr.io/pkg/vcd/man/shadings.html" class="external-link">vcd::shading_Friendly</a></code>, can be used; only their fill colors are taken.
+<code><a href="https://rdrr.io/pkg/vcd/man/shadings.html" class="external-link">vcd::shading_hcl()</a></code> and <code><a href="https://rdrr.io/pkg/vcd/man/shadings.html" class="external-link">vcd::shading_max()</a></code> need the whole table, and cannot
+be used.</p></dd>
+
+
+</dl><p>Except in the <code>"gradient"</code> scheme, a color always means the same residual,
+whatever the data, so plots can be compared without setting <code>limits</code>. With
+<code>limits = c(-4, 4)</code>, the <code>"graded"</code> colors do not go darker beyond 4.</p>
+    </div>
+    <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
-    <p>Gavin Klorfine</p>
+    <p>Gavin Klorfine, Michael Friendly</p>
     </div>
 
     <div class="section level2">
@@ -144,22 +184,30 @@ The legend can be hidden normally with
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">titanic</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Independence model with residual shading</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="st">"independence"</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">scale_fill_residual</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="st">"independence"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu">scale_fill_residual</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="scale_fill_residual-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Custom colors</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="st">"independence"</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">scale_fill_residual</span><span class="op">(</span>low <span class="op">=</span> <span class="st">"red"</span>, high <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Flat colors, with cuts at 2 and 4</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu">scale_fill_residual</span><span class="op">(</span>shading <span class="op">=</span> <span class="st">"friendly"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="scale_fill_residual-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Custom limits to highlight strong deviations</span></span></span>
+<span class="r-in"><span><span class="co"># An even gradient between colors of your own</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu">scale_fill_residual</span><span class="op">(</span>low <span class="op">=</span> <span class="st">"red"</span>, high <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="scale_fill_residual-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A function: only the sign, for residuals beyond 2</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu">scale_fill_residual</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  shading <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">2</span>, <span class="st">"white"</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">r</span> <span class="op">&lt;</span> <span class="fl">0</span>, <span class="st">"tomato"</span>, <span class="st">"skyblue"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="scale_fill_residual-4.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># No darker shades beyond 4</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span>, <span class="va">Survived</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">*</span> <span class="va">Sex</span> <span class="op">+</span> <span class="va">Survived</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">scale_fill_residual</span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="scale_fill_residual-3.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="scale_fill_residual-5.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

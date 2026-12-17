@@ -479,7 +479,8 @@ blue with a solid outline for positive residuals, red with a dashed
 outline for negative ones. vcd shades in steps (none below ±2, light to
 ±4, full beyond), where
 [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
-shades continuously.
+shades continuously, unless you ask for steps with
+`scale_fill_residual(shading = "friendly")`.
 
 ``` r
 

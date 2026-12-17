@@ -184,11 +184,10 @@ ggplot(data = happy,
 
 Pearson residuals follow approximately a standard normal distribution:
 
-- **\|r\| \< 2**: Not significantly different from expected (white/light
-  shading)
-- **\|r\| \> 2**: Significantly different at α ≈ 0.05 (moderate
-  blue/red)
-- **\|r\| \> 4**: Highly significant (dark blue/red)
+- **\|r\| \< 2**: Not significantly different from expected (white or
+  pale)
+- **\|r\| \> 2**: Significantly different at α ≈ 0.05 (light blue/red)
+- **\|r\| \> 4**: Highly significant (full blue/red, darker up to 8)
 
 ### Three-Way Tables
 
@@ -245,7 +244,6 @@ print(ggplot(data = titanic, aes(x = product(Class, Sex))) +
   scale_fill_residual() +
   geom_mosaic_text(display_values = "residual",
                    format_digits = 2,
-                   color = "black",
                    size = 3) +
   labs(title = "Residuals from Independence",
        subtitle = "Values show Pearson residuals") +
@@ -266,7 +264,6 @@ print(ggplot(data = titanic, aes(x = product(Class, Survived))) +
   scale_fill_residual() +
   geom_mosaic_text(display_values = "expected",
                    format_digits = 1,
-                   color = "black",
                    size = 3.5) +
   labs(title = "Expected Frequencies Under Independence") +
   theme_mosaic())
@@ -289,8 +286,28 @@ accepts:
 
 The
 [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
-function provides a diverging color scale centered at zero. You can
-customize it:
+function provides a diverging color scale centered at zero. By default,
+each color stands for a fixed size of residual, so that plots can be
+compared. The `shading` argument offers other schemes. `"friendly"` uses
+flat colors, with cuts at 2 and 4:
+
+``` r
+
+print(ggplot(data = titanic, aes(x = product(Class, Sex))) +
+  geom_mosaic(expected = "independence") +
+  scale_fill_residual(shading = "friendly") +
+  labs(title = "Flat colors, with cuts at 2 and 4") +
+  theme_mosaic())
+```
+
+![](loglinear-models_files/figure-html/shading-friendly-1.png)
+
+`shading` can also be a function that takes residuals and returns
+colors, and `options(ggmosaic2.shading = "friendly")` changes the
+default for all the plots in a session.
+
+For an even gradient between colors of your own, give `low`, `mid` or
+`high`:
 
 ``` r
 
@@ -342,11 +359,11 @@ All standard ggplot2 text aesthetics work with
 print(ggplot(data = titanic, aes(x = product(Class, Survived))) +
   mosaic_settings(expected = "independence") +
   geom_mosaic() +
-  scale_fill_residual() +
+  scale_fill_residual(limits = c(-4, 4)) +
   geom_mosaic_text(display_values = "residual",
                    format_digits = 2,
                    size = 4,           # Text size
-                   color = "white",   # Text color
+                   color = "black",   # Text color
                    fontface = "bold",  # Font weight
                    family = "serif") + # Font family
   labs(title = "Custom Text Aesthetics") +
@@ -467,7 +484,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.2.1          ggmosaic2_0.6.0.9100 ggplot2_4.0.5       
+#> [1] dplyr_1.2.1          ggmosaic2_0.6.0.9200 ggplot2_4.0.5       
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        jsonlite_2.0.0      compiler_4.6.2     

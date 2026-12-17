@@ -361,8 +361,7 @@ ggplot(data = hair_freq,
   scale_fill_residual() +
   geom_mosaic_text(display_values = "residual",
                    format_digits = 1,
-                   size = 3.5,
-                   color = "black") +
+                   size = 3.5) +
   labs(title = "Hair × Eye Independence Model with Residual Values",
        subtitle = "Numbers show Pearson residuals")
 ```
@@ -423,8 +422,7 @@ ggplot(data = hair_freq,
   scale_fill_residual() +
   geom_mosaic_text(display_values = "expected",
                    format_digits = 1,
-                   size = 3.5,
-                   color = "black") +
+                   size = 3.5) +
   labs(title = "Expected Frequencies Under Independence",
        subtitle = "Compare with observed to see associations")
 ```
@@ -536,7 +534,7 @@ sessionInfo()
 #> 
 #> other attached packages:
 #> [1] dplyr_1.2.1          vcdExtra_0.9.9       gnm_1.1-5           
-#> [4] vcd_1.4-14           ggmosaic2_0.6.0.9100 ggplot2_4.0.5       
+#> [4] vcd_1.4-14           ggmosaic2_0.6.0.9200 ggplot2_4.0.5       
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       

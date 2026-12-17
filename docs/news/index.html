@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9100</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9200</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,8 +33,13 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.0.9100" id="version-0609100-development">Version 0.6.0.9100 (development)<a class="anchor" aria-label="anchor" href="#version-0609100-development"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.6.0.9200" id="version-0609200-development">Version 0.6.0.9200 (development)<a class="anchor" aria-label="anchor" href="#version-0609200-development"></a></h2>
 <ul><li>
+<strong>New default colors for residuals.</strong> In <code><a href="../reference/scale_fill_residual.html">scale_fill_residual()</a></code>, a color now always stands for the same residual, whatever the data: almost white up to 1, clearly tinted at 2, a full red or blue at 4, and darker up to 8. Before, the colors were stretched to the largest residual, the white section was very narrow, and the end colors very dark. <em>All plots with residual shading look different</em>; use <code>options(ggmosaic2.shading = "gradient")</code> to get the earlier colors back.</li>
+<li>
+<code><a href="../reference/scale_fill_residual.html">scale_fill_residual()</a></code> gains <code>shading</code>: <code>"graded"</code> (the new default), <code>"friendly"</code> (flat colors with cuts at 2 and 4, as in <code><a href="https://rdrr.io/pkg/vcd/man/shadings.html" class="external-link">vcd::shading_Friendly()</a></code>), <code>"gradient"</code> (the earlier scale, also used when <code>low</code>, <code>mid</code>, <code>high</code> or <code>midpoint</code> is given), or a function from residuals to colors. The option <code>ggmosaic2.shading</code> sets the default.</li>
+<li>The residual legend shows the colors seen in the cells. It did not allow for the transparency of the tiles (<code>alpha = 0.8</code> by default), so it was darker than they were. It also labels -2 and 2, and -8 and 8 if there are residuals beyond them, where there is room.</li>
+<li>
 <code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code> (and so <code><a href="../reference/ipf_plot.html">ipf_plot()</a></code>, <code><a href="../reference/ipf_plot.html">ipf_panels()</a></code>, <code><a href="../reference/ipf_plot.html">ipf_gif()</a></code>) gains <code>jitter_fill</code> and <code>jitter_stroke</code> for the points of <code>jitter = TRUE</code>: the fill of the outlined shapes 21 to 25 (a color, or <code>"fill"</code> for the cell’s fill) and the outline width. With a fill, <code>jitter_shape = "first"</code> uses the outlined square, circle, triangle and diamond. Black points with a white ring, <code>jitter_fill = "black", jitter_colour = "white"</code>, stay visible on dark tiles.</li>
 <li>
 <code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code> and <code><a href="../reference/geom_mosaic.html">stat_mosaic()</a></code>: <code>colour</code> (or <code>color</code>) can now be mapped to a variable, as <code>fill</code> and <code>alpha</code> can, to color the tile outlines; before, the mapping was silently dropped. With <code>expected</code>, a mapped colour replaces the residual outline colors (the dashed lines for negative residuals remain).</li>

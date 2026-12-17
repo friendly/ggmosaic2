@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9100</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9200</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -219,10 +219,20 @@ argument of <code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></cod
 <span>  <span class="fu"><a href="../reference/scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span>rot_labels <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></code></pre></div>
 <p><img src="introducing-ggmosaic2_files/figure-html/residual-1.png" class="r-plt" alt="" width="86%" style="display: block; margin: auto;"></p>
-<p>For a shading scheme that accentuates residuals
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mi>±</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\geq \pm4</annotation></semantics></math>
-(similar to the default in <strong>vcd</strong>), you can use the
-<code>limits</code> argument of <code><a href="../reference/scale_fill_residual.html">scale_fill_residual()</a></code>:</p>
+<p>A color always stands for the same residual: almost white up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math>,
+clearly tinted at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\pm2</annotation></semantics></math>,
+a full color at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\pm4</annotation></semantics></math>,
+and darker up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">\pm8</annotation></semantics></math>.
+If you do not want the darker shades beyond
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\pm4</annotation></semantics></math>,
+use the <code>limits</code> argument of
+<code><a href="../reference/scale_fill_residual.html">scale_fill_residual()</a></code>. (For flat colors with cuts at 2 and
+4, similar to the default in <strong>vcd</strong>, use
+<code>shading = "friendly"</code> instead.)</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">HairEyeColor</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>

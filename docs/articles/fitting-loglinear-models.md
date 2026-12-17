@@ -515,9 +515,9 @@ it.](fitting-loglinear-models_files/figure-html/zeros-plot-1.png)
 These are *expected-area* mosaics: with `area = "expected"` the tiles
 have the size that the model predicts. In an ordinary mosaic an empty
 cell has no area, so its residual is all but invisible, however large.
-In the first plot, the children missing from the crew are the dark red
-tile at the lower right. In the second, where the cell is excluded, that
-tile has shrunk to a line.
+In the first plot, the children missing from the crew are the red tile
+at the lower right. In the second, where the cell is excluded, that tile
+has shrunk to a line.
 
 The exclusion also changes the conclusion about the passengers. With all
 cells, the largest surplus of children, by far, is in third class. Among

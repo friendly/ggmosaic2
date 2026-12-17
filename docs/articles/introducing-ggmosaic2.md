@@ -189,9 +189,13 @@ HairEyeColor |>
 
 ![](introducing-ggmosaic2_files/figure-html/residual-1.png)
 
-For a shading scheme that accentuates residuals $`\geq \pm4`$ (similar
-to the default in **vcd**), you can use the `limits` argument of
-[`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md):
+A color always stands for the same residual: almost white up to
+$`\pm1`$, clearly tinted at $`\pm2`$, a full color at $`\pm4`$, and
+darker up to $`\pm8`$. If you do not want the darker shades beyond
+$`\pm4`$, use the `limits` argument of
+[`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md).
+(For flat colors with cuts at 2 and 4, similar to the default in
+**vcd**, use `shading = "friendly"` instead.)
 
 ``` r
 

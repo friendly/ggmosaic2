@@ -1,7 +1,27 @@
 # Changelog
 
-## Version 0.6.0.9100 (development)
+## Version 0.6.0.9200 (development)
 
+- **New default colors for residuals.** In
+  [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md),
+  a color now always stands for the same residual, whatever the data:
+  almost white up to 1, clearly tinted at 2, a full red or blue at 4,
+  and darker up to 8. Before, the colors were stretched to the largest
+  residual, the white section was very narrow, and the end colors very
+  dark. *All plots with residual shading look different*; use
+  `options(ggmosaic2.shading = "gradient")` to get the earlier colors
+  back.
+- [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
+  gains `shading`: `"graded"` (the new default), `"friendly"` (flat
+  colors with cuts at 2 and 4, as in
+  [`vcd::shading_Friendly()`](https://rdrr.io/pkg/vcd/man/shadings.html)),
+  `"gradient"` (the earlier scale, also used when `low`, `mid`, `high`
+  or `midpoint` is given), or a function from residuals to colors. The
+  option `ggmosaic2.shading` sets the default.
+- The residual legend shows the colors seen in the cells. It did not
+  allow for the transparency of the tiles (`alpha = 0.8` by default), so
+  it was darker than they were. It also labels -2 and 2, and -8 and 8 if
+  there are residuals beyond them, where there is room.
 - [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
   (and so
   [`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
