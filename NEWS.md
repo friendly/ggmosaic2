@@ -1,4 +1,4 @@
-## Version 0.6.0.9000 (development)
+## Version 0.6.0.9100 (development)
 
 * `geom_mosaic()` (and so `ipf_plot()`, `ipf_panels()`, `ipf_gif()`) gains `jitter_fill` and
   `jitter_stroke` for the points of `jitter = TRUE`: the fill of the outlined shapes 21 to 25 (a
