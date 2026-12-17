@@ -1,4 +1,4 @@
-## Version 0.6.0.9100 (development)
+## Version 0.6.0.9200 (development)
 
 * **New default colors for residuals.** In `scale_fill_residual()`, a color now always stands for the same
   residual, whatever the data: almost white up to 1, clearly tinted at 2, a full red or blue at 4, and darker
