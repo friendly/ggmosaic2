@@ -21,6 +21,7 @@ articles:
   - title: Loglinear models & residual shading
     contents:
       - loglinear-models
+      - fitting-loglinear-models
       - pressure-model
       - frequency-table-forms
 
