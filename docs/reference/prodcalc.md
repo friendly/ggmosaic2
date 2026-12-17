@@ -68,6 +68,9 @@ prodcalc(
   - Character: Shortcut - "independence", "saturated", "conditional", or
     "equal"
 
+  - Table of expected frequencies, or a fitted model: see
+    [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
+
   When specified, adds `.expected` and `.residual` columns to output.
 
 - variable_labels:

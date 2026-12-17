@@ -201,12 +201,20 @@ stat_mosaic(
   fitting, as in `vcd::mosaic(expected = )`. Its dimensions are matched
   to the mosaic variables by name (`names(dimnames(x))`); dimensions not
   in the mosaic are summed over. A data frame with a `Freq` column, as
-  from `as.data.frame(table)`, is accepted too. With facets, each panel
-  is compared with its own slice of the table, so the table needs a
-  dimension for each facet variable that splits the layer (an error
-  names any it lacks). Models given as a formula or shortcut are fitted
-  separately in each panel. When omitted, the value can be inherited
-  from
+  from `as.data.frame(table)`, is accepted too. Or `expected` can be a
+  fitted model for frequencies: a
+  [`glm()`](https://rdrr.io/r/stats/glm.html) or
+  [`gnm::gnm()`](https://rdrr.io/pkg/gnm/man/gnm.html) with
+  `family = poisson`, or a
+  [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html). Its fitted
+  frequencies are used as such a table. Cells left out of a
+  [`glm()`](https://rdrr.io/r/stats/glm.html) (by `subset` or zero
+  weights), such as structural zeros, are taken as fitted exactly. With
+  facets, each panel is compared with its own slice of the table, so the
+  table needs a dimension for each facet variable that splits the layer
+  (an error names any it lacks). Models given as a formula or shortcut
+  are fitted separately in each panel. When omitted, the value can be
+  inherited from
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
   An explicitly supplied layer value takes priority; in particular,
   `expected = NULL` turns off a plot-level model for that layer. When
@@ -239,10 +247,12 @@ stat_mosaic(
   [`vcdExtra::mosaic.glm()`](https://friendly.github.io/vcdExtra/reference/mosaic.glm.html):
   `"pearson"` (the default), \\(n - m) / \sqrt{m}\\ for observed count
   \\n\\ and expected frequency \\m\\; `"deviance"`, whose squares sum to
-  the likelihood-ratio \\G^2\\; or `"rstandard"`, standardized deviance
+  the likelihood-ratio \\G^2\\; or `"rstandard"`, standardized Pearson
   residuals, adjusted for each cell's leverage so that all have variance
-  close to 1. `"rstandard"` needs a model fitted to the data, so it
-  cannot be used when `expected` is a table. The legend title of
+  close to 1. `"rstandard"` needs a model fitted to the data: a formula,
+  a shortcut, or a [`glm()`](https://rdrr.io/r/stats/glm.html) of the
+  same table. It cannot be used when `expected` is a table of
+  frequencies or a `loglm()`. The legend title of
   [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
   follows the type. See
   [`fit_loglinear_model()`](https://friendly.github.io/ggmosaic2/reference/fit_loglinear_model.md)
@@ -587,20 +597,31 @@ ggplot(data = titanic, aes(x = product(Class, Sex))) +
   scale_fill_residual()
 
 
-# Custom model formula
+# Custom model formula: survival jointly independent of class and sex
 ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
-  geom_mosaic(expected = ~ Class + Sex) +
+  geom_mosaic(expected = ~ Class * Sex + Survived) +
   scale_fill_residual()
 
 
-# Standardized residuals, adjusted for each cell's leverage: survival
-# jointly independent of class and sex
+# The same model with standardized residuals, adjusted for each cell's
+# leverage
 ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
   geom_mosaic(expected = ~ Class * Sex + Survived,
               residuals_type = "rstandard") +
   scale_fill_residual(limits = c(-4, 4))
 
 # } # end of donttest
+
+# A fitted model: linear-by-linear association of hair and eye color, with
+# the levels in order from dark to light, which no loglm() formula expresses
+dark_light <- as.data.frame(margin.table(HairEyeColor, c("Hair", "Eye")))
+dark_light$Eye <- factor(dark_light$Eye, c("Brown", "Hazel", "Green", "Blue"))
+linear <- glm(Freq ~ Hair + Eye + as.numeric(Hair):as.numeric(Eye),
+              family = poisson, data = dark_light)
+ggplot(dark_light, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = linear) +
+  scale_fill_residual(limits = c(-4, 4))
+
 
 # Expected-area mosaic with one point per observation (Friendly, 1995,
 # Fig. 6): cell areas show the frequencies expected under independence,

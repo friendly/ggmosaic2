@@ -66,12 +66,12 @@ cell is, by `residuals_type` (as in
 - `"deviance"`: \\\mathrm{sign}(n - m) \sqrt{2 \[n \log(n/m) - (n -
   m)\]}\\. The squares sum to the likelihood-ratio \\G^2\\.
 
-- `"rstandard"`: standardized deviance residuals,
-  [`rstandard()`](https://rdrr.io/r/stats/influence.measures.html) of
-  the GLM: the deviance residual divided by \\\sqrt{1 - h}\\, where
-  \\h\\ is the cell's leverage. These have variance close to 1, so \\\pm
-  2\\ is a fair yardstick in every cell. A cell fitted exactly (\\h =
-  1\\) gets 0.
+- `"rstandard"`: standardized Pearson residuals, also called adjusted
+  residuals (Haberman, 1973), `rstandard(type = "pearson")` of the GLM:
+  the Pearson residual divided by \\\sqrt{1 - h}\\, where \\h\\ is the
+  cell's leverage. These have variance close to 1, so \\\pm 2\\ is a
+  fair yardstick in every cell. A cell fitted exactly (\\h = 1\\) gets
+  0.
 
 If the fit fails, it warns and returns the data with `.expected` equal
 to `.n` and all residuals 0, so the plot is drawn without shading.

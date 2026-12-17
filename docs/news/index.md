@@ -22,6 +22,31 @@
   silently dropped. With `expected`, a mapped colour replaces the
   residual outline colors (the dashed lines for negative residuals
   remain).
+- `expected` can be a fitted model: a
+  [`glm()`](https://rdrr.io/r/stats/glm.html) or
+  [`gnm::gnm()`](https://rdrr.io/pkg/gnm/man/gnm.html) with
+  `family = poisson`, or a
+  [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html). Its fitted
+  frequencies are used, so models that are not hierarchical loglinear
+  models (linear-by-linear association, quasi-symmetry, …) can be drawn
+  directly, in all the mosaic layers and
+  [`mosaic_settings()`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
+  Cells left out of a [`glm()`](https://rdrr.io/r/stats/glm.html) by
+  `subset` or zero weights, such as structural zeros, are taken as
+  fitted exactly. `residuals_type = "rstandard"` works with a
+  [`glm()`](https://rdrr.io/r/stats/glm.html) fitted to the table shown.
+- `residuals_type = "rstandard"` now always gives standardized *Pearson*
+  residuals (“adjusted” residuals). It used the default type of
+  [`rstandard()`](https://rdrr.io/r/stats/influence.measures.html),
+  which is deviance in older versions of R and Pearson in recent ones,
+  so the shading depended on the R version.
+- Vignette “ggmosaic and Loglinear Models”: the model in which survival
+  is jointly independent of class and sex is now given correctly, as
+  `~ Class * Sex + Survived`.
+- New vignette, “Fitting and visualizing loglinear models with
+  ggmosaic2”, on comparing a set of models in one display, models beyond
+  hierarchical loglinear models (ordered categories, square tables),
+  structural zeros and conditional views.
 
 ## Version 0.6.0
 

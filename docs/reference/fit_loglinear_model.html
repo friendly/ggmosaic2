@@ -100,8 +100,9 @@ of a cell is, by <code>residuals_type</code> (as in <code><a href="https://frien
 sum to Pearson's \(X^2\).</p></li>
 <li><p><code>"deviance"</code>: \(\mathrm{sign}(n - m) \sqrt{2 [n \log(n/m) - (n - m)]}\).
 The squares sum to the likelihood-ratio \(G^2\).</p></li>
-<li><p><code>"rstandard"</code>: standardized deviance residuals, <code><a href="https://rdrr.io/r/stats/influence.measures.html" class="external-link">rstandard()</a></code> of the
-GLM: the deviance residual divided by \(\sqrt{1 - h}\),
+<li><p><code>"rstandard"</code>: standardized Pearson residuals, also called adjusted
+residuals (Haberman, 1973), <code>rstandard(type = "pearson")</code> of the GLM: the
+Pearson residual divided by \(\sqrt{1 - h}\),
 where \(h\) is the cell's leverage. These have variance close to 1,
 so \(\pm 2\) is a fair yardstick in every cell. A cell fitted
 exactly (\(h = 1\)) gets 0.</p></li>

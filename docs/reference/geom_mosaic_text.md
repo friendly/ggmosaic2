@@ -185,11 +185,11 @@ geom_mosaic_text(
   Optional loglinear model specification (same as in
   [`geom_mosaic`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md),
   which describes the formulas, including variables by position and `.`,
-  and the tables of expected frequencies that are accepted). An
-  effective model is required when using display_values = "expected" or
-  "residual". Supply a formula, a character shortcut or a table of
-  expected frequencies directly, or omit the argument to inherit a model
-  from
+  and the tables of expected frequencies and fitted models that are
+  accepted). An effective model is required when using display_values =
+  "expected" or "residual". Supply a formula, a character shortcut, a
+  table of expected frequencies or a fitted model directly, or omit the
+  argument to inherit a model from
   [`mosaic_settings`](https://friendly.github.io/ggmosaic2/reference/mosaic_settings.md).
   An explicitly supplied value takes priority, and `NULL` turns off a
   plot-level model for this layer.

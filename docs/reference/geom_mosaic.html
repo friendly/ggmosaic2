@@ -205,6 +205,11 @@ fitting, as in <code>vcd::mosaic(expected = )</code>. Its dimensions are matched
 to the mosaic variables by name (<code>names(dimnames(x))</code>); dimensions
 not in the mosaic are summed over. A data frame with a <code>Freq</code> column,
 as from <code>as.data.frame(table)</code>, is accepted too.
+Or <code>expected</code> can be a fitted model for frequencies: a
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/gnm/man/gnm.html" class="external-link">gnm::gnm()</a></code> with <code>family = poisson</code>, or a
+<code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>. Its fitted frequencies are used as such a table.
+Cells left out of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> (by <code>subset</code> or zero weights), such
+as structural zeros, are taken as fitted exactly.
 With facets, each panel is compared with its own slice of the table, so
 the table needs a dimension for each facet variable that splits the
 layer (an error names any
@@ -240,10 +245,11 @@ from <code><a href="mosaic_settings.html">mosaic_settings</a></code>.</p></dd>
 <code><a href="https://friendly.github.io/vcdExtra/reference/mosaic.glm.html" class="external-link">vcdExtra::mosaic.glm()</a></code>: <code>"pearson"</code> (the default),
 \((n - m) / \sqrt{m}\) for observed count \(n\) and
 expected frequency \(m\); <code>"deviance"</code>, whose squares sum to the
-likelihood-ratio \(G^2\); or <code>"rstandard"</code>, standardized deviance
+likelihood-ratio \(G^2\); or <code>"rstandard"</code>, standardized Pearson
 residuals, adjusted for each cell's leverage so that all have variance
-close to 1. <code>"rstandard"</code> needs a model fitted to the data, so it cannot
-be used when <code>expected</code> is a table. The legend title of
+close to 1. <code>"rstandard"</code> needs a model fitted to the data: a formula, a
+shortcut, or a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> of the same table. It cannot be used when
+<code>expected</code> is a table of frequencies or a <code>loglm()</code>. The legend title of
 <code><a href="scale_fill_residual.html">scale_fill_residual()</a></code> follows the type. See <code><a href="fit_loglinear_model.html">fit_loglinear_model()</a></code> for
 the formulas. When omitted, the value can be inherited from
 <code><a href="mosaic_settings.html">mosaic_settings()</a></code>.</p></dd>
@@ -566,20 +572,31 @@ residual linetypes remain. Thin outlines show it poorly: increase
 <span class="r-in"><span>  <span class="fu"><a href="scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="geom_mosaic-22.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Custom model formula</span></span></span>
+<span class="r-in"><span><span class="co"># Custom model formula: survival jointly independent of class and sex</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span>, <span class="va">Survived</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">geom_mosaic</span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">+</span> <span class="va">Sex</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">geom_mosaic</span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">*</span> <span class="va">Sex</span> <span class="op">+</span> <span class="va">Survived</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="geom_mosaic-23.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Standardized residuals, adjusted for each cell's leverage: survival</span></span></span>
-<span class="r-in"><span><span class="co"># jointly independent of class and sex</span></span></span>
+<span class="r-in"><span><span class="co"># The same model with standardized residuals, adjusted for each cell's</span></span></span>
+<span class="r-in"><span><span class="co"># leverage</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span>, <span class="va">Survived</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">geom_mosaic</span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">*</span> <span class="va">Sex</span> <span class="op">+</span> <span class="va">Survived</span>,</span></span>
 <span class="r-in"><span>              residuals_type <span class="op">=</span> <span class="st">"rstandard"</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="geom_mosaic-24.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># } # end of donttest</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A fitted model: linear-by-linear association of hair and eye color, with</span></span></span>
+<span class="r-in"><span><span class="co"># the levels in order from dark to light, which no loglm() formula expresses</span></span></span>
+<span class="r-in"><span><span class="va">dark_light</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/marginSums.html" class="external-link">margin.table</a></span><span class="op">(</span><span class="va">HairEyeColor</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hair"</span>, <span class="st">"Eye"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dark_light</span><span class="op">$</span><span class="va">Eye</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dark_light</span><span class="op">$</span><span class="va">Eye</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Brown"</span>, <span class="st">"Hazel"</span>, <span class="st">"Green"</span>, <span class="st">"Blue"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">Freq</span> <span class="op">~</span> <span class="va">Hair</span> <span class="op">+</span> <span class="va">Eye</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">Hair</span><span class="op">)</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">Eye</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>              family <span class="op">=</span> <span class="va">poisson</span>, data <span class="op">=</span> <span class="va">dark_light</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dark_light</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Hair</span>, <span class="va">Eye</span><span class="op">)</span>, weight <span class="op">=</span> <span class="va">Freq</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">geom_mosaic</span><span class="op">(</span>expected <span class="op">=</span> <span class="va">linear</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="geom_mosaic-25.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Expected-area mosaic with one point per observation (Friendly, 1995,</span></span></span>
 <span class="r-in"><span><span class="co"># Fig. 6): cell areas show the frequencies expected under independence,</span></span></span>
@@ -590,7 +607,7 @@ residual linetypes remain. Thin outlines show it poorly: increase
 <span class="r-in"><span>              area <span class="op">=</span> <span class="st">"expected"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span>, jitter <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1995</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="geom_mosaic-25.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="geom_mosaic-26.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same with residual shading</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hec</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="product.html">product</a></span><span class="op">(</span><span class="va">Hair</span>, <span class="va">Eye</span><span class="op">)</span>, weight <span class="op">=</span> <span class="va">Freq</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
@@ -598,7 +615,7 @@ residual linetypes remain. Thin outlines show it poorly: increase
 <span class="r-in"><span>              jitter <span class="op">=</span> <span class="cn">TRUE</span>, jitter_color <span class="op">=</span> <span class="st">"black"</span>, seed <span class="op">=</span> <span class="fl">1995</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="geom_mosaic-26.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="geom_mosaic-27.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

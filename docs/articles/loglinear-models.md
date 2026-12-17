@@ -144,12 +144,12 @@ You can specify custom loglinear models using R’s formula syntax:
 
 ``` r
 
-# Model with Class + Sex main effects only (no interaction)
+# Joint independence: Class and Sex associated, Survived independent of both
 print(ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
-  geom_mosaic(expected = ~ Class + Sex) +
+  geom_mosaic(expected = ~ Class * Sex + Survived) +
   scale_fill_residual() +
-  labs(title = "Custom Model: Class + Sex",
-       subtitle = "Testing for Survival associations given Class and Sex") +
+  labs(title = "Custom Model: Class * Sex + Survived",
+       subtitle = "Survival jointly independent of Class and Sex") +
   theme_mosaic())
 ```
 
@@ -157,6 +157,10 @@ print(ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
 
 This model asks: “Are there deviations from what we’d expect if Survival
 were independent of the Class × Sex combinations?”
+
+Include every variable of the mosaic in the formula. One that is left
+out, as `Survived` is in `~ Class + Sex`, is not “independent of the
+others”: the model then says that all of its levels are equally likely.
 
 ### 3. Conditional Independence
 
@@ -377,14 +381,14 @@ p1 <- ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
 
 # 2. Survival independent of Class and Sex jointly
 p2 <- ggplot(data = titanic, aes(x = product(Class, Sex, Survived))) +
-  mosaic_settings(expected = ~ Class + Sex) +
+  mosaic_settings(expected = ~ Class * Sex + Survived) +
   geom_mosaic() +
   scale_fill_residual(limits = c(-10, 10)) +
   geom_mosaic_text(display_values = "residual",
                    format_digits = 1,
                    size = 2.5) +
   labs(title = "Survival Independent of Class × Sex",
-       subtitle = "~ Class + Sex (no Survived interaction)") +
+       subtitle = "~ Class * Sex + Survived") +
   theme_mosaic()
 
 # 3. Class and Sex independent, both related to Survival
@@ -482,6 +486,6 @@ sessionInfo()
 #> [40] digest_0.6.39       grid_4.6.2          lifecycle_1.0.5    
 #> [43] vctrs_0.7.4         data.table_1.18.6.1 evaluate_1.0.5     
 #> [46] glue_1.8.1          farver_2.1.2        ragg_1.6.0         
-#> [49] purrr_1.2.2         httr_1.4.9          rmarkdown_2.32     
+#> [49] purrr_1.3.0         httr_1.4.9          rmarkdown_2.32     
 #> [52] tools_4.6.2         pkgconfig_2.0.3     htmltools_0.5.9
 ```

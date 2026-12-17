@@ -56,7 +56,7 @@
                         <h4 data-toc-skip class="author">Michael
 Friendly</h4>
             
-            <h4 data-toc-skip class="date">2026-12-15</h4>
+            <h4 data-toc-skip class="date">2026-12-17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/friendly/ggmosaic2/blob/master/vignettes/loglinear-models.Rmd" class="external-link"><code>vignettes/loglinear-models.Rmd</code></a></small>
       <div class="d-none name"><code>loglinear-models.Rmd</code></div>
@@ -191,16 +191,20 @@ fits the data (all residuals = 0).</p>
 </h3>
 <p>You can specify custom loglinear models using R’s formula syntax:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Model with Class + Sex main effects only (no interaction)</span></span>
+<code class="sourceCode R"><span><span class="co"># Joint independence: Class and Sex associated, Survived independent of both</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="../reference/product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span>, <span class="va">Survived</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">+</span> <span class="va">Sex</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">*</span> <span class="va">Sex</span> <span class="op">+</span> <span class="va">Survived</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Custom Model: Class + Sex"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Testing for Survival associations given Class and Sex"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Custom Model: Class * Sex + Survived"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Survival jointly independent of Class and Sex"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="loglinear-models_files/figure-html/custom-formula-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p>This model asks: “Are there deviations from what we’d expect if
 Survival were independent of the Class × Sex combinations?”</p>
+<p>Include every variable of the mosaic in the formula. One that is left
+out, as <code>Survived</code> is in <code>~ Class + Sex</code>, is not
+“independent of the others”: the model then says that all of its levels
+are equally likely.</p>
 </div>
 <div class="section level3">
 <h3 id="conditional-independence">3. Conditional Independence<a class="anchor" aria-label="anchor" href="#conditional-independence"></a>
@@ -411,14 +415,14 @@ family name - <code>angle</code>: Rotation angle in degrees -
 <span></span>
 <span><span class="co"># 2. Survival independent of Class and Sex jointly</span></span>
 <span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">titanic</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="../reference/product.html">product</a></span><span class="op">(</span><span class="va">Class</span>, <span class="va">Sex</span>, <span class="va">Survived</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/mosaic_settings.html">mosaic_settings</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">+</span> <span class="va">Sex</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/mosaic_settings.html">mosaic_settings</a></span><span class="op">(</span>expected <span class="op">=</span> <span class="op">~</span> <span class="va">Class</span> <span class="op">*</span> <span class="va">Sex</span> <span class="op">+</span> <span class="va">Survived</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_mosaic_text.html">geom_mosaic_text</a></span><span class="op">(</span>display_values <span class="op">=</span> <span class="st">"residual"</span>,</span>
 <span>                   format_digits <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                   size <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Survival Independent of Class × Sex"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"~ Class + Sex (no Survived interaction)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>       subtitle <span class="op">=</span> <span class="st">"~ Class * Sex + Survived"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. Class and Sex independent, both related to Survival</span></span>
@@ -509,7 +513,7 @@ Computational and Graphical Statistics</em>, 16(3), 507-525.</li>
 <span><span class="co">#&gt; [40] digest_0.6.39       grid_4.6.2          lifecycle_1.0.5    </span></span>
 <span><span class="co">#&gt; [43] vctrs_0.7.4         data.table_1.18.6.1 evaluate_1.0.5     </span></span>
 <span><span class="co">#&gt; [46] glue_1.8.1          farver_2.1.2        ragg_1.6.0         </span></span>
-<span><span class="co">#&gt; [49] purrr_1.2.2         httr_1.4.9          rmarkdown_2.32     </span></span>
+<span><span class="co">#&gt; [49] purrr_1.3.0         httr_1.4.9          rmarkdown_2.32     </span></span>
 <span><span class="co">#&gt; [52] tools_4.6.2         pkgconfig_2.0.3     htmltools_0.5.9</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

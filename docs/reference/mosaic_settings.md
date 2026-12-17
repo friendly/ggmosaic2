@@ -28,11 +28,15 @@ mosaic_settings(divider, offset, expected, area, residuals_type)
   Pearson residuals. Supply a formula (read as by
   [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html): variables
   by name or by position, see
-  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md))
-  or one of `"independence"`, `"saturated"`, `"conditional"`, or
-  `"equal"`. The conditional model requires one or more variables mapped
-  to `conds`. Supply `NULL` to turn off model fitting, including a model
-  set by an earlier call to `mosaic_settings()`.
+  [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)),
+  one of `"independence"`, `"saturated"`, `"conditional"`, or `"equal"`,
+  a fitted model (from [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`gnm::gnm()`](https://rdrr.io/pkg/gnm/man/gnm.html) or
+  [`MASS::loglm()`](https://rdrr.io/pkg/MASS/man/loglm.html)), or a
+  table of expected frequencies. The conditional model requires one or
+  more variables mapped to `conds`. Supply `NULL` to turn off model
+  fitting, including a model set by an earlier call to
+  `mosaic_settings()`.
 
 - area:
 

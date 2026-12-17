@@ -62,8 +62,10 @@ split. Gaps increase by a factor of 1.5 toward the outermost split.</p></dd>
 <dt id="arg-expected">expected<a class="anchor" aria-label="anchor" href="#arg-expected"></a></dt>
 <dd><p>The log-linear model used to calculate expected frequencies
 and Pearson residuals. Supply a formula (read as by <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>:
-variables by name or by position, see <code><a href="geom_mosaic.html">geom_mosaic()</a></code>) or one of
-<code>"independence"</code>, <code>"saturated"</code>, <code>"conditional"</code>, or <code>"equal"</code>. The
+variables by name or by position, see <code><a href="geom_mosaic.html">geom_mosaic()</a></code>), one of
+<code>"independence"</code>, <code>"saturated"</code>, <code>"conditional"</code>, or <code>"equal"</code>, a fitted
+model (from <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/gnm/man/gnm.html" class="external-link">gnm::gnm()</a></code> or <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>), or a table of
+expected frequencies. The
 conditional model requires one or more variables mapped to <code>conds</code>. Supply <code>NULL</code> to turn off model fitting,
 including a model set by an earlier call to <code>mosaic_settings()</code>.</p></dd>
 

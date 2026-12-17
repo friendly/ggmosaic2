@@ -2,12 +2,13 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  fitting-loglinear-models: fitting-loglinear-models.html
   frequency-table-forms: frequency-table-forms.html
   ggmosaic: ggmosaic.html
   introducing-ggmosaic2: introducing-ggmosaic2.html
   loglinear-models: loglinear-models.html
   pressure-model: pressure-model.html
-last_built: 2026-12-15T15:10Z
+last_built: 2026-12-17T16:30Z
 urls:
   reference: https://friendly.github.io/ggmosaic2/reference
   article: https://friendly.github.io/ggmosaic2/articles
