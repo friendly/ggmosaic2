@@ -37,6 +37,14 @@ This vignette is about the process of using such plots in an *analysis*, where t
 seldom just one model. You specify a model, fit it, compare it with others, look at what it
 fails to explain, and revise.
 
+```{r analysis-cycle, echo = FALSE, out.width = "95%", fig.alt = "Diagram of the steps in an analysis. Specify leads to Fit, and Fit to Compare or directly to Look. Compare leads to Look, asking where the model fails, or back to Specify, to add or drop a term. Look leads back to Specify, asking what is missing."}
+knitr::include_graphics("fig/analysis-cycle.png")
+```
+
+As the diagram shows, this is not a fixed sequence. You might look at the residuals as soon as you have
+fitted a model, or go straight from a comparison to adding or dropping a term. The path in red is the one
+followed most often here: see where a model fails, and let that suggest what is missing.
+
 Test statistics and mosaics do different jobs in this cycle. The likelihood-ratio statistic, G²,
 says *whether* a model fits. The mosaic shows *where* it does not, and often suggests what to
 try next.
