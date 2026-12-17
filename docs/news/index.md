@@ -2,6 +2,8 @@
 
 ## Version 0.6.0.9200 (development)
 
+### Breaking changes
+
 - **New default colors for residuals.** In
   [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md),
   a color now always stands for the same residual, whatever the data:
@@ -10,7 +12,16 @@
   residual, the white section was very narrow, and the end colors very
   dark. *All plots with residual shading look different*; use
   `options(ggmosaic2.shading = "gradient")` to get the earlier colors
-  back.
+  back. The legend also labels -2 and 2, and -8 and 8 if there are
+  residuals beyond them, where there is room.
+- `residuals_type = "rstandard"` now always gives standardized *Pearson*
+  residuals (“adjusted” residuals). It used the default type of
+  [`rstandard()`](https://rdrr.io/r/stats/influence.measures.html),
+  which is deviance in older versions of R and Pearson in recent ones,
+  so the shading depended on the R version.
+
+### New features
+
 - [`scale_fill_residual()`](https://friendly.github.io/ggmosaic2/reference/scale_fill_residual.md)
   gains `shading`: `"graded"` (the new default), `"friendly"` (flat
   colors with cuts at 2 and 4, as in
@@ -18,30 +29,6 @@
   `"gradient"` (the earlier scale, also used when `low`, `mid`, `high`
   or `midpoint` is given), or a function from residuals to colors. The
   option `ggmosaic2.shading` sets the default.
-- The residual legend shows the colors seen in the cells. It did not
-  allow for the transparency of the tiles (`alpha = 0.8` by default), so
-  it was darker than they were. It also labels -2 and 2, and -8 and 8 if
-  there are residuals beyond them, where there is room.
-- [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
-  (and so
-  [`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
-  [`ipf_panels()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
-  [`ipf_gif()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md))
-  gains `jitter_fill` and `jitter_stroke` for the points of
-  `jitter = TRUE`: the fill of the outlined shapes 21 to 25 (a color, or
-  `"fill"` for the cell’s fill) and the outline width. With a fill,
-  `jitter_shape = "first"` uses the outlined square, circle, triangle
-  and diamond. Black points with a white ring,
-  `jitter_fill = "black", jitter_colour = "white"`, stay visible on dark
-  tiles.
-- [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
-  and
-  [`stat_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md):
-  `colour` (or `color`) can now be mapped to a variable, as `fill` and
-  `alpha` can, to color the tile outlines; before, the mapping was
-  silently dropped. With `expected`, a mapped colour replaces the
-  residual outline colors (the dashed lines for negative residuals
-  remain).
 - `expected` can be a fitted model: a
   [`glm()`](https://rdrr.io/r/stats/glm.html) or
   [`gnm::gnm()`](https://rdrr.io/pkg/gnm/man/gnm.html) with
@@ -55,18 +42,43 @@
   `subset` or zero weights, such as structural zeros, are taken as
   fitted exactly. `residuals_type = "rstandard"` works with a
   [`glm()`](https://rdrr.io/r/stats/glm.html) fitted to the table shown.
-- `residuals_type = "rstandard"` now always gives standardized *Pearson*
-  residuals (“adjusted” residuals). It used the default type of
-  [`rstandard()`](https://rdrr.io/r/stats/influence.measures.html),
-  which is deviance in older versions of R and Pearson in recent ones,
-  so the shading depended on the R version.
-- Vignette “ggmosaic and Loglinear Models”: the model in which survival
-  is jointly independent of class and sex is now given correctly, as
-  `~ Class * Sex + Survived`.
+- [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
+  (and so
+  [`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
+  [`ipf_panels()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
+  [`ipf_gif()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md))
+  gains `jitter_fill` and `jitter_stroke` for the points of
+  `jitter = TRUE`: the fill of the outlined shapes 21 to 25 (a color, or
+  `"fill"` for the cell’s fill) and the outline width. With a fill,
+  `jitter_shape = "first"` uses the outlined square, circle, triangle
+  and diamond. Black points with a white ring,
+  `jitter_fill = "black", jitter_colour = "white"`, stay visible on dark
+  tiles.
+
+### Bug fixes
+
+- [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
+  and
+  [`stat_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md):
+  `colour` (or `color`) can now be mapped to a variable, as `fill` and
+  `alpha` can, to color the tile outlines; before, the mapping was
+  silently dropped. With `expected`, a mapped colour replaces the
+  residual outline colors (the dashed lines for negative residuals
+  remain).
+- The residual legend shows the colors seen in the cells. It did not
+  allow for the transparency of the tiles (`alpha = 0.8` by default), so
+  it was darker than they were.
+
+### Documentation
+
 - New vignette, “Fitting and visualizing loglinear models with
   ggmosaic2”, on comparing a set of models in one display, models beyond
   hierarchical loglinear models (ordered categories, square tables),
   structural zeros and conditional views.
+- Vignette “ggmosaic and Loglinear Models”: the model in which survival
+  is jointly independent of class and sex is now given correctly, as
+  `~ Class * Sex + Survived`. The vignette also shows the `shading`
+  schemes.
 
 ## Version 0.6.0
 
