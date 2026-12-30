@@ -34,7 +34,7 @@
 #'   \code{area}.
 #' @param residuals_type The residuals computed when `expected` is given:
 #'   `"pearson"` (default), `"deviance"` or `"rstandard"` (standardized
-#'   deviance residuals, not available when `expected` is a table). See
+#'   Pearson residuals, not available when `expected` is a table). See
 #'   [fit_loglinear_model()].
 #' @return A data frame giving rectangle boundaries (\code{l}, \code{r},
 #'   \code{b}, \code{t}) and computed frequencies for each partition/cell.

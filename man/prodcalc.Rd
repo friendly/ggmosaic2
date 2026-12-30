@@ -63,7 +63,7 @@ supplied. Observed counts (\code{.n}) and residuals do not depend on
 
 \item{residuals_type}{The residuals computed when \code{expected} is given:
 \code{"pearson"} (default), \code{"deviance"} or \code{"rstandard"} (standardized
-deviance residuals, not available when \code{expected} is a table). See
+Pearson residuals, not available when \code{expected} is a table). See
 \code{\link[=fit_loglinear_model]{fit_loglinear_model()}}.}
 }
 \value{
