@@ -89,7 +89,7 @@ prodcalc(
 - residuals_type:
 
   The residuals computed when `expected` is given: `"pearson"`
-  (default), `"deviance"` or `"rstandard"` (standardized deviance
+  (default), `"deviance"` or `"rstandard"` (standardized Pearson
   residuals, not available when `expected` is a table). See
   [`fit_loglinear_model()`](https://friendly.github.io/ggmosaic2/reference/fit_loglinear_model.md).
 

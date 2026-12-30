@@ -279,6 +279,68 @@ HairEyeColor |>
 
 ![](introducing-ggmosaic2_files/figure-html/mosaic-settings-1.png)
 
+## Labeling tiles with counts and proportions
+
+[`geom_mosaic_text()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic_text.md)
+can label the tiles with more than their categories.
+`display_values = "observed"` shows the counts, `"proportion"` the
+proportion of each tile within its parent tile (the innermost variable,
+given all the others), and `"joint"` its proportion of the total. Here,
+the labels give the distribution of eye color for each hair color:
+
+``` r
+
+hair_eye <- as.data.frame(margin.table(HairEyeColor, c("Hair", "Eye")))
+
+p <- ggplot(hair_eye, aes(x = product(Eye, Hair), fill = Eye, weight = Freq)) +
+  geom_mosaic() +
+  scale_fill_manual(values = c(Brown = "sienna4", Blue = "steelblue",
+                               Hazel = "tan3", Green = "seagreen3")) +
+  theme_mosaic(legend.position = "none")
+
+p + geom_mosaic_text(display_values = "proportion", format_digits = 0, size = 4)
+```
+
+![](introducing-ggmosaic2_files/figure-html/proportions-1.png)
+
+Use `percent = FALSE` to show proportions, such as 0.63, rather than
+percentages.
+
+To get the numbers behind a plot, use
+[`mosaic_tiles()`](https://friendly.github.io/ggmosaic2/reference/mosaic_tiles.md).
+It returns a data frame with one row per tile, giving its position,
+count and proportions, and also the expected frequency and residual if
+the plot has a model:
+
+``` r
+
+tiles <- mosaic_tiles(p)
+head(tiles, 4)
+#>     Eye  Hair xmin     xmax      ymin      ymax          x         y .n
+#> 1 Brown Black    0 0.174223 0.0000000 0.6107407 0.08711149 0.3053704 68
+#> 2  Blue Black    0 0.174223 0.6207407 0.8003704 0.08711149 0.7105556 20
+#> 3 Hazel Black    0 0.174223 0.8103704 0.9450926 0.08711149 0.8777315 15
+#> 4 Green Black    0 0.174223 0.9550926 1.0000000 0.08711149 0.9775463  5
+#>   .proportion      .joint
+#> 1   0.6296296 0.114864865
+#> 2   0.1851852 0.033783784
+#> 3   0.1388889 0.025337838
+#> 4   0.0462963 0.008445946
+```
+
+This can also be the data for other **ggplot2** layers, for example to
+label only the largest tiles. These layers need `inherit.aes = FALSE`,
+because only the mosaic layers understand
+[`product()`](https://friendly.github.io/ggmosaic2/reference/product.md):
+
+``` r
+
+p + geom_label(aes(x = x, y = y, label = paste("n =", .n)),
+               data = subset(tiles, .joint > 0.1), inherit.aes = FALSE)
+```
+
+![](introducing-ggmosaic2_files/figure-html/mosaic-tiles-layer-1.png)
+
 ## Other fixes/changes
 
 - Fixed namespace-only usage ([issue

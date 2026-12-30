@@ -292,6 +292,54 @@ it once using <code><a href="../reference/mosaic_settings.html">mosaic_settings(
 <span>  <span class="fu"><a href="../reference/scale_fill_residual.html">scale_fill_residual</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>,<span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span>rot_labels <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></code></pre></div>
 <p><img src="introducing-ggmosaic2_files/figure-html/mosaic-settings-1.png" class="r-plt" alt="" width="86%" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level2">
+<h2 id="labeling-tiles-with-counts-and-proportions">Labeling tiles with counts and proportions<a class="anchor" aria-label="anchor" href="#labeling-tiles-with-counts-and-proportions"></a>
+</h2>
+<p><code><a href="../reference/geom_mosaic_text.html">geom_mosaic_text()</a></code> can label the tiles with more than
+their categories. <code>display_values = "observed"</code> shows the
+counts, <code>"proportion"</code> the proportion of each tile within its
+parent tile (the innermost variable, given all the others), and
+<code>"joint"</code> its proportion of the total. Here, the labels give
+the distribution of eye color for each hair color:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hair_eye</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/marginSums.html" class="external-link">margin.table</a></span><span class="op">(</span><span class="va">HairEyeColor</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hair"</span>, <span class="st">"Eye"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hair_eye</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="../reference/product.html">product</a></span><span class="op">(</span><span class="va">Eye</span>, <span class="va">Hair</span><span class="op">)</span>, fill <span class="op">=</span> <span class="va">Eye</span>, weight <span class="op">=</span> <span class="va">Freq</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_mosaic.html">geom_mosaic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Brown <span class="op">=</span> <span class="st">"sienna4"</span>, Blue <span class="op">=</span> <span class="st">"steelblue"</span>,</span>
+<span>                               Hazel <span class="op">=</span> <span class="st">"tan3"</span>, Green <span class="op">=</span> <span class="st">"seagreen3"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_mosaic.html">theme_mosaic</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/geom_mosaic_text.html">geom_mosaic_text</a></span><span class="op">(</span>display_values <span class="op">=</span> <span class="st">"proportion"</span>, format_digits <span class="op">=</span> <span class="fl">0</span>, size <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<p><img src="introducing-ggmosaic2_files/figure-html/proportions-1.png" class="r-plt" alt="" width="75%" style="display: block; margin: auto;"></p>
+<p>Use <code>percent = FALSE</code> to show proportions, such as 0.63,
+rather than percentages.</p>
+<p>To get the numbers behind a plot, use <code><a href="../reference/mosaic_tiles.html">mosaic_tiles()</a></code>. It
+returns a data frame with one row per tile, giving its position, count
+and proportions, and also the expected frequency and residual if the
+plot has a model:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mosaic_tiles.html">mosaic_tiles</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tiles</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     Eye  Hair xmin     xmax      ymin      ymax          x         y .n</span></span>
+<span><span class="co">#&gt; 1 Brown Black    0 0.174223 0.0000000 0.6107407 0.08711149 0.3053704 68</span></span>
+<span><span class="co">#&gt; 2  Blue Black    0 0.174223 0.6207407 0.8003704 0.08711149 0.7105556 20</span></span>
+<span><span class="co">#&gt; 3 Hazel Black    0 0.174223 0.8103704 0.9450926 0.08711149 0.8777315 15</span></span>
+<span><span class="co">#&gt; 4 Green Black    0 0.174223 0.9550926 1.0000000 0.08711149 0.9775463  5</span></span>
+<span><span class="co">#&gt;   .proportion      .joint</span></span>
+<span><span class="co">#&gt; 1   0.6296296 0.114864865</span></span>
+<span><span class="co">#&gt; 2   0.1851852 0.033783784</span></span>
+<span><span class="co">#&gt; 3   0.1388889 0.025337838</span></span>
+<span><span class="co">#&gt; 4   0.0462963 0.008445946</span></span></code></pre></div>
+<p>This can also be the data for other <strong>ggplot2</strong> layers,
+for example to label only the largest tiles. These layers need
+<code>inherit.aes = FALSE</code>, because only the mosaic layers
+understand <code><a href="../reference/product.html">product()</a></code>:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"n ="</span>, <span class="va">.n</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>               data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">tiles</span>, <span class="va">.joint</span> <span class="op">&gt;</span> <span class="fl">0.1</span><span class="op">)</span>, inherit.aes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="introducing-ggmosaic2_files/figure-html/mosaic-tiles-layer-1.png" class="r-plt" alt="" width="75%" style="display: block; margin: auto;"></p>
 <!-- 
 GK: We can continue writing here. The below is for the end of the vignette
 -->
