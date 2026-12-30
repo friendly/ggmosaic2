@@ -13,7 +13,8 @@ residuals, as described below and in `NEWS.md`.
   remote CRAN-incoming checks
 * TODO: win-builder, R-devel
 * TODO: win-builder, R-release
-* TODO: Linux and macOS (R-hub)
+* R-hub, Linux, R Under development (unstable) (2026-12-27 r91164), 2026-12-30: Status OK
+* R-hub, macOS arm64, R Under development (unstable) (2026-12-29 r91195), 2026-12-30: Status OK
 
 ## R CMD check results
 
