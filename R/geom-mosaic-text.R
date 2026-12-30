@@ -28,12 +28,20 @@
 #'   column before calling `geom_label()` or `geom_text()`.
 #' @param display_values Character string specifying what values to display in cells.
 #'   Options: "label" (default, factor labels), "observed" (observed counts),
+#'   "proportion" (observed proportion within the parent tile: of the innermost
+#'   variable, given all the others), "joint" (observed proportion of the
+#'   panel total),
 #'   "expected" (expected values from model), "residual" (residuals of the
 #'   type set by `residuals_type`, Pearson by default).
 #'   "expected" and "residual" require a model supplied directly through
 #'   \code{expected} or inherited from \code{\link{mosaic_settings}}.
 #' @param format_digits Number of decimal places for formatting numeric values (default: 1).
-#'   Only used when display_values is not "label".
+#'   Only used when display_values is not "label". For proportions, these are
+#'   the decimals of the percentage.
+#' @param percent If `TRUE` (the default), `display_values = "proportion"` and
+#'   `"joint"` are shown as percentages, such as 65.6%. If `FALSE`, they are
+#'   shown as proportions to the same precision, with two more decimals than
+#'   `format_digits`: 0.656.
 #' @param expected Optional loglinear model specification (same as in
 #'   \code{\link{geom_mosaic}}, which describes the formulas, including
 #'   variables by position and \code{.}, and the tables of expected
@@ -103,6 +111,16 @@
 #'   geom_mosaic(aes(fill = Survived)) +
 #'   geom_mosaic_text(display_values = "observed")
 #'
+#' # Display the percentage surviving in each class, or as proportions
+#' p <- ggplot(data = titanic, aes(x = product(Survived, Class), fill = Survived)) +
+#'   geom_mosaic()
+#' p + geom_mosaic_text(display_values = "proportion")
+#' p + geom_mosaic_text(display_values = "proportion", percent = FALSE)
+#'
+#' # The proportions are also available to after_stat()
+#' p + geom_mosaic_text(
+#'   aes(label = after_stat(paste0(.n, "\n", scales::percent(.proportion, 1)))))
+#'
 #' # Display residuals with one shared model specification
 #' ggplot(data = titanic, aes(x = product(Class, Sex))) +
 #'   mosaic_settings(expected = "independence") +
@@ -127,6 +145,7 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
                              expected = NULL, auto_contrast = TRUE,
                              area = c("observed", "expected"),
                              residuals_type = c("pearson", "deviance", "rstandard"),
+                             percent = TRUE,
                              ...)
 {
   divider_missing <- missing(divider)
@@ -137,6 +156,9 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
 
   if (!is.logical(auto_contrast) || length(auto_contrast) != 1 || is.na(auto_contrast)) {
     stop("`auto_contrast` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (!is.logical(percent) || length(percent) != 1 || is.na(percent)) {
+    stop("`percent` must be TRUE or FALSE.", call. = FALSE)
   }
 
   mosaic_layer(
@@ -158,6 +180,7 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
       check_overlap = check_overlap,
       display_values = display_values,
       format_digits = format_digits,
+      percent = percent,
       expected = mosaic_expected_param(expected, expected_missing),
       auto_contrast = auto_contrast,
       area = area,
@@ -172,6 +195,17 @@ geom_mosaic_text <- function(mapping = NULL, data = NULL, stat = "mosaic",
       residuals_type = "pearson"
     )
   )
+}
+
+# Text for a proportion: "65.6%", or "0.656" to the same precision
+format_proportion <- function(x, digits = 1, percent = TRUE) {
+  out <- if (percent) {
+    paste0(formatC(100 * x, format = "f", digits = digits), "%")
+  } else {
+    formatC(x, format = "f", digits = digits + 2)
+  }
+  out[is.na(x)] <- ""
+  out
 }
 
 # Black or white, whichever has the higher WCAG contrast ratio against each
@@ -322,7 +356,8 @@ GeomMosaicText <- ggplot2::ggproto(
   # and mosaic_text_auto_colour()); listing it here lets the layer accept it.
   extra_params = c("na.rm", "auto_contrast"),
   draw_panel = function(data, panel_scales, coord, as.label, repel, repel_params,
-                        check_overlap = FALSE, display_values = "label", format_digits = 1) {
+                        check_overlap = FALSE, display_values = "label", format_digits = 1,
+                        percent = TRUE) {
     #cat("draw_panel in GeomMosaic\n")
     if (is.null(data$colour)) {
       # No colour at all (e.g. a staged colour with no after_scale value, or a
@@ -336,7 +371,8 @@ GeomMosaicText <- ggplot2::ggproto(
     text <- subset(sub, .n > 0) # do not label the obs with weight 0
 
     # Create display text based on display_values parameter
-    display_values <- match.arg(display_values, c("label", "observed", "expected", "residual"))
+    display_values <- match.arg(display_values, c("label", "observed", "proportion", "joint",
+                                                  "expected", "residual"))
 
     if (display_values == "label") {
       # Default behavior: use factor labels
@@ -344,6 +380,10 @@ GeomMosaicText <- ggplot2::ggproto(
     } else if (display_values == "observed") {
       # Display observed counts
       text$display_text <- format(round(text$.n, format_digits), nsmall = format_digits)
+    } else if (display_values %in% c("proportion", "joint")) {
+      # Display observed proportions, within the parent tile or of the total
+      text$display_text <- format_proportion(text[[paste0(".", display_values)]],
+                                             format_digits, percent)
     } else if (display_values == "expected") {
       # Display expected values (from model)
       if (!".expected" %in% names(text)) {

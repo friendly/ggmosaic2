@@ -37,8 +37,12 @@
 #'   deviance residuals, not available when `expected` is a table). See
 #'   [fit_loglinear_model()].
 #' @return A data frame giving rectangle boundaries (\code{l}, \code{r},
-#'   \code{b}, \code{t}) and computed frequencies for each partition/cell,
-#'   plus \code{.expected}/\code{.residual} columns when \code{expected} is
+#'   \code{b}, \code{t}) and computed frequencies for each partition/cell.
+#'   The deepest level (the tiles) also has the observed count `.n`, and the
+#'   observed proportions `.proportion` (of the tile within its parent: the
+#'   innermost variable, given all the others) and `.joint` (of the total),
+#'   whatever `area` is; these are `NA` at the outer levels. With `na.rm =
+#'   TRUE`, the dropped cells do not count in the totals. Also \code{.expected}/\code{.residual} columns when \code{expected} is
 #'   supplied.
 #' @keywords internal
 #' @export
@@ -123,8 +127,15 @@ prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max =
 
   df <- divide(wt, divider = rev(divider), cascade = cascade, max_wt = max_wt, offset = offset)
 
-  # Observed counts, whatever `area` is (point counts, residuals)
-  result <- dplyr::left_join(df, finest, by = setdiff(names(finest), ".n"))
+  # Observed counts and proportions, whatever `area` is (point counts,
+  # residuals, labels)
+  result <- dplyr::left_join(
+    df, observed_proportions(finest, all_vars, na.rm = na.rm), by = all_vars
+  )
+  # Only the tiles have proportions: a missing category in the data could also
+  # match the missing inner variables of an outer level
+  outer <- result$level < max(result$level)
+  result[outer, c(".proportion", ".joint")] <- NA_real_
 
   if (!is.null(fitted)) {
     result <- dplyr::left_join(
@@ -135,4 +146,27 @@ prodcalc <- function(data, formula, divider = mosaic(), cascade = 0, scale_max =
   }
 
   result
+}
+
+# Observed proportions of the cells of the finest table (counts in `.n`):
+# `.proportion` within the parent tile, i.e. of the innermost variable (the
+# first of `all_vars`) given all the others, and `.joint` of the total. With
+# `na.rm`, cells with a missing category are not drawn, so they are left out of
+# the totals (and get NA). An empty parent, or an empty table, gives NA.
+observed_proportions <- function(finest, all_vars, na.rm = FALSE) {
+  n <- as.numeric(finest$.n)
+  if (na.rm) {
+    n[!stats::complete.cases(finest[all_vars])] <- NA_real_
+  }
+  share <- function(n) {
+    total <- sum(n, na.rm = TRUE)
+    if (total > 0) n / total else rep(NA_real_, length(n))
+  }
+  # (group_by() keeps a missing category as a group of its own)
+  parent <- dplyr::group_indices(
+    dplyr::group_by(finest, dplyr::across(dplyr::all_of(all_vars[-1])))
+  )
+  finest$.proportion <- stats::ave(n, parent, FUN = share)
+  finest$.joint <- share(n)
+  finest
 }

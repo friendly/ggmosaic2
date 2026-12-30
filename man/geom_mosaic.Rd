@@ -282,6 +282,12 @@ Product variables are ordered from innermost to outermost. With the default
 mosaic divider, reversing two variables swaps their horizontal and vertical
 roles; for example, \code{product(predictions, actual)} places \code{actual}
 on the primary x axis.
+
+An aesthetic can also show a value computed for the tiles, such as
+\code{aes(alpha = after_stat(.proportion))}. This does not split them further. The
+values are the observed count \code{.n}, its proportion within the parent tile
+\code{.proportion} and of the panel total \code{.joint}, and, with \code{expected},
+\code{.expected} and \code{.residual}. See \code{\link[=mosaic_tiles]{mosaic_tiles()}} to get them as a data frame.
 }
 \section{Aesthetics}{
 

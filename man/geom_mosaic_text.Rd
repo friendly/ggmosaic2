@@ -24,6 +24,7 @@ geom_mosaic_text(
   auto_contrast = TRUE,
   area = c("observed", "expected"),
   residuals_type = c("pearson", "deviance", "rstandard"),
+  percent = TRUE,
   ...
 )
 }
@@ -115,13 +116,17 @@ column before calling \code{geom_label()} or \code{geom_text()}.}
 
 \item{display_values}{Character string specifying what values to display in cells.
 Options: "label" (default, factor labels), "observed" (observed counts),
+"proportion" (observed proportion within the parent tile: of the innermost
+variable, given all the others), "joint" (observed proportion of the
+panel total),
 "expected" (expected values from model), "residual" (residuals of the
 type set by \code{residuals_type}, Pearson by default).
 "expected" and "residual" require a model supplied directly through
 \code{expected} or inherited from \code{\link{mosaic_settings}}.}
 
 \item{format_digits}{Number of decimal places for formatting numeric values (default: 1).
-Only used when display_values is not "label".}
+Only used when display_values is not "label". For proportions, these are
+the decimals of the percentage.}
 
 \item{expected}{Optional loglinear model specification (same as in
 \code{\link{geom_mosaic}}, which describes the formulas, including
@@ -151,6 +156,11 @@ mosaic layer, or set it once in \code{\link{mosaic_settings}}.}
 used for the label colors (same as in \code{\link[=geom_mosaic]{geom_mosaic()}}). Give labels the
 same \code{residuals_type} as the mosaic layer, or set it once in
 \code{\link[=mosaic_settings]{mosaic_settings()}}.}
+
+\item{percent}{If \code{TRUE} (the default), \code{display_values = "proportion"} and
+\code{"joint"} are shown as percentages, such as 65.6\%. If \code{FALSE}, they are
+shown as proportions to the same precision, with two more decimals than
+\code{format_digits}: 0.656.}
 
 \item{...}{other arguments passed on to \code{layer}. These are often aesthetics, used to set an aesthetic to a fixed value, like \code{color = 'red'} or \code{size = 3}.
 Text aesthetics that can be controlled include: \code{size} (default: 2.7), \code{color} (or \code{colour}), \code{fontface} ('plain', 'bold', 'italic', 'bold.italic'),
@@ -201,6 +211,16 @@ ggplot(data = happy, aes(x = product(happy, health), fill = happy)) +
 ggplot(data = titanic, aes(x = product(Class, Sex))) +
   geom_mosaic(aes(fill = Survived)) +
   geom_mosaic_text(display_values = "observed")
+
+# Display the percentage surviving in each class, or as proportions
+p <- ggplot(data = titanic, aes(x = product(Survived, Class), fill = Survived)) +
+  geom_mosaic()
+p + geom_mosaic_text(display_values = "proportion")
+p + geom_mosaic_text(display_values = "proportion", percent = FALSE)
+
+# The proportions are also available to after_stat()
+p + geom_mosaic_text(
+  aes(label = after_stat(paste0(.n, "\n", scales::percent(.proportion, 1)))))
 
 # Display residuals with one shared model specification
 ggplot(data = titanic, aes(x = product(Class, Sex))) +

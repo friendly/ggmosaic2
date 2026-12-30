@@ -1,4 +1,4 @@
-## Version 0.6.0.9200 (development)
+## Version 0.6.0.9300 (development)
 
 ### Breaking changes
 
@@ -30,8 +30,21 @@
   `jitter_shape = "first"` uses the outlined square, circle, triangle and diamond. Black points
   with a white ring, `jitter_fill = "black", jitter_colour = "white"`, stay visible on dark tiles.
 
+* Labels can show proportions: `geom_mosaic_text(display_values = "proportion")` gives the
+  observed proportion within the parent tile (the innermost variable, given all the others) and
+  `"joint"` the proportion of the total, as percentages (65.6%) or, with `percent = FALSE`, as
+  proportions (0.656).
+* The proportions are also new columns, `.proportion` and `.joint`, of the tiles, for use in
+  `after_stat()`, and of the result of `prodcalc()`.
+* New `mosaic_tiles()` returns the tiles of a mosaic plot as a data frame: the variables under their
+  own names, positions, counts, proportions, and any expected frequencies and residuals. Use it to
+  look up the numbers, or as the data of other layers, e.g. `ggfittext::geom_fit_text()`.
+
 ### Bug fixes
 
+* `after_stat()` and `after_scale()` now work for `fill`, `alpha` and `colour` in the mosaic layers, as in
+  `geom_mosaic(aes(alpha = after_stat(.n)))`. They were taken for variables to split the tiles by, and
+  the layer was not drawn.
 * `geom_mosaic()` and `stat_mosaic()`: `colour` (or `color`) can now be mapped to a variable, as
   `fill` and `alpha` can, to color the tile outlines; before, the mapping was silently dropped.
   With `expected`, a mapped colour replaces the residual outline colors (the dashed lines for

@@ -72,10 +72,17 @@ prepare_mosaic_mapping <- function(mapping = NULL,
   aesthetic_vars <- stats::setNames(vector("list", length(aesthetics)), aesthetics)
   extra_names <- character()
   extra_quos <- list()
+  computed <- character()
 
   for (aesthetic in aesthetics) {
     aesthetic_quo <- mapping[[aesthetic]]
     if (is.null(aesthetic_quo)) {
+      next
+    }
+    # e.g. alpha = after_stat(.proportion): a value computed from the tiles,
+    # which ggplot2 fills in later, not a variable to split them by
+    if (is_computed_mapping(aesthetic_quo)) {
+      computed <- c(computed, aesthetic)
       next
     }
 
@@ -131,9 +138,17 @@ prepare_mosaic_mapping <- function(mapping = NULL,
       cond = cond_names,
       axis = c(x_names, cond_names),
       labels = labels,
-      aesthetics = aesthetic_vars
+      aesthetics = aesthetic_vars,
+      computed = computed
     )
   )
+}
+
+# Is this mapping made with after_stat() or after_scale()? A stage() mapping
+# also has a variable to start with, so it is not counted here.
+is_computed_mapping <- function(quo) {
+  calls <- all.names(rlang::quo_get_expr(quo))
+  any(c("after_stat", "after_scale") %in% calls) && !"stage" %in% calls
 }
 
 mosaic_formula <- function(spec, response = "weight") {

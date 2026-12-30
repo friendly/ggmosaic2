@@ -68,8 +68,11 @@ deviance residuals, not available when \code{expected} is a table). See
 }
 \value{
 A data frame giving rectangle boundaries (\code{l}, \code{r},
-\code{b}, \code{t}) and computed frequencies for each partition/cell,
-plus \code{.expected}/\code{.residual} columns when \code{expected} is
+\code{b}, \code{t}) and computed frequencies for each partition/cell.
+The deepest level (the tiles) also has the observed count \code{.n}, and the
+observed proportions \code{.proportion} (of the tile within its parent: the
+innermost variable, given all the others) and \code{.joint} (of the total),
+whatever \code{area} is; these are \code{NA} at the outer levels. With \code{na.rm = TRUE}, the dropped cells do not count in the totals. Also \code{.expected}/\code{.residual} columns when \code{expected} is
 supplied.
 }
 \description{

@@ -207,7 +207,8 @@ StatMosaic <- ggplot2::ggproto(
       # scales have been applied; other geoms ignore them.
       outline <- residual_outline_aesthetics(res$.residual)
       # a mapped colour replaces the residual outline colours
-      if (!"colour" %in% names(data) && is.null(mapped_colour)) {
+      if (!"colour" %in% names(data) && is.null(mapped_colour) &&
+          !"colour" %in% mosaic_spec$computed) {
         res$.outline_colour <- outline$colour
       }
       if (!"linetype" %in% names(data)) {

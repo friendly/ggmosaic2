@@ -1,6 +1,6 @@
 Package: ggmosaic2
 Title: Mosaic Plots in the 'ggplot2' Framework, Extended
-Version: 0.6.0.9200
+Version: 0.6.0.9300
 Date: 2026-12-06
 Authors@R:
     c(person(given = "Michael",
@@ -73,4 +73,4 @@ Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE, roclets=c('rd', 'collate',
     'namespace'))
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

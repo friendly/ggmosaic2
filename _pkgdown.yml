@@ -42,6 +42,7 @@ reference:
       - geom_mosaic_text
       - mosaic_settings
       - facet_mosaic_grid
+      - mosaic_tiles
 
   - title: Scales
     desc: Scales for the product-formula axes and residual-shaded fill
