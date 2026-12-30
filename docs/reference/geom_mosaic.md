@@ -372,6 +372,14 @@ default mosaic divider, reversing two variables swaps their horizontal
 and vertical roles; for example, `product(predictions, actual)` places
 `actual` on the primary x axis.
 
+An aesthetic can also show a value computed for the tiles, such as
+`aes(alpha = after_stat(.proportion))`. This does not split them
+further. The values are the observed count `.n`, its proportion within
+the parent tile `.proportion` and of the panel total `.joint`, and, with
+`expected`, `.expected` and `.residual`. See
+[`mosaic_tiles()`](https://friendly.github.io/ggmosaic2/reference/mosaic_tiles.md)
+to get them as a data frame.
+
 ## Aesthetics
 
 Besides the mosaic variables (`x = product(...)`, `conds`) and `weight`,

@@ -1,6 +1,6 @@
 # Changelog
 
-## Version 0.6.0.9200 (development)
+## Version 0.6.0.9300 (development)
 
 ### Breaking changes
 
@@ -29,6 +29,7 @@
   `"gradient"` (the earlier scale, also used when `low`, `mid`, `high`
   or `midpoint` is given), or a function from residuals to colors. The
   option `ggmosaic2.shading` sets the default.
+
 - `expected` can be a fitted model: a
   [`glm()`](https://rdrr.io/r/stats/glm.html) or
   [`gnm::gnm()`](https://rdrr.io/pkg/gnm/man/gnm.html) with
@@ -42,6 +43,7 @@
   `subset` or zero weights, such as structural zeros, are taken as
   fitted exactly. `residuals_type = "rstandard"` works with a
   [`glm()`](https://rdrr.io/r/stats/glm.html) fitted to the table shown.
+
 - [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
   (and so
   [`ipf_plot()`](https://friendly.github.io/ggmosaic2/reference/ipf_plot.md),
@@ -55,8 +57,33 @@
   `jitter_fill = "black", jitter_colour = "white"`, stay visible on dark
   tiles.
 
+- Labels can show proportions:
+  `geom_mosaic_text(display_values = "proportion")` gives the observed
+  proportion within the parent tile (the innermost variable, given all
+  the others) and `"joint"` the proportion of the total, as percentages
+  (65.6%) or, with `percent = FALSE`, as proportions (0.656).
+
+- The proportions are also new columns, `.proportion` and `.joint`, of
+  the tiles, for use in
+  [`after_stat()`](https://ggplot2.tidyverse.org/reference/aes_eval.html),
+  and of the result of
+  [`prodcalc()`](https://friendly.github.io/ggmosaic2/reference/prodcalc.md).
+
+- New
+  [`mosaic_tiles()`](https://friendly.github.io/ggmosaic2/reference/mosaic_tiles.md)
+  returns the tiles of a mosaic plot as a data frame: the variables
+  under their own names, positions, counts, proportions, and any
+  expected frequencies and residuals. Use it to look up the numbers, or
+  as the data of other layers, e.g. `ggfittext::geom_fit_text()`.
+
 ### Bug fixes
 
+- [`after_stat()`](https://ggplot2.tidyverse.org/reference/aes_eval.html)
+  and
+  [`after_scale()`](https://ggplot2.tidyverse.org/reference/aes_eval.html)
+  now work for `fill`, `alpha` and `colour` in the mosaic layers, as in
+  `geom_mosaic(aes(alpha = after_stat(.n)))`. They were taken for
+  variables to split the tiles by, and the layer was not drawn.
 - [`geom_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md)
   and
   [`stat_mosaic()`](https://friendly.github.io/ggmosaic2/reference/geom_mosaic.md):

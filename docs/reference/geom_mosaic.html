@@ -9,7 +9,7 @@ in a contingency table and is composed of spines in alternating directions."><me
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9200</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9300</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -350,6 +350,11 @@ remains eligible for an axis label.</p>
 mosaic divider, reversing two variables swaps their horizontal and vertical
 roles; for example, <code>product(predictions, actual)</code> places <code>actual</code>
 on the primary x axis.</p>
+<p>An aesthetic can also show a value computed for the tiles, such as
+<code>aes(alpha = after_stat(.proportion))</code>. This does not split them further. The
+values are the observed count <code>.n</code>, its proportion within the parent tile
+<code>.proportion</code> and of the panel total <code>.joint</code>, and, with <code>expected</code>,
+<code>.expected</code> and <code>.residual</code>. See <code><a href="mosaic_tiles.html">mosaic_tiles()</a></code> to get them as a data frame.</p>
     </div>
     <div class="section level2">
     <h2 id="aesthetics">Aesthetics<a class="anchor" aria-label="anchor" href="#aesthetics"></a></h2>

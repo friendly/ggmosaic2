@@ -19,6 +19,8 @@ across layers/panels
   : Settings for mosaic plot layers
 - [`facet_mosaic_grid()`](https://friendly.github.io/ggmosaic2/reference/facet_mosaic_grid.md)
   : Facet mosaic plots with panel-specific axes
+- [`mosaic_tiles()`](https://friendly.github.io/ggmosaic2/reference/mosaic_tiles.md)
+  : Get the tiles of a mosaic plot as a data frame
 
 ## Scales
 

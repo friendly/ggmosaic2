@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmosaic2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9200</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9300</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,31 +33,33 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.0.9200" id="version-0609200-development">Version 0.6.0.9200 (development)<a class="anchor" aria-label="anchor" href="#version-0609200-development"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.6.0.9300" id="version-0609300-development">Version 0.6.0.9300 (development)<a class="anchor" aria-label="anchor" href="#version-0609300-development"></a></h2>
 <div class="section level3">
-<h3 id="breaking-changes-0-6-0-9200">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-6-0-9200"></a></h3>
+<h3 id="breaking-changes-0-6-0-9300">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-6-0-9300"></a></h3>
 <ul><li>
 <strong>New default colors for residuals.</strong> In <code><a href="../reference/scale_fill_residual.html">scale_fill_residual()</a></code>, a color now always stands for the same residual, whatever the data: almost white up to 1, clearly tinted at 2, a full red or blue at 4, and darker up to 8. Before, the colors were stretched to the largest residual, the white section was very narrow, and the end colors very dark. <em>All plots with residual shading look different</em>; use <code>options(ggmosaic2.shading = "gradient")</code> to get the earlier colors back. The legend also labels -2 and 2, and -8 and 8 if there are residuals beyond them, where there is room.</li>
 <li>
 <code>residuals_type = "rstandard"</code> now always gives standardized <em>Pearson</em> residuals (“adjusted” residuals). It used the default type of <code><a href="https://rdrr.io/r/stats/influence.measures.html" class="external-link">rstandard()</a></code>, which is deviance in older versions of R and Pearson in recent ones, so the shading depended on the R version.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-features-0-6-0-9200">New features<a class="anchor" aria-label="anchor" href="#new-features-0-6-0-9200"></a></h3>
-<ul><li>
-<code><a href="../reference/scale_fill_residual.html">scale_fill_residual()</a></code> gains <code>shading</code>: <code>"graded"</code> (the new default), <code>"friendly"</code> (flat colors with cuts at 2 and 4, as in <code><a href="https://rdrr.io/pkg/vcd/man/shadings.html" class="external-link">vcd::shading_Friendly()</a></code>), <code>"gradient"</code> (the earlier scale, also used when <code>low</code>, <code>mid</code>, <code>high</code> or <code>midpoint</code> is given), or a function from residuals to colors. The option <code>ggmosaic2.shading</code> sets the default.</li>
-<li>
-<code>expected</code> can be a fitted model: a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/gnm/man/gnm.html" class="external-link">gnm::gnm()</a></code> with <code>family = poisson</code>, or a <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>. Its fitted frequencies are used, so models that are not hierarchical loglinear models (linear-by-linear association, quasi-symmetry, …) can be drawn directly, in all the mosaic layers and <code><a href="../reference/mosaic_settings.html">mosaic_settings()</a></code>. Cells left out of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> by <code>subset</code> or zero weights, such as structural zeros, are taken as fitted exactly. <code>residuals_type = "rstandard"</code> works with a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> fitted to the table shown.</li>
-<li>
-<code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code> (and so <code><a href="../reference/ipf_plot.html">ipf_plot()</a></code>, <code><a href="../reference/ipf_plot.html">ipf_panels()</a></code>, <code><a href="../reference/ipf_plot.html">ipf_gif()</a></code>) gains <code>jitter_fill</code> and <code>jitter_stroke</code> for the points of <code>jitter = TRUE</code>: the fill of the outlined shapes 21 to 25 (a color, or <code>"fill"</code> for the cell’s fill) and the outline width. With a fill, <code>jitter_shape = "first"</code> uses the outlined square, circle, triangle and diamond. Black points with a white ring, <code>jitter_fill = "black", jitter_colour = "white"</code>, stay visible on dark tiles.</li>
+<h3 id="new-features-0-6-0-9300">New features<a class="anchor" aria-label="anchor" href="#new-features-0-6-0-9300"></a></h3>
+<ul><li><p><code><a href="../reference/scale_fill_residual.html">scale_fill_residual()</a></code> gains <code>shading</code>: <code>"graded"</code> (the new default), <code>"friendly"</code> (flat colors with cuts at 2 and 4, as in <code><a href="https://rdrr.io/pkg/vcd/man/shadings.html" class="external-link">vcd::shading_Friendly()</a></code>), <code>"gradient"</code> (the earlier scale, also used when <code>low</code>, <code>mid</code>, <code>high</code> or <code>midpoint</code> is given), or a function from residuals to colors. The option <code>ggmosaic2.shading</code> sets the default.</p></li>
+<li><p><code>expected</code> can be a fitted model: a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/gnm/man/gnm.html" class="external-link">gnm::gnm()</a></code> with <code>family = poisson</code>, or a <code><a href="https://rdrr.io/pkg/MASS/man/loglm.html" class="external-link">MASS::loglm()</a></code>. Its fitted frequencies are used, so models that are not hierarchical loglinear models (linear-by-linear association, quasi-symmetry, …) can be drawn directly, in all the mosaic layers and <code><a href="../reference/mosaic_settings.html">mosaic_settings()</a></code>. Cells left out of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> by <code>subset</code> or zero weights, such as structural zeros, are taken as fitted exactly. <code>residuals_type = "rstandard"</code> works with a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> fitted to the table shown.</p></li>
+<li><p><code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code> (and so <code><a href="../reference/ipf_plot.html">ipf_plot()</a></code>, <code><a href="../reference/ipf_plot.html">ipf_panels()</a></code>, <code><a href="../reference/ipf_plot.html">ipf_gif()</a></code>) gains <code>jitter_fill</code> and <code>jitter_stroke</code> for the points of <code>jitter = TRUE</code>: the fill of the outlined shapes 21 to 25 (a color, or <code>"fill"</code> for the cell’s fill) and the outline width. With a fill, <code>jitter_shape = "first"</code> uses the outlined square, circle, triangle and diamond. Black points with a white ring, <code>jitter_fill = "black", jitter_colour = "white"</code>, stay visible on dark tiles.</p></li>
+<li><p>Labels can show proportions: <code>geom_mosaic_text(display_values = "proportion")</code> gives the observed proportion within the parent tile (the innermost variable, given all the others) and <code>"joint"</code> the proportion of the total, as percentages (65.6%) or, with <code>percent = FALSE</code>, as proportions (0.656).</p></li>
+<li><p>The proportions are also new columns, <code>.proportion</code> and <code>.joint</code>, of the tiles, for use in <code><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">after_stat()</a></code>, and of the result of <code><a href="../reference/prodcalc.html">prodcalc()</a></code>.</p></li>
+<li><p>New <code><a href="../reference/mosaic_tiles.html">mosaic_tiles()</a></code> returns the tiles of a mosaic plot as a data frame: the variables under their own names, positions, counts, proportions, and any expected frequencies and residuals. Use it to look up the numbers, or as the data of other layers, e.g. <code>ggfittext::geom_fit_text()</code>.</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-0-6-0-9200">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-6-0-9200"></a></h3>
+<h3 id="bug-fixes-0-6-0-9300">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-6-0-9300"></a></h3>
 <ul><li>
+<code><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">after_stat()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">after_scale()</a></code> now work for <code>fill</code>, <code>alpha</code> and <code>colour</code> in the mosaic layers, as in <code>geom_mosaic(aes(alpha = after_stat(.n)))</code>. They were taken for variables to split the tiles by, and the layer was not drawn.</li>
+<li>
 <code><a href="../reference/geom_mosaic.html">geom_mosaic()</a></code> and <code><a href="../reference/geom_mosaic.html">stat_mosaic()</a></code>: <code>colour</code> (or <code>color</code>) can now be mapped to a variable, as <code>fill</code> and <code>alpha</code> can, to color the tile outlines; before, the mapping was silently dropped. With <code>expected</code>, a mapped colour replaces the residual outline colors (the dashed lines for negative residuals remain).</li>
 <li>The residual legend shows the colors seen in the cells. It did not allow for the transparency of the tiles (<code>alpha = 0.8</code> by default), so it was darker than they were.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="documentation-0-6-0-9200">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-6-0-9200"></a></h3>
+<h3 id="documentation-0-6-0-9300">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-6-0-9300"></a></h3>
 <ul><li>New vignette, “Fitting and visualizing loglinear models with ggmosaic2”, on comparing a set of models in one display, models beyond hierarchical loglinear models (ordered categories, square tables), structural zeros and conditional views.</li>
 <li>Vignette “ggmosaic and Loglinear Models”: the model in which survival is jointly independent of class and sex is now given correctly, as <code>~ Class * Sex + Survived</code>. The vignette also shows the <code>shading</code> schemes.</li>
 </ul></div>
